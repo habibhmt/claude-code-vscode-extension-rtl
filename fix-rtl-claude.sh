@@ -344,6 +344,19 @@ is_patched() {
     return 1
 }
 
+# آیا همین فایلِ index.js همان چیزی است که آخرین پچ ساخت؟
+# `extension.js` و `index.js` جدا به‌روز می‌شوند: آپدیتِ افزونه `index.js` را با نسخهٔ
+# دست‌نخورده عوض می‌کند و `extension.js` پچ‌شده می‌ماند؛ آن‌وقت `is_patched` درست بود و
+# stamp هم عیناً همان، پس پچِ وب‌ویو هیچ‌وقت دوباره زده نمی‌شد (۲۸ نوامبر ۲۰۲۶: باندلِ
+# ۲٫۱٫۳۳۲ بی `__ccg1` و بی ستارهٔ سنجاق ماند و سه آزمون قرمز شد).
+# پس از هر پچِ موفق، هشِ همان فایلِ خروجی نوشته می‌شود و اسکیپ فقط وقتی است که
+# فایلِ روی دیسک همان هش را داشته باشد.
+js_patched() {
+    [ -f "$1/.crtl-js-stamp" ] || return 1
+    [ -f "$1/index.js" ] || return 1
+    [ "$(cat "$1/.crtl-js-stamp" 2>/dev/null)" = "$(hash_stdin < "$1/index.js")" ]
+}
+
 # Function to patch an IDE
 patch_ide() {
     local ide_name=$1
@@ -366,7 +379,7 @@ patch_ide() {
             # time only grew autofix.log.
             if [ "$FORCE" != true ] && [ -f "$ext_dir/.crtl-stamp" ] && \
                [ "$(cat "$ext_dir/.crtl-stamp" 2>/dev/null)" = "$stamp" ] && \
-               is_patched "$ext_dir"; then
+               is_patched "$ext_dir" && js_patched "$ext_dir"; then
                 skipped=$((skipped + 1))
                 continue
             fi
@@ -642,6 +655,9 @@ PYEOF
                 continue
             fi
             echo "$stamp" > "$ext_dir/.crtl-stamp"
+            # هشِ خروجیِ همین پچ: اگر آپدیتِ بعدی index.js را عوض کند، js_patched
+            # دیگر نمی‌خواند و پچ دوباره زده می‌شود.
+            hash_stdin < "$ext_dir/index.js" > "$ext_dir/.crtl-js-stamp"
 
             ver="$(basename "$(dirname "$ext_dir")")"
             OUT="$OUT\n$(echo -e "${GREEN}[OK]${NC} Patched $ide_name ${ver#anthropic.claude-code-}: $ext_dir")"

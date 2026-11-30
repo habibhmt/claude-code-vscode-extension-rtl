@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var oc: OpenCode.Snapshot?
     /// OpenRouter — فایلِ نبود/خراب ⇒ عددِ قبلی می‌ماند، صفر نمی‌شود.
     var or: OpenRouter.Snapshot?
+    /// فیدِ تبِ Calls؛ نبودش ⇒ تب خالی «—» است، نه صفر.
+    var calls: Calls.Feed?
     var ocTimer: Timer?
     /// پنجرهٔ شناورِ دو‌تبی (تعریفِ ۲۸)؛ بستنش اپ را نمی‌کشد.
     let panelController = UsagePanelController()
@@ -43,7 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             b.attributedTitle = NSAttributedString(string: " ")
             return
         }
-        b.attributedTitle = NSAttributedString(string: "  " + parts.joined(separator: " · "), attributes: [
+        // عددِ کهنه باید از خودِ نوار هم پیداش باشد، نه فقط در پنل.
+        let stale = (oc?.isStale ?? false) || (or?.freshness?.stale ?? false)
+        b.attributedTitle = NSAttributedString(string: "  " + parts.joined(separator: " · ")
+                                               + (stale ? "  ⏸" : ""), attributes: [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular),
             .foregroundColor: NSColor.secondaryLabelColor,
         ])
@@ -51,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// فایل را دوباره می‌خواند؛ فایلِ خراب ⇒ عددِ قبلی سرِ جایش می‌ماند، صفر نمی‌شود.
     private func refreshOpenCode() {
-        if let fresh = OpenCode.load() { oc = fresh }
+        if let fresh = OpenCode.load() { oc = fresh.merged(with: oc) }
         ocSymptom = OpenCode.loadStatus()
         if let symptom = ocSymptom, symptom.at != lastNotified {
             lastNotified = symptom.at
@@ -60,9 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ocSymptom == nil { lastNotified = nil }
         // OpenRouter: فایلِ خراب یا نبود ⇒ عددِ قبلی سرِ جایش می‌ماند (آزمونِ ب).
         if let fresh = OpenRouter.load() { or = fresh }
+        if let fresh = Calls.load() { calls = fresh }
         renderTitle()
         if panelController.panel.isVisible {
-            panelController.reload(oc: oc, or: or)
+            panelController.reload(oc: oc, or: or, calls: calls)
         }
     }
 
@@ -84,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if panelController.panel.isVisible {
             panelController.panel.orderOut(nil)
         } else {
-            panelController.show(oc: oc, or: or)
+            panelController.show(oc: oc, or: or, calls: calls)
         }
     }
 
@@ -94,7 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func refreshNow() { refreshOpenCode() }
 
     /// پنجرهٔ شناور: باز و به‌روز. بستنش فقط پنهان می‌کند؛ اپ زنده می‌ماند.
-    @objc private func openPanel() { panelController.show(oc: oc, or: or) }
+    @objc private func openPanel() { panelController.show(oc: oc, or: or, calls: calls) }
 
     // MARK: lifecycle
     private func killOtherInstances() {
@@ -117,9 +123,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panelController.onTickChanged = { [weak self] in self?.renderTitle() }
         panelController.onRefresh = { [weak self] in self?.refreshOpenCode() }
         refreshOpenCode()
-        // فایلِ OpenCode هر ۱۵ دقیقه عوض می‌شود؛ دقیقه‌ای یک بار خواندنش ارزان است
-        ocTimer = Timer(timeInterval: 60, repeats: true) { [weak self] _ in self?.refreshOpenCode() }
-        ocTimer?.tolerance = 10
+        // نویسنده هر ۳۰ ثانیه می‌نویسد؛ خواندنِ یک فایلِ کوچک هر ۳۰ ثانیه ارزان است
+        // (گزارشِ ۲۹ نوامبر: با ۶۰ ثانیه، تازگی و «کهنه» یک دقیقه عقب می‌افتاد).
+        ocTimer = Timer(timeInterval: 30, repeats: true) { [weak self] _ in self?.refreshOpenCode() }
+        ocTimer?.tolerance = 5
         if let ocTimer { RunLoop.main.add(ocTimer, forMode: .common) }
         renderTitle()
 

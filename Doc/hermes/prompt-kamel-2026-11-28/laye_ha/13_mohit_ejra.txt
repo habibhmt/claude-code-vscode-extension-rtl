@@ -1,0 +1,8 @@
+# Hermes runtime environment
+
+Host: macOS (27.2.1)
+User home directory: /Users/habib
+Current working directory: /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude
+Scratch directory: /Users/habib/.hermes/cache/scratch (TMPDIR points here; write temporary files and probes there, never under the system temp dir; entries idle for 24h are pruned)
+
+<!-- End Hermes runtime environment -->

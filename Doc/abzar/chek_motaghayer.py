@@ -31,12 +31,15 @@ def dadeh_fields():
                 continue
             if isinstance(row, dict):
                 out |= set(row)
-    snap = os.path.expanduser('~/Library/Application Support/claude-usage-bar/opencode-go.json')
-    if os.path.exists(snap):
+    # منبعِ حقیقتِ فعلی (masraf_jam.py، هر ۳۰ ثانیه)؛ فایلِ بازنشستهٔ opencode-go.json
+    # فقط اگر بود خوانده می‌شود تا کلیدِ قدیمی از قلم نیفتد (۲۹ نوامبر ۲۰۲۶).
+    snaps = [os.path.expanduser('~/Library/Application Support/claude-usage/truth-summary.json'),
+             os.path.expanduser('~/Library/Application Support/claude-usage-bar/opencode-go.json')]
+    for snap in [x for x in snaps if os.path.exists(x)]:
         try:
             data = json.load(open(snap, encoding='utf-8'))
         except ValueError:
-            data = {}
+            continue
         def walk(node):
             if isinstance(node, dict):
                 for k, v in node.items():

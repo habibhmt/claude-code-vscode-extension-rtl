@@ -1,0 +1,11 @@
+MEMORY (your personal notes) [53% — 1,179/2,200 chars]
+══════════════════════════════════════════════
+Brave CDP: /Applications/Brave Browser.app/Contents/MacOS/Brave Browser --remote-debugging-port=9337 --user-data-dir=/Users/habib/.hermes/cache/browser/brave-cdp --no-first-run --no-default-browser-check (separate shell; port conflicts with Chrome). Helper /Users/habib/.hermes/cache/scratch/h.mjs (tabSubstring, exprFile, awaitFlag). Snapptrip API hapi.snapptrip.com/hotel/api/v2/search-city?city_id=6918, /hotels/{id}/rooms?date_from=&date_to=&token=Jek; booking fields passengers.X.{nationality,nationalId,firstName,lastName,gender}. Alibaba ws.alibaba.ir/api/v1/tour/available-api/available/plp-chunksearch ...plp-result. Vida hotel id 2917.
+§
+مدارک هویتی خانواده در /Users/habib/shakhsi/madarek-1/hoviyati (habib, shirin, parnian)با رونویسی .md؛ INDEX.md فهرست. ارغوان (۱۴۰۲/۰۱/۱۴) سند ندارد. کد ملی شیرین ۰۰۱۳۶۲۰۰۱۰ تأیید.
+§
+سایت های ایرانی (علی بابا، اسنپ تریپ) فقط در بریو 9337 با تب پشت صحنه، تب بعد از کار بسته شود (قاعده CLAUDE.md پروژه 209). پروژه 209: ~/1-MY-WORK/209th-day-shoping-diy-kharid-irani، Workspace slug 209.
+§
+کارهای سایت در بریو 9337 (Brave-Agents) با CDP؛ کاربر مرورگر جدا (کروم Hermes) نخواست و پاک شد؛ پیش زمینه باز، بعد بسته، پنجره فقط وقتی گفت جلو.
+
+══════════════════════════════════════════════

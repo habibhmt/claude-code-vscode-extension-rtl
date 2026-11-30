@@ -88,8 +88,8 @@ final class UsagePanelController: NSObject {
         }
     }
 
-    func show(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?) {
-        reload(oc: oc, or: or)
+    func show(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, calls: Calls.Feed? = nil) {
+        reload(oc: oc, or: or, calls: calls)
         // اولین بار: زیرِ آیکنِ نوار، گوشهٔ بالا-راست؛ بعد از آن هر جا حبیب گذاشته باشد.
         if UserDefaults.standard.object(forKey: "usage-panel.placed") == nil {
             UserDefaults.standard.set(true, forKey: "usage-panel.placed")
@@ -103,7 +103,7 @@ final class UsagePanelController: NSObject {
         panel.clampToScreens()
     }
 
-    func reload(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?) {
-        store.set(oc: oc, or: or)
+    func reload(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, calls: Calls.Feed? = nil) {
+        store.set(oc: oc, or: or, calls: calls)
     }
 }

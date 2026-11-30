@@ -18,6 +18,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -54,10 +55,36 @@ def gateway_up():
         return False
 
 
+def gateway_python():
+    """مفسری که TOML می‌فهمد — دروازه با این بالا می‌آید، نه با هر پایتونی.
+
+    افزونهٔ VS Code رَپر را با `/usr/bin/python3` (پایتونِ ۳٫۹ِ ایکس‌کد) صدا
+    می‌زند. آن مفسر `tomllib` ندارد و دروازهٔ برخاسته از آن `providers.toml`
+    را نمی‌خواند ⇒ هر درخواست ۵۰۳ `provider_opencode_base_missing`
+    (سنجیده ۲۸ نوامبر ۲۰۲۶ ۰۹:۵۰). پس اولین مفسرِ TOMLدار انتخاب می‌شود.
+    """
+    candidates = [sys.executable, '/opt/homebrew/bin/python3',
+                  shutil.which('python3') or '', '/usr/local/bin/python3']
+    for exe in candidates:
+        if not exe or not os.path.isfile(exe):
+            continue
+        try:
+            probe = subprocess.run([exe, '-c', 'import tomllib'],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                   timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if probe.returncode == 0:
+            return exe
+    return sys.executable
+
+
 def ensure_gateway():
     if gateway_up():
         return True
-    subprocess.Popen([sys.executable, str(GATEWAY)],
+    exe = gateway_python()
+    picker.log(f'دروازه با مفسر بالا می‌آید: {exe}')
+    subprocess.Popen([exe, str(GATEWAY)],
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True, cwd=str(GATEWAY.parent))
     for _ in range(25):
@@ -65,6 +92,61 @@ def ensure_gateway():
         if gateway_up():
             return True
     return False
+
+
+# فاز ۱ (سند ۵۳): هر تماس باید بگوید از کدام اپ و کدام پوشه آمده. رپر تنها جایی
+# است که هم IDE را می‌بیند هم پوشهٔ کار را؛ CLI خودش این دو را نمی‌فرستد. مسیرِ
+# انتقال `ANTHROPIC_CUSTOM_HEADERS` است (در باندلِ 2.1.332 هست، سنجیده ۲۹ نوامبر).
+APP_BUNDLES = {
+    'com.microsoft.vscode': 'vscode',
+    'com.microsoft.vscode-insiders': 'vscode-insiders',
+    'com.exafunction.windsurf': 'windsurf',
+    'com.todesktop.230313mzl4w4u92': 'cursor',
+    'com.anthropic.claudefordesktop': 'claude-desktop',
+    'com.apple.terminal': 'terminal',
+    'com.googlecode.iterm2': 'iterm',
+}
+
+
+def detect_app(env=None):
+    """نامِ اپ از محیطِ خودِ IDE. ناشناس ⇒ «ide» (سند ۵۳: نه `unknown`، نه حدس از PID)."""
+    env = os.environ if env is None else env
+    bundle = (env.get('__CFBundleIdentifier') or '').strip().lower()
+    if bundle in APP_BUNDLES:
+        return APP_BUNDLES[bundle]
+    if bundle.startswith('com.jetbrains'):
+        return 'jetbrains'
+    if bundle.startswith('com.anthropic'):
+        return 'claude-desktop'
+    if bundle:
+        return bundle.split('.')[-1] or 'ide'
+    if env.get('VSCODE_PID'):
+        return 'vscode'
+    if (env.get('TERM_PROGRAM') or '') == 'vscode':
+        return 'vscode'
+    return 'ide'
+
+
+def workspace_path(cwd=None):
+    """پوشهٔ کار؛ خانه یا ریشه پوشه نیست ⇒ تهی (بهتر از دروغِ «~»)."""
+    path = (cwd if cwd is not None else os.getcwd()).strip()
+    if not path or path == '/' or path == os.path.expanduser('~'):
+        return ''
+    return path
+
+
+def custom_headers(existing='', app=None, workspace=None):
+    """سرآیندهای خودمان را به فهرستِ موجودِ `ANTHROPIC_CUSTOM_HEADERS` اضافه می‌کند
+    بی آنکه سرآیندِ کاربر را پاک کند (هر خط «Name: value»)."""
+    lines = [line.strip() for line in (existing or '').splitlines() if ':' in line]
+    ours = {'x-app', 'x-harness', 'x-workspace'}
+    lines = [line for line in lines if line.split(':', 1)[0].strip().lower() not in ours]
+    lines.append('X-App: ' + (app or detect_app()))
+    lines.append('X-Harness: claude-code')
+    place = workspace if workspace is not None else workspace_path()
+    if place:
+        lines.append('X-Workspace: ' + place)
+    return '\n'.join(lines)
 
 
 def read_key():
@@ -320,6 +402,7 @@ def prepare(argv):
         env[name] = MODEL
     env.pop('ANTHROPIC_DEFAULT_FABLE_MODEL', None)
     env.pop('ANTHROPIC_API_KEY', None)
+    env['ANTHROPIC_CUSTOM_HEADERS'] = custom_headers(env.get('ANTHROPIC_CUSTOM_HEADERS'))
     for name in ('CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CODE_USE_BEDROCK',
                  'CLAUDE_CODE_USE_VERTEX', 'CLAUDE_CODE_USE_FOUNDRY'):
         env.pop(name, None)

@@ -1,0 +1,12 @@
+USER PROFILE (who the user is) [96% — 1,332/1,375 chars]
+══════════════════════════════════════════════
+User delegates Hermes the «استاد» role and overall decision/coordination authority for the airdrop pipeline, including approving tasks and directing personas, and states maximal risk tolerance for burner-wallet experimentation. On 2026-08-14 the user explicitly instructed: NEVER ask permission for transactions/trades — Hermes decides and executes on-chain actions (sign, mint, gacha, small transfers) autonomously within pipeline tasks. Absolute boundaries that stay: never handle/type seed phrases, private keys, or passwords; anything touching the main (non-burner) wallet still gets explicit confirmation.
+§
+User speaks Persian (Farsi) and prefers direct, action-oriented responses with minimal explanation. Uses commanding tone like "بزن", "انجام بده". Prefers you just do the work rather than describe steps or ask permission for low-stakes decisions.
+§
+برای جوابها جدول میخواهد، حتی برای جوابِ ساده — وقتی قاعدهٔ «جدول نساز» را دید گفت «این اشتباهه من جدولی میخوام» و به CLAUDE.md سراسری ارجاع داد. وقتی میگوید «به زبان ساده بگو» تشبیه و واژهٔ روزمره میخواهد، نه اصطلاح.
+§
+خانواده: همسر شیرین زالی؛ دو دختر: ارغوان (۱۴۰۲/۰۱/۱۴) و پرنیان (۱۴۰۳/۰۵/۱۰). مدارک هویتی خانواده در ~/shakhsi/madarek-1/hoviyati با رونویسی md.
+§
+لاتین نویسی رسمی خانواده در رزروها: Habibollah Hematyar با یک M (نه Hemmatyar) و Shirin Zali (نه Zaali).
+

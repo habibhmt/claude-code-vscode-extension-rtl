@@ -19,6 +19,7 @@
 کدِ خروج: ۰ همه سبز · ۱ قرمز
 """
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -26,6 +27,7 @@ RISHE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 sys.path.insert(0, os.path.join(RISHE, 'abzar', 'darvaze', 'scripts'))
 
 import opencode_gateway as g  # noqa: E402
+import vscode_opencode_wrapper as w  # noqa: E402
 
 NATIJE = []
 
@@ -97,6 +99,56 @@ def main():
          g.masir_baznevisi('opencode', '/v1/messages') == '/anthropic/v1/messages')
     sanj('مسیرِ anthropic دست‌نخورده', g.masir_baznevisi('anthropic', '/v1/messages') == '/v1/messages')
     sanj('مسیرِ پروکسی دست‌نخورده', g.masir_baznevisi('openrouter', '/v1/messages') == '/v1/messages')
+
+    # ۸) مفسرِ دروازه: ۳٫۹ِ ایکس‌کد `tomllib` ندارد و بی این سنجش، `providers.toml`
+    #    خوانده نمی‌شد و هر خط ۵۰۳ «provider_opencode_base_missing» می‌گرفت
+    #    (سنجیده ۲۸ نوامبر ۲۰۲۶ ۰۹:۵۰).
+    import subprocess
+
+    mofassir = w.gateway_python()
+    khoruji = subprocess.run([mofassir, '-c', 'import tomllib'],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    sanj('مفسرِ دروازه TOML می‌فهمد', khoruji.returncode == 0)
+    asl_tomllib = g.tomllib
+    try:
+        g.tomllib = None
+        try:
+            g.pishfarz_ha()
+            sanj('بی tomllib خطای صدادار می‌دهد، نه فهرستِ تهی', False)
+        except RuntimeError:
+            sanj('بی tomllib خطای صدادار می‌دهد، نه فهرستِ تهی', True)
+    finally:
+        g.tomllib = asl_tomllib
+
+    # ۹) فاز ۱ (سند ۵۳): رپر خودش را معرفی می‌کند — X-App و X-Workspace در
+    #    `ANTHROPIC_CUSTOM_HEADERS`، بی پاک‌کردنِ سرآیندِ خودِ کاربر.
+    sanj('تشخیصِ اپ از باندل',
+         w.detect_app({'__CFBundleIdentifier': 'com.microsoft.VSCode'}) == 'vscode'
+         and w.detect_app({'__CFBundleIdentifier': 'com.exafunction.windsurf'}) == 'windsurf'
+         and w.detect_app({'__CFBundleIdentifier': 'com.jetbrains.pycharm'}) == 'jetbrains'
+         and w.detect_app({'__CFBundleIdentifier': 'com.anthropic.claudefordesktop'}) == 'claude-desktop'
+         and w.detect_app({'VSCODE_PID': '1'}) == 'vscode'
+         and w.detect_app({}) == 'ide')
+    sanj('خانه و ریشه پوشه نیست',
+         w.workspace_path('/') == '' and w.workspace_path(os.path.expanduser('~')) == ''
+         and w.workspace_path('/w/p') == '/w/p')
+    sar = w.custom_headers('X-Keep: 1\nX-App: kohne', app='vscode', workspace='/w/p')
+    sanj('سرآیندِ قبلیِ کاربر می‌ماند', 'X-Keep: 1' in sar)
+    sanj('X-App تکراری نمی‌ماند', sar.count('X-App:') == 1)
+    sanj('X-App و X-Harness و X-Workspace می‌آیند',
+         'X-App: vscode' in sar and 'X-Harness: claude-code' in sar and 'X-Workspace: /w/p' in sar)
+    asl_ha = (w.ensure_gateway, w.seed_discovery_cache, w.read_key)
+    try:
+        w.ensure_gateway = lambda: True
+        w.seed_discovery_cache = lambda: True
+        w.read_key = lambda: 'k'
+        os.environ['__CFBundleIdentifier'] = 'com.microsoft.VSCode'
+        _, env = w.prepare([])
+        sanj('رپر سرآیند را واقعاً در env می‌گذارد',
+             'X-App: vscode' in env.get('ANTHROPIC_CUSTOM_HEADERS', ''))
+    finally:
+        w.ensure_gateway, w.seed_discovery_cache, w.read_key = asl_ha
+        os.environ.pop('__CFBundleIdentifier', None)
 
     # گزارش
     bad = [n for n, ok in NATIJE if not ok]

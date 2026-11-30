@@ -106,6 +106,11 @@ run "ide nasb" bash test_ide_nasb.sh
 run "fork code nasb" bash abzar/code-mcp/nasb.sh --check
 run "fork code pool" node abzar/code-mcp/test_pool.mjs
 run "andaze codemode" python3 Doc/abzar/test_andaze_codemode.py
+run "masraf jam" /opt/homebrew/bin/python3 Doc/abzar/test_masraf_jam.py
+# منبعِ حقیقتِ واحد (پروپوزال ۵۳، فاز ۳): هیچ خواننده‌ای فایلِ قدیمی را نخواند؛
+# اپ و نوارِ کنارِ چت هر دو از truth-summary.json بخوانند (۲۶ نوامبر ۲۰۲۶).
+run "manba vahid" python3 Doc/abzar/test_manba_vahid.py
+run "usage menubar" bash apps/claude-usage/swift/tests/run_menubar.sh
 
 printf '\n=== SUMMARY: %d passed, %d skipped, %d failed ===\n' "$pass" "$skip" "$fail"
 if [ "${#skipped[@]}" -gt 0 ]; then

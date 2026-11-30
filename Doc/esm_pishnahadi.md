@@ -21,6 +21,7 @@
 | ۱۱ | `HOVER_DELAY` | `entezar_baz_shodan_payam_ms` | صبرِ ثابت، نه حد ⇒ بی `had_`؛ ثابت‌های صفحه ۲۵ اکت «بمونن» گرفتند، پس فقط اگر حبیب بخواهد | claude-ui-buttons.js |
 | ۱۲ | `GLOSS_DELAY` | `entezar_kart_vazhe_ms` | همان | claude-ui-buttons.js |
 | ۱۳ | `tries` (و عددِ ۶۰ کنارش) | `tedad_gashtan_panel` و `had_tedad_gashtan_panel` | شمار + حدِ شمار؛ همان «بمونن» | claude-ui-buttons.js |
+| ۱۵ | `had_fasele` | `had_fasele` (بمونَد) | حدِ شمار است: هر چند تماسِ ابزار یک‌بار بخش‌های حدس؛ اسمش در کدِ هوک و برگه ثابت شده و تغییرش فقط شکستن می‌آورد | register.js |
 | ۱۴ | `CATALOGUE_TTL` | `catalogue_ttl_s` | مدت است و واحدش ثانیه؛ قاعدهٔ ۱۰ می‌گوید واحد در آخرِ اسم | opencode_gateway.py |
 | ۱۵ | `GLOSS_DELAY_T` | `mohlat_javab_hook_ms` | مدت است و واحدش میلی‌ثانیه | claude-ui-buttons.js |
 

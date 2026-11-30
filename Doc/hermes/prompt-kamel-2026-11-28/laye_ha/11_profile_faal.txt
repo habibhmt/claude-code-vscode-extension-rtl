@@ -1,0 +1,2 @@
+Active Hermes profile: default. Other profiles (if any) live under /Users/habib/.hermes/profiles/<name>/. Each profile has its own skills/, plugins/, cron/, and memories/ that affect a different session than this one. Do not modify another profile's skills/plugins/cron/memories unless the user explicitly directs you to.
+

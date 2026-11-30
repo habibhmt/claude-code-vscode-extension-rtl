@@ -11,7 +11,11 @@ const PANJERE_PY = path.join(os.homedir(), '1-MY-WORK/203th-day-imac-cpu-tracker
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const realHome = process.env.HOME;
 const extDir = path.join(realHome, '.vscode/extensions');
-const ext = fs.readdirSync(extDir).filter((d) => /^anthropic\.claude-code-[\d.]+-/.test(d)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
+// از ۲٫۱٫۳۳۲ نامِ پوشهٔ افزونه پسوندِ `-darwin-arm64` را ندارد؛ الگوی قبلی (`-` در آخر)
+// هیچ پوشه‌ای پیدا نمی‌کرد و آزمون با `path.join(undefined)` می‌مرد نه با پیامِ روشن
+// (سنجیده ۲۸ نوامبر ۲۰۲۶).
+const ext = fs.readdirSync(extDir).filter((d) => /^anthropic\.claude-code-[\d.]+(-[a-z]+(-[a-z0-9]+)?)?$/.test(d)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop();
+if (!ext) throw new Error(`پوشهٔ افزونهٔ claude-code در ${extDir} پیدا نشد`);
 const EXT = path.join(extDir, ext);
 const SID1 = '11111111-2222-3333-4444-555555555555', SID2 = '99999999-2222-3333-4444-555555555555', SID3 = '33333333-2222-3333-4444-555555555555';
 // Two full model ids, read from the engine itself before any stage runs (no fixed id
@@ -49,17 +53,40 @@ assert.ok(!fs.existsSync(path.join(CL, 'effort_chat.json')) && fs.existsSync(pat
 assert.equal(globalThis.__crtl_baz_shodan(SID3, P1).effort, 'max', 'its chat still opens with max');
 { const a = J(STORE); delete a.chat[SID3]; fs.writeFileSync(STORE, JSON.stringify(a)); }
 
-// the rows
+// the rows — number comes from the installed schema, never a fixed constant:
+// an extension update adds setting ids and a hardcoded 176 went red on its own
+// (28 Nov 2026: 177 ids ⇒ 178 rows, `178 !== 176`).
+const SHEMA = JSON.parse(fs.readFileSync(process.env.CRTL_SCHEMA || path.join(__dirname, 'claude-code-settings.schema.json'), 'utf8')).properties || {};
+const MAMNU = ['apiKeyHelper', 'proxyAuthHelper', 'awsCredentialExport', 'awsAuthRefresh', 'gcpAuthRefresh', 'processWrapper', 'otelHeadersHelper', '$schema'];
+const BAYAD = Object.keys(SHEMA).filter((k) => !MAMNU.includes(k)).sort();
+const CHROME_KELID = 'claudeInChromeDefaultEnabled';
 const rows = H.radifha();
-assert.equal(rows.length, 176, '175 settings of the schema and the browser switch (provider tab adds one)');
+assert.deepEqual(rows.map((r) => r.k).filter((k) => k !== CHROME_KELID).sort(), BAYAD,
+  'every setting id in the schema gets a row, and no row is invented');
+assert.equal(rows.length, BAYAD.length + 1, 'the rows are the schema settings plus the browser switch');
 assert.equal(rows.find((r) => r.k === 'claudeInChromeDefaultEnabled').no, 'onoff', 'the browser switch is an on-off row');
 ['effortLevel', 'model', 'remoteControlAtStartup', 'ultracode', 'autoCompactWindow'].forEach((k) => assert.ok(rows.some((r) => r.k === k), k + ' is there'));
 ['apiKeyHelper', 'proxyAuthHelper', 'awsCredentialExport', 'awsAuthRefresh', 'gcpAuthRefresh', 'processWrapper', 'otelHeadersHelper', '$schema'].forEach((k) => assert.ok(!rows.some((r) => r.k === k), k + ' never appears'));
 const count = (no) => rows.filter((r) => r.no === no).length;
 const choiceOrText = rows.filter((r) => r.pish).map((r) => r.k).sort();
 assert.deepEqual(choiceOrText, ['theme', 'timeFormat'], 'a choice-or-text setting is a one-line text box that offers its choices');
-assert.equal(count('json') + choiceOrText.length, 55, '55 complex settings get a text box');
-assert.equal(rows.length - count('json') - choiceOrText.length, 121, '121 simple settings (provider tab adds one)');
+// Types are compared one row at a time against the schema with a second, independent
+// classifier. The old fixed pair (55 complex · 121 simple) went red on its own when the
+// extension added setting ids (28 Nov 2026), and a count read back from the function
+// under test would agree with any classification bug.
+const noeAzShema = (p) => {
+  if (p.type === 'boolean') return 'onoff';
+  if (p.type === 'string' && p.enum) return 'choice';
+  if (p.type === 'number' || p.type === 'integer') return 'number';
+  if (p.type === 'string') return 'text';
+  if (p.anyOf && p.anyOf.every((x) => x.type === 'string')) return 'text';
+  return 'json';
+};
+rows.filter((r) => r.k !== CHROME_KELID).forEach((r) => {
+  assert.equal(r.no, noeAzShema(SHEMA[r.k]), 'the row type of ' + r.k + ' follows the schema');
+});
+assert.equal(count('json') + choiceOrText.length + rows.filter((r) => !r.pish && r.no !== 'json').length, rows.length,
+  'every row is exactly one of: json, choice-or-text, simple');
 assert.deepEqual(rows.find((r) => r.k === 'theme').pish.slice(0, 2), ['auto', 'dark'], 'a choice-or-text setting offers its choices');
 // every row has its Persian line, and no line is left over
 const fa = J(FA);
@@ -368,7 +395,7 @@ async function hostLogic() {
 
   // ---- what the tab reads
   const f = await H.fehrestTanzim({ reqId: 7, sid: SID1, channel: 'ch1' });
-  assert.equal(f.reqId, 7); assert.equal(f.rows.length, 176); assert.equal(f.cwd, P1);
+  assert.equal(f.reqId, 7); assert.equal(f.rows.length, BAYAD.length + 1); assert.equal(f.cwd, P1);
   assert.equal(f.alan.thr, 267000, 'the engine\'s own compaction point');
   assert.equal(f.alan.remote, c1.remoteControlState.status);
   assert.deepEqual(f.models.map((m) => m.value), ['default', 'opus', 'sonnet']);
@@ -531,7 +558,10 @@ function patches() {
   const re1 = /\{let crtlC=globalThis\.__crtl_baz_shodan&&globalThis\.__crtl_baz_shodan\(([\w$]+),([\w$]+)\.cwd\);if\(crtlC\)\{if\(crtlC\.effort\)\2\.effort=crtlC\.effort;if\(crtlC\.model\)\2\.model=crtlC\.model;if\(crtlC\.settings\)\2\.extraArgs=\{\.\.\.\2\.extraArgs,settings:JSON\.stringify\(crtlC\.settings\)\}\}\}[\s\S]{0,300}?let [\w$]+="[\d.]+";if\(this\.output\.info\(`Spawning/;
   assert.ok(re1.test(out), 'the launch takes the winners');
   assert.ok(/this\.channels\.set\(([\w$]+),([\w$]+)\),globalThis\.__crtl_kanal_taze&&globalThis\.__crtl_kanal_taze\(this,\1,\2\),this\.pendingChannels\.delete\(\1\)/.test(out), 'a new channel is announced');
-  assert.ok(/async writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)\)\{if\(!\3&&\4!=="localSettings"&&globalThis\.__crtl_menu_chat&&globalThis\.__crtl_menu_chat\(this,\1,\2\)\)\3=!0;/.test(out), 'the menu goes flags-only for this chat');
+  // ۲٫۱٫۳۳۲ به این متد یک پارامترِ پنجم داد و `async` را برداشت
+  // (`writeUserSettingsAndPush(e,t,n,r,o){…}`)؛ پچ همان‌جا درست نشسته و
+  // فقط خودِ الگو مانده بود روی شکلِ قدیمی (سنجیده ۲۸ نوامبر ۲۰۲۶).
+  assert.ok(/(?:async )?writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)(?:,[\w$]+)?\)\{if\(!\3&&\4!=="localSettings"&&globalThis\.__crtl_menu_chat&&globalThis\.__crtl_menu_chat\(this,\1,\2\)\)\3=!0;/.test(out), 'the menu goes flags-only for this chat');
   assert.ok(!/__crtl_effort_baraye/.test(sh), 'the old effort patch is gone');
   assert.ok(!/==="effortLevel"\)/.test(block), 'and the whitelist patch with it');
   execFileSync(process.execPath, ['--check', extF]);
@@ -736,7 +766,7 @@ async function panelInBrowser() {
   assert.equal(await pg.locator('#crtl-page-font').isVisible(), false, 'the tab replaces page one');
   assert.ok((await pg.locator('#crtl-panel').boundingBox()).width > pw + 100, 'and is wider');
   // rows 2 and 3
-  assert.equal(await pg.locator('.crtl-tz-row').count(), 176, 'every setting has a row');
+  assert.equal(await pg.locator('.crtl-tz-row').count(), BAYAD.length + 1, 'every setting has a row');
   assert.deepEqual(await pg.$$eval('.crtl-tz-row', (r) => r.slice(0, 5).map((x) => x.dataset.k)), ['effortLevel', 'model', 'remoteControlAtStartup', 'ultracode', 'autoCompactWindow'], 'his five on top');
   assert.equal(await pg.locator('.crtl-tz-row[data-k="permissions"] textarea').count(), 1, 'a complex setting has a text box');
   assert.equal(await pg.locator('.crtl-tz-row[data-k="verbose"] select').count(), 1, 'on-off is a menu');
@@ -929,7 +959,7 @@ async function panelInBrowser() {
   const seen2 = await pg.$$eval('.crtl-tz-row', (r) => r.filter((x) => x.offsetParent).map((x) => x.dataset.k));
   assert.ok(seen2.includes('autoCompactWindow') && seen2.includes('autoCompactEnabled'), 'English search: ' + seen2);
   await search.fill('');
-  assert.equal(await pg.$$eval('.crtl-tz-row', (r) => r.filter((x) => x.offsetParent).length), 176);
+  assert.equal(await pg.$$eval('.crtl-tz-row', (r) => r.filter((x) => x.offsetParent).length), BAYAD.length + 1);
   // another save reaches the open tab, and the extension's own labels re-read
   await pg.evaluate(() => { window.__crtl_sessions = new Set([{ claudeChannelId: 'chP', n: 0, rereadAppliedSettings() { this.n++; } }, { claudeChannelId: 'other', n: 0, rereadAppliedSettings() { this.n++; } }]); });
   await pg.evaluate(() => window.postMessage({ type: 'crtl-tanzimat-taze', channelId: 'chP' }, '*'));
@@ -941,7 +971,7 @@ async function panelInBrowser() {
   await pg.locator('#crtl-page-font').getByRole('button', { name: 'فشرده' }).click();
   assert.equal(await pg.locator('#crtl-page-font').isVisible(), true, 'a rebuild keeps page one showing');
   await pg.getByRole('tab', { name: 'تنظیمات کلود' }).click();
-  await pg.waitForFunction(() => document.querySelectorAll('.crtl-tz-row').length === 176);
+  await pg.waitForFunction((n) => document.querySelectorAll('.crtl-tz-row').length === n, BAYAD.length + 1);
   await b.close();
   H.SAHEB.clear();
 }

@@ -1,12 +1,26 @@
 import Foundation
 
-/// opencode-go.json — همان فایلی که abzar/darvaze/scripts/opencode_usage.py
-/// هر ۱۵ دقیقه می‌نویسد (com.habib.opencode-usage). عددها از usage.opencode.list_cost
-/// ِ خودِ پاسخ‌ها می‌آید، پس «چقدر از هر مدل مانده» بی‌حدس است (حبیب ۲۲ نوامبر).
+/// منبعِ حقیقتِ واحد (پروپوزال ۵۳): `truth-summary.json` که تنها نویسنده‌اش
+/// `abzar/darvaze/scripts/masraf_jam.py` است (هر ۳۰ ثانیه). اپ و پنلِ شناورِ IDE
+/// هر دو همین یک فایل را می‌خوانند؛ فایلِ قدیمیِ `opencode-go.json` دیگر خوانده نمی‌شود
+/// (حبیب ۲۶ نوامبر ۲۰۲۶: «این قضیه باید یه منبع حقیقت داشته باشه»).
 /// فایل نبود یا خراب بود ⇒ nil؛ هیچ‌جا صفر نشان داده نمی‌شود (شرطِ ناظر-۱۳۶).
 enum OpenCode {
-    static let path = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/claude-usage-bar/opencode-go.json")
+    /// پوشهٔ منبعِ حقیقت — با متغیرِ محیط `CLAUDE_USAGE_DIR` هم قابلِ جای‌گزینی است
+    /// تا آزمون روی کپیِ جدا اجرا شود و هیچ‌وقت فایلِ زنده را خراب نکند.
+    static var dir: URL {
+        if let custom = ProcessInfo.processInfo.environment["CLAUDE_USAGE_DIR"], !custom.isEmpty {
+            return URL(fileURLWithPath: custom)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/claude-usage")
+    }
+
+    static let path: URL = OpenCode.dir.appendingPathComponent("truth-summary.json")
+
+    /// جزئیاتِ هر چت و فولدر (۲۲۸۰ سشن) — فایلِ جدا ولی همان نویسنده (`masraf_jam.py`)،
+    /// تا خلاصهٔ ۳۰ثانیه‌ای سبک بماند.
+    static let chatPath: URL = OpenCode.dir.appendingPathComponent("chat-detail.json")
 
     static let names: [String: String] = [
         "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
@@ -20,6 +34,41 @@ enum OpenCode {
     /// جملهٔ فارسی در جزیرهٔ راست‌به‌چپ؛ بدونِ این، «از» و «مانده» جابه‌جا
     /// دیده می‌شوند حتی وقتی عدد سالم است (سنجیده: ۲۲ نوامبر ۰۹:۰۴).
     static func rtl(_ s: String) -> String { "\u{2067}" + s + "\u{2069}" }
+
+    /// پول با دقتِ لازم: دو رقمِ اعشار برای دلارِ معمولی، ولی عددِ زیرِ یک سِنت
+    /// نباید «$0.00» یا «$0.01» جا زده شود (گزارشِ ۲۹ نوامبر: هزینهٔ امروزِ نقد
+    /// $۰٫۰۰۵۶ بود و اپ $۰٫۰۱ نشان می‌داد). صفرِ واقعی همان $0.00 است.
+    static func money(_ v: Double) -> String {
+        guard v.isFinite else { return "—" }
+        let a = abs(v)
+        if a == 0 { return "$0.00" }
+        if a >= 0.1 { return String(format: "$%.2f", v) }
+        var s = String(format: "$%.4f", v)
+        if a >= 0.001 {
+            while s.hasSuffix("0") && (s.split(separator: ".").last?.count ?? 0) > 3 { s.removeLast() }
+        } else {
+            s = String(format: "$%.5f", v)
+        }
+        return s
+    }
+
+    /// سنِ عدد از `updated` ِ منبعِ حقیقت. نویسنده هر ۳۰ ثانیه می‌نویسد؛ بیش از
+    /// ۱۲۰ ثانیه یعنی سه بار پشتِ‌سرهم ننوشته ⇒ عدد کهنه است و باید صدایش دربیاید.
+    static let had_faseleh_kohnagi_s: TimeInterval = 120
+    static func age(_ iso: String?, now: Date = Date()) -> TimeInterval? {
+        guard let iso, !iso.isEmpty else { return nil }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        guard let d = f.date(from: iso) else { return nil }
+        return now.timeIntervalSince(d)
+    }
+    static func freshness(_ iso: String?, now: Date = Date()) -> (text: String, stale: Bool)? {
+        guard let age = age(iso, now: now) else { return nil }
+        let a = max(0, age)
+        let n: String = a < 90 ? "\(Int(a))s" : a < 5400 ? "\(Int(a / 60))m" : "\(Int(a / 3600))h"
+        let stale = a > had_faseleh_kohnagi_s
+        return (stale ? "stale \(n) ago — writer not running" : "updated \(n) ago", stale)
+    }
 
     struct Model {
         let id: String
@@ -35,7 +84,7 @@ enum OpenCode {
         }
         /// نام لاتین بیرون، جملهٔ فارسی داخلِ جزیرهٔ RTL، عدد و دلار داخلِ جزیرهٔ LTR.
         var text: String {
-            let cash = OpenCode.ltr(String(format: "$%.2f", spent))
+            let cash = OpenCode.ltr(OpenCode.money(spent))
             let capText = OpenCode.ltr(String(format: "$%.0f", cap))
             let percent = OpenCode.ltr("\(left)%")
             return name + "  " + "\(cash) of \(capText) · \(percent) left"
@@ -63,7 +112,7 @@ enum OpenCode {
             return parts.suffix(2).joined(separator: "/")
         }
         var text: String {
-            let cash = OpenCode.ltr(String(format: "$%.2f", cost))
+            let cash = OpenCode.ltr(OpenCode.money(cost))
             let count = OpenCode.ltr("\(requests)")
             let place = where_.isEmpty ? "" : " · " + OpenCode.ltr(where_)
             return "\(cash) · \(count) req\(place)"
@@ -78,7 +127,7 @@ enum OpenCode {
         let chats: Int
         let requests: Int
         var text: String {
-            let cash = OpenCode.ltr(String(format: "$%.2f", cost))
+            let cash = OpenCode.ltr(OpenCode.money(cost))
             let count = OpenCode.ltr("\(chats)")
             return "\(cash) · \(count) chats"
         }
@@ -107,6 +156,10 @@ enum OpenCode {
         let folders: [FolderCost]
         /// لحظهٔ ساختِ فایلِ مصرف از خودِ فایل (نه زمانِ ساختگی) — برای خطِ «last update».
         let fetchedAt: String?
+        /// `updated` ِ خودِ منبعِ حقیقت — تازگی از این سنجیده می‌شود، نه از زمانِ اپ.
+        let updated: String?
+        /// دروازه جواب نداده (خطای خودِ خلاصه) — درصدها کهنه‌اند و باید گفته شود.
+        let gatewayError: String?
         let unknownLabel: String
         let unknownCost: Double
         let unknownRequests: Int
@@ -127,6 +180,23 @@ enum OpenCode {
         /// جمعِ هزینهٔ ماه — عددِ دومِ نوار در حالتِ «فقط OpenCode».
         var monthCost: Double { models.reduce(0) { $0 + $1.spent } }
 
+        var freshness: (text: String, stale: Bool)? { OpenCode.freshness(updated) }
+        var isStale: Bool { freshness?.stale ?? false }
+
+        /// وقتی دروازه خطا داد، عددهای قبلی را نگه می‌داریم ولی برچسبِ «کهنه» می‌خورد
+        /// (گزارشِ ۲۹ نوامبر: یک URLError گذرا همهٔ پنل را خالی می‌کرد).
+        func merged(with old: OpenCode.Snapshot?) -> OpenCode.Snapshot {
+            guard models.isEmpty, let old, !old.models.isEmpty else { return self }
+            return OpenCode.Snapshot(models: old.models, rolling: old.rolling, weekly: old.weekly,
+                                     monthly: old.monthly, unpriced: unpriced,
+                                     unpricedFrom: unpricedFrom, unpricedTo: unpricedTo,
+                                     chats: chats, folders: folders, fetchedAt: old.fetchedAt,
+                                     updated: old.updated,
+                                     gatewayError: gatewayError ?? old.gatewayError,
+                                     unknownLabel: unknownLabel, unknownCost: unknownCost,
+                                     unknownRequests: unknownRequests)
+        }
+
         /// قاعدهٔ نوار (تعریفِ ۲۸ §۵؛ حبیب ۲۳ نوامبر ۲۰۲۶ ۱۷:۲۱: «فقط چند عدد — درصدها و
         /// اعتبارِ باقی‌مانده») — تنها جای این تصمیم، تا آزمون‌پذیر باشد:
         /// هر تیک یک عدد: OpenCode ⇒ درصدِ مانده · OpenRouter ⇒ اعتبارِ باقی‌مانده.
@@ -138,7 +208,7 @@ enum OpenCode {
                 parts.append("\(left)%")
             }
             if orOn, let or, let credit = or.creditRemaining {
-                parts.append(String(format: "$%.2f", credit))
+                parts.append(OpenCode.money(credit))
             }
             return parts
         }
@@ -185,9 +255,17 @@ enum OpenCode {
                        at: (root["at"] as? String) ?? "")
     }
 
+    static func loadChatDetail() -> [String: Any] {
+        guard let data = try? Data(contentsOf: chatPath),
+              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        else { return [:] }
+        return root
+    }
+
     static func load() -> Snapshot? {
         guard let data = try? Data(contentsOf: path),
-              let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+              let all = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let root = all["opencode"] as? [String: Any]
         else { return nil }
         var models: [Model] = []
         for (id, raw) in (root["per_model"] as? [String: Any]) ?? [:] {
@@ -200,7 +278,6 @@ enum OpenCode {
                                 spent: num("list_cost"), cap: num("monthly_cap"),
                                 used: num("used_percent")))
         }
-        guard !models.isEmpty else { return nil }
         models.sort { $0.used > $1.used }
         let usage = (root["usage"] as? [String: Any]) ?? [:]
         func pct(_ key: String) -> Double? {
@@ -208,7 +285,7 @@ enum OpenCode {
         }
         let honesty = (root["honesty"] as? [String: Any]) ?? [:]
         // هزینهٔ هر چت و فولدر — اگر بخش نبود، فهرست‌ها تهی می‌مانند و اپ چیزی نمی‌سازد.
-        let cost = (root["chat_cost"] as? [String: Any]) ?? [:]
+        let cost = loadChatDetail()
         var chats: [ChatCost] = []
         for raw in (cost["sessions"] as? [[String: Any]]) ?? [] {
             guard let id = raw["session_id"] as? String else { continue }
@@ -234,6 +311,10 @@ enum OpenCode {
                                       requests: (raw["requests"] as? NSNumber)?.intValue ?? 0))
         }
         let unknown = (cost["unknown"] as? [String: Any]) ?? [:]
+        // دروازه خوابیده ⇒ per_model نیست؛ ولی چت‌ها و فولدرها معتبرند. خلاصه را
+        // nil نمی‌کنیم (گزارشِ ۲۹ نوامبر: «با یک خطای گذرا همه‌چیز صفر می‌شد»).
+        let gatewayError = (root["source"] as? String) == "gateway"
+            ? nil : (root["error"] as? String ?? "gateway_down")
         return Snapshot(models: models, rolling: pct("rolling"),
                         weekly: pct("weekly"), monthly: pct("monthly"),
                         unpriced: (honesty["unpriced_requests"] as? NSNumber)?.intValue ?? 0,
@@ -241,6 +322,8 @@ enum OpenCode {
                         unpricedTo: honesty["to"] as? String,
                         chats: chats, folders: folders,
                         fetchedAt: root["fetched_at"] as? String,
+                        updated: all["updated"] as? String,
+                        gatewayError: gatewayError,
                         unknownLabel: unknown["label"] as? String ?? "Unattributed",
                         unknownCost: (unknown["cost"] as? NSNumber)?.doubleValue ?? 0,
                         unknownRequests: (unknown["requests"] as? NSNumber)?.intValue ?? 0)

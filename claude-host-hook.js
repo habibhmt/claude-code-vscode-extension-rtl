@@ -1162,16 +1162,14 @@
 // توی کلود کد هم بیاد» · «غیر از مدل و افورت که هستن بقیه بیاد سمت چپ پنل نوشتن» · «همه اعدادش صفره … مثل جدول
 // فلوت حدس»). Read from the chat's own transcript, not from the panel: the panel zeroes its numbers after every
 // message and after a reload, and its dollar figure prices every non-Claude model as Opus (measured 16 Nov:
-// costBasis "unknown", 6108 DeepSeek tokens ⇒ $0.0308 instead of about $0.001). Dollars here are tokens × the
-// OpenRouter price of the provider the chat's preset pins (a preset may fall back, so the page shows «≈»).
+// costBasis "unknown", 6108 DeepSeek tokens ⇒ $0.0308 instead of about $0.001). Tokens and context still come from
+// the chat's own transcript (a read, not a sum), but every dollar comes from the single source of truth,
+// masraf-jam — this host no longer prices anything itself (Habib, 29 Nov 2026).
 (function () {
   try {
     var fs = require('fs'), path = require('path'), os = require('os');
     function khane() { return process.env.CRTL_NAVAR_HOME || path.join(os.homedir(), '.claude'); }
     var HALAT = {};          // sid → what was read of its transcript so far
-    var GHEYMAT = {};        // model base → { t, endpoints:[{provider, tag, ctx, p:{in,out,cr,cw}}] } or { t, khata }
-    var GHEYMAT_NOSKHE = 0;  // goes up when a price arrives, so the page's numbers are redone
-    var MOHLAT_GHEYMAT = 6 * 3600e3;
 
     function file_chat(sid) {
       var dir = path.join(khane(), 'projects'), dirs = [];
@@ -1240,125 +1238,94 @@
       function v(o) { var r = o && o.model; return r && typeof r.v === 'string' ? r.v : ''; }
       return v((a.chat || {})[sid]) || v((a.poshe || {})[cwd]) || '';
     }
-    // the OpenRouter name of a model as Claude Code writes it: claude-opus-5-5 ⇒ anthropic/claude-opus-5.5
-    function esm_openrouter(model) {
-      var m = String(model).split('@')[0];
-      if (/^claude-/.test(m)) return 'anthropic/' + m.replace(/-(\d+)-(\d+)$/, '-$1.$2');
-      return m;
-    }
-    // «mh-deepseek-v4-flash-vision-exp-deepinfra» is the model hunter's preset for one provider: the part after
-    // the model's own name. Other presets (cheap-deepseek) sort by price: the cheapest endpoint.
-    function ersal_konande(model_ba_preset, base) {
-      var p = String(model_ba_preset).split('@preset/')[1] || '';
-      var slug = 'mh-' + String(base).split('/').pop().replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-';
-      return p.indexOf(slug) === 0 ? p.slice(slug.length) : '';
-    }
-    function adad(x) { var n = Number(x); return Number.isFinite(n) ? n : null; }
-    function gheymat_baraye(base, model_chat) {
-      var g = GHEYMAT[base];
-      if (!g || !g.endpoints || !g.endpoints.length) return null;
-      var es = g.endpoints, e = null;
-      if (/^anthropic\//.test(base)) e = es.filter(function (x) { return /^anthropic/i.test(x.tag || x.provider); })[0];
-      var pr = model_chat && String(model_chat).split('@')[0] === base ? ersal_konande(model_chat, base) : '';
-      if (!e && pr) {
-        // the provider's plain endpoint (deepinfra/fp8), not its flex or priority one: what the preset asks for
-        e = es.filter(function (x) { return String(x.tag || '').split('/')[0] === pr; })
-          .sort(function (a, b) { return String(a.tag).split('/').length - String(b.tag).split('/').length || a.p['in'] - b.p['in']; })[0];
-      }
-      if (!e) e = es.slice().sort(function (a, b) { return a.p['in'] - b.p['in']; })[0];
-      return e;
-    }
-    function gereftan_gheymat_pishfarz(base, done) {
-      var https = require('https');
-      var url = 'https://openrouter.ai/api/v1/models/' + base + '/endpoints';
-      var req = https.get(url, { timeout: 15000 }, function (res) {
-        var body = '';
-        res.setEncoding('utf8');
-        res.on('data', function (c) { body += c; });
-        res.on('end', function () {
-          try {
-            var d = JSON.parse(body).data;
-            done(null, (d.endpoints || []).map(function (x) {
-              var p = x.pricing || {};
-              return { provider: x.provider_name, tag: x.tag || '', ctx: adad(x.context_length),
-                p: { 'in': adad(p.prompt), out: adad(p.completion), cr: adad(p.input_cache_read), cw: adad(p.input_cache_write) } };
-            }).filter(function (x) { return x.p['in'] !== null && x.p.out !== null; }));
-          } catch (e) { done(e); }
-        });
-      });
-      req.on('timeout', function () { req.destroy(new Error('timeout')); });
-      req.on('error', function (e) { done(e); });
-    }
-    var API = {
-      gereftan_gheymat: gereftan_gheymat_pishfarz,
-      // tests put a price straight in
-      gheymat_bezar: function (base, endpoints) { GHEYMAT[base] = { t: Date.now(), endpoints: endpoints }; GHEYMAT_NOSKHE++; },
-    };
-    function bekhah_gheymat(base) {
-      var g = GHEYMAT[base], now = Date.now();
-      if (g && (g.dar_rah || now - g.t < (g.khata ? 600e3 : MOHLAT_GHEYMAT))) return;
-      GHEYMAT[base] = Object.assign({}, g || {}, { dar_rah: true, t: g ? g.t : 0 });
-      API.gereftan_gheymat(base, function (err, endpoints) {
-        if (err || !endpoints || !endpoints.length) GHEYMAT[base] = Object.assign({}, g || {}, { t: Date.now(), khata: String(err && err.message || 'no price'), dar_rah: false });
-        else GHEYMAT[base] = { t: Date.now(), endpoints: endpoints };
-        GHEYMAT_NOSKHE++;
-      });
-    }
+    // هیچ قیمتی اینجا حساب نمی‌شود: قانونِ ۴ ِ پروپوزالِ ۵۳ — پول فقط از منبعِ حقیقت (masraf-jam) می‌آید.
+    // ۲۹ نوامبر ۲۰۲۶، حبیب: «هر عدد در اپ و نوار فقط از یک منبع بیاید و هیچ جا خودش حساب نکند».
+    var API = {};
 
     // the numbers for one chat
     function hesab(h, sid) {
       var model_chat = model_e_chat(sid, h.cwd);
-      var jam = { 'in': 0, out: 0, cr: 0, cw: 0 }, usd = 0, bi_gheymat = 0, models = {}, akhar = null;
+      var jam = { 'in': 0, out: 0, cr: 0, cw: 0 }, models = {}, akhar = null;
       h.tartib.forEach(function (id) {
         var c = h.calls[id], u = c.u || {};
         var t = { 'in': u.input_tokens || 0, out: u.output_tokens || 0, cr: u.cache_read_input_tokens || 0, cw: u.cache_creation_input_tokens || 0 };
         Object.keys(jam).forEach(function (k) { jam[k] += t[k]; });
-        var base = esm_openrouter(c.model);
-        bekhah_gheymat(base);
-        var e = gheymat_baraye(base, model_chat);
-        var m = models[c.model] || (models[c.model] = { model: c.model, tamas: 0, usd: 0, bi_gheymat: 0, ersal: '', gheymat: null });
+        var m = models[c.model] || (models[c.model] = { model: c.model, tamas: 0 });
         m.tamas++;
-        if (e) {
-          var d = t['in'] * e.p['in'] + t.out * e.p.out + t.cr * (e.p.cr !== null ? e.p.cr : e.p['in']) + t.cw * (e.p.cw !== null ? e.p.cw : e.p['in']);
-          usd += d; m.usd += d; m.ersal = e.provider + (e.tag ? ' (' + e.tag + ')' : '');
-          m.gheymat = { 'in': e.p['in'] * 1e6, out: e.p.out * 1e6, cr: e.p.cr !== null ? e.p.cr * 1e6 : null };
-          m.ctx = e.ctx;
-        } else { bi_gheymat++; m.bi_gheymat++; }
-        if (!c.sidechain) akhar = { t: t, model: c.model, ctx: e ? e.ctx : null };
+        if (!c.sidechain) akhar = { t: t, model: c.model };
       });
-      var ctx = akhar ? { used: akhar.t['in'] + akhar.t.cr + akhar.t.cw + akhar.t.out, max: akhar.ctx } : null;
+      var ctx = akhar ? { used: akhar.t['in'] + akhar.t.cr + akhar.t.cw + akhar.t.out, max: null } : null;
       return {
         payam: h.payam, tamas: h.tartib.length,
         tokens: jam, tokens_kol: jam['in'] + jam.out + jam.cr + jam.cw,
-        usd: usd, bi_gheymat: bi_gheymat, models: Object.keys(models).map(function (k) { return models[k]; }),
+        models: Object.keys(models).map(function (k) { return models[k]; }),
         ctx: ctx, model_chat: model_chat, emrooz: emrooz(sid), emrooz_kol: emrooz_kol(),
       };
     }
-    // «هزینهٔ امروز» از منبعِ حقیقتِ اپِ ClaudeUsage (۱۸ نوامبر). اپ تنها جایی است
-    // که قیمتِ دقیقِ هر تماس را دارد؛ این‌جا فقط خوانده می‌شود، هیچ محاسبه‌ای نیست.
-    // فایل با mtime کش می‌شود تا هر تیک، ۵۰ کیلوبایت JSON دوباره پارس نشود.
-    var EMROOZ = { mtime: 0, map: {}, taghribi: false };
+    // «هزینهٔ امروز» فقط از منبعِ حقیقتِ واحد (۲۶ نوامبر ۲۰۲۶، پروپوزال ۵۳):
+    // `truth-summary.json` که تنها نویسنده‌اش masraf-jam است و هر ۳۰ ثانیه نوشته می‌شود.
+    // ۲۹ نوامبر ۲۰۲۶ (حبیب: «دو خط جدا») دو واحدِ ناسازگار با هم جمع نمی‌شوند:
+    //   naghdi   = پولِ نقدِ اوپن‌روتر از نیمه‌شبِ تهران (`spent_since_midnight_usd`)
+    //   ashtrak  = هزینهٔ لیستیِ اشتراکِ اوپن‌کد (`opencode_subscription.today_cost_list`)
+    // پیش از این، عددِ «کلِ امروز» از `activity.last_day` خوانده می‌شد که عددِ *دیروز* است.
+    var EMROOZ = { mtime: 0, map: {}, taghribi: false, omr: 0, omrMap: {}, kol: null };
+    var OMR_KHAN = 0; // چند بار chat-lifetime.json از دیسک خوانده شد — برای سنجشِ کش (آزمونِ نوار)
+    function poushe_masraf() {
+      return process.env.CLAUDE_USAGE_DIR || path.join(os.homedir(), 'Library/Application Support/claude-usage');
+    }
+    function adad_mojaz(x) { return Number.isFinite(x) ? x : null; }
     function emrooz_kol() {
       emrooz('');
       return EMROOZ.kol;
     }
     function emrooz(sid) {
       try {
-        var fs = require('fs'), os = require('os'), path = require('path');
-        var p = path.join(os.homedir(), 'Library/Application Support/ClaudeUsage/source-of-truth.json');
+        var dir = poushe_masraf();
+        var p = path.join(dir, 'truth-summary.json');
         var mt = fs.statSync(p).mtimeMs;
         if (mt !== EMROOZ.mtime) {
           var j = JSON.parse(fs.readFileSync(p, 'utf8'));
-          var map = {};
-          (j.folders || []).forEach(function (f) {
-            (f.chats || []).forEach(function (c) { map[c.id] = { emrooz: c.cost, omr: c.lifetime }; });
-          });
-          EMROOZ = { mtime: mt, map: map, taghribi: j.approximate === true,
-                     kol: j.today && Number.isFinite(j.today.spend) ? { usd: j.today.spend, requests: j.today.requests, taghribi: j.approximate === true } : null };
+          var cash = j.openrouter_cash || {}, sub = j.opencode_subscription || {};
+          var act = cash.activity || {}, last = act.last_day || {}, pm = (j.opencode || {}).per_model || {};
+          var mod_n = [], mod_a = [];
+          Object.keys(last.models || {}).forEach(function (k) { mod_n.push({ model: k, usd: adad_mojaz(last.models[k]) }); });
+          Object.keys(pm).forEach(function (k) { mod_a.push({ model: k, usd: adad_mojaz(pm[k].list_cost), tamas: adad_mojaz(pm[k].requests) }); });
+          mod_n.sort(function (a, b) { return (b.usd || 0) - (a.usd || 0); });
+          mod_a.sort(function (a, b) { return (b.usd || 0) - (a.usd || 0); });
+          EMROOZ = {
+            mtime: mt,
+            map: j.today_sessions || {},
+            // باگِ ۲۹ نوامبر: این فیلد جا می‌افتاد ⇒ هر ۳۰ ثانیه chat-lifetime.json بی‌دلیل دوباره پارس می‌شد
+            omr: EMROOZ.omr,
+            omrMap: EMROOZ.omrMap,
+            taghribi: false,
+            kol: {
+              naghdi: adad_mojaz(cash.spent_since_midnight_usd),
+              naghdi_tamas: adad_mojaz(cash.today_requests),
+              ashtrak: adad_mojaz(sub.today_cost_list),
+              ashtrak_tamas: adad_mojaz(sub.today_requests),
+              updated: j.updated || null,
+              manba: j.writer || null,
+              // پولِ نقد به تفکیکِ مدل، تاریخ‌دار — activity یک روز عقب است و برچسبش هم می‌آید
+              naghdi_tarix: act.last_date || null,
+              models_naghdi: mod_n,
+              models_ashtrak: mod_a
+            }
+          };
+        }
+        // هزینهٔ عمرِ چت: فایلِ جدا (masraf-jam هر ۳۰ ثانیه) — با mtime کش می‌شود
+        var lp = path.join(dir, 'chat-lifetime.json');
+        var lmt = fs.statSync(lp).mtimeMs;
+        if (lmt !== EMROOZ.omr) {
+          EMROOZ.omr = lmt;
+          OMR_KHAN++;
+          EMROOZ.omrMap = (JSON.parse(fs.readFileSync(lp, 'utf8')).sessions) || {};
         }
         var v = EMROOZ.map[sid];
-        if (!v) return null;
-        return { usd: v.emrooz, omr: v.omr, taghribi: EMROOZ.taghribi };
+        var omr = EMROOZ.omrMap[sid];
+        if (!v && !Number.isFinite(omr)) return null;
+        return { usd: v ? adad_mojaz(v.cost_list) : null, omr: adad_mojaz(omr),
+                 taghribi: false, tamas: v ? adad_mojaz(v.requests) : 0 };
       } catch (e) { return null; }
     }
 
@@ -1368,18 +1335,27 @@
       be_ruz(sid, function (h, size) {
         if (!h) return send({ type: 'crtl-navar', sid: sid, kelid: 'none', d: null });
         var d = hesab(h, sid);
-        // عددِ «امروز» هم در کلید هست، وگرنه تغییرش تا وقتی فایلِ چت عوض نشود دیده نمی‌شود.
-        var kelid = size + ':' + GHEYMAT_NOSKHE + ':' + d.model_chat + ':' + d.bi_gheymat +
-                    ':' + (d.emrooz ? d.emrooz.usd.toFixed(6) + (d.emrooz.taghribi ? 't' : '') : '-');
+        // عددِ «امروز» و «کلِ امروز» هم در کلید هستند، وگرنه تغییرشان تا وقتی فایلِ چت عوض نشود دیده نمی‌شود
+        // (باگِ ۲۹ نوامبر: `emrooz_kol` در کلید نبود ⇒ نوار با عددِ تازه به‌روز نمی‌شد).
+        var k = d.emrooz_kol;
+        var kelid = size + ':' + d.model_chat +
+                    ':' + (d.emrooz
+                        ? [(Number.isFinite(d.emrooz.usd) ? d.emrooz.usd.toFixed(6) : '-'),
+                           (Number.isFinite(d.emrooz.omr) ? d.emrooz.omr.toFixed(6) : '-')].join('/')
+                        : '-') +
+                    ':' + (k
+                        ? [Number.isFinite(k.naghdi) ? k.naghdi.toFixed(6) : '-',
+                           Number.isFinite(k.ashtrak) ? k.ashtrak.toFixed(6) : '-',
+                           k.updated || '-'].join('/')
+                        : '-');
         if (kelid === kelid_safhe) return;
         send({ type: 'crtl-navar', sid: sid, kelid: kelid, d: d });
       });
     };
     API.hesab_file = function (sid, cb) { be_ruz(sid, function (h) { cb(h ? hesab(h, sid) : null); }); };
     API.payam_e_adam = payam_e_adam;
-    API.ersal_konande = ersal_konande;
-    API.esm_openrouter = esm_openrouter;
-    API.pak = function () { HALAT = {}; GHEYMAT = {}; GHEYMAT_NOSKHE = 0; };
+    API.amr_chat = function () { return OMR_KHAN; };
+    API.pak = function () { HALAT = {}; };
     globalThis.__crtl_navar = API;
   } catch (e) {}
 })();

@@ -7,8 +7,13 @@ const path=require('node:path');
 const os=require('node:os');
 const assert=require('node:assert/strict');
 const ext=path.join(os.homedir(),'.vscode/extensions');
-const webview=process.env.WEBVIEW_DIR||path.join(ext,fs.readdirSync(ext).filter(d=>/^anthropic\.claude-code-[\d.]+-darwin-arm64$/.test(d))
-  .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).pop(),'webview');
+// از ۲٫۱٫۳۳۲ نامِ پوشهٔ افزونه پسوندِ `-darwin-arm64` را ندارد (`anthropic.claude-code-2.1.332`).
+// هر دو قالب پذیرفته می‌شود و اگر هیچ پوشه‌ای نبود، پیامِ صدادار می‌دهد نه TypeError
+// (`path.join(undefined)` — سنجیده ۲۸ نوامبر ۲۰۲۶).
+const _addune = fs.readdirSync(ext).filter(d=>/^anthropic\.claude-code-[\d.]+(-darwin-arm64|-universal)?$/.test(d))
+  .sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).pop();
+if (!_addune) throw new Error(`پوشهٔ افزونهٔ claude-code در ${ext} پیدا نشد`);
+const webview=process.env.WEBVIEW_DIR||path.join(ext,_addune,'webview');
 const css=fs.readFileSync(path.join(webview,'index.css'),'utf8');
 const page=`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>${css}</style>
 <style>.mtk5{color:rgb(86,156,214)}.mtk6{color:rgb(206,145,120)}.mtk7{color:rgb(106,153,85)}</style></head>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.habib.136.truth-today</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/abzar/darvaze/scripts/update_truth_today.py</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/habib/Library/Logs/ClaudeUsage-truth.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/habib/Library/Logs/ClaudeUsage-truth.log</string>
+</dict>
+</plist>

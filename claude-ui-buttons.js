@@ -4020,14 +4020,11 @@
     if (!Number.isFinite(n)) return 'نامعلوم';
     return '$' + fa(n >= 1 ? n.toFixed(2) : n >= 0.01 ? n.toFixed(3) : n.toFixed(4)).replace('.', '٫');
   }
-  // a dollar figure is «≈» (a preset may fall back to another provider); with calls still unpriced it says so
+  // پول فقط از منبعِ حقیقت می‌آید؛ پنل هیچ عددی حساب نمی‌کند (حبیب ۲۹ نوامبر ۲۰۲۶: «هیچ جا خودش حساب نکند»).
+  // «≈» یعنی عدد از masraf-jam است و ممکن است تا ۳۰ ثانیه عقب باشد.
   function navar_hazine(d) {
-    // «هزینه» (کلِ چت) هم از منبعِ حقیقتِ اپ می‌آید تا هیچ‌وقت از «هزینهٔ امروز»
-    // کوچک‌تر درنیاید؛ محاسبهٔ محلیِ پنل با قیمتِ کش‌شده ۵ برابر کم می‌آورد.
     if (d.emrooz && Number.isFinite(d.emrooz.omr)) return '≈' + navar_dolar(d.emrooz.omr);
-    if (!d.tamas) return navar_dolar(0);
-    if (d.bi_gheymat === d.tamas) return 'نامعلوم';
-    return '≈' + navar_dolar(d.usd) + (d.bi_gheymat ? '+?' : '');
+    return '—';
   }
   function navar_ctx(d) {
     if (!d.ctx || !Number.isFinite(d.ctx.used)) return 'نامعلوم';
@@ -4041,35 +4038,62 @@
     if (!e || !Number.isFinite(e.usd)) return '—';
     return '≈' + navar_dolar(e.usd) + (e.taghribi ? ' تقریبی' : '');
   }
-  function navar_kol(d) {
+  // دو خطِ جدا و بی جمع (حبیب ۲۹ نوامبر ۲۰۲۶): این دو پول از دو جیبِ مختلف می‌رود.
+  function navar_naghdi(d) {
     var e = d.emrooz_kol;
-    if (!e || !Number.isFinite(e.usd)) return '—';
-    return '≈' + navar_dolar(e.usd) + (e.taghribi ? ' تقریبی' : '');
+    return e && Number.isFinite(e.naghdi) ? '≈' + navar_dolar(e.naghdi) : '—';
+  }
+  function navar_ashtrak(d) {
+    var e = d.emrooz_kol;
+    return e && Number.isFinite(e.ashtrak) ? '≈' + navar_dolar(e.ashtrak) : '—';
+  }
+  // تازگی: عددی که تازه نیست باید خودش بگوید کهنه است، نه اینکه مثل تازه دیده شود
+  function navar_taze(d) {
+    var e = d.emrooz_kol;
+    if (!e || !e.updated) return 'نامعلوم';
+    var t = Date.parse(e.updated);
+    if (!Number.isFinite(t)) return 'نامعلوم';
+    var s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    var b = s < 90 ? fa(s) + ' ثانیه' : s < 5400 ? fa(Math.round(s / 60)) + ' دقیقه' : fa(Math.round(s / 3600)) + ' ساعت';
+    return b + ' پیش' + (s > 300 ? ' — کهنه' : '');
+  }
+  function navar_radif(d) {
+    // چهار عددِ پول، هر کدام واحدِ خودش: این چت · این چت امروز · نقدِ اوپن‌روتر · اشتراکِ اوپن‌کد
+    return [['هزینهٔ این چت', navar_hazine(d)], ['هزینهٔ امروزِ این چت', navar_emrooz(d)],
+            ['پولِ نقدِ اوپن‌روتر', navar_naghdi(d)], ['اشتراکِ اوپن‌کد', navar_ashtrak(d)]];
   }
   function navar_kuchak(d) {
-    var s = [['هزینه', navar_hazine(d)], ['هزینهٔ امروز', navar_emrooz(d)], ['هزینهٔ کل امروز', navar_kol(d)], ['توکن', navar_kutah(d.tokens_kol)], ['پیام', fa(d.payam)], ['کانتکست', navar_ctx(d)]];
+    var s = navar_radif(d).concat([['توکن', navar_kutah(d.tokens_kol)], ['پیام', fa(d.payam)], ['کانتکست', navar_ctx(d)]]);
     // one row per number: narrow enough for the empty strip left of the prompt box (seen 16 Nov 16:25: four columns
     // side by side ran over the box's left edge)
     return '<table class="crtl-amar-t">' + s.map(function (x) { return '<tr><th>' + x[0] + '</th><td>' + amar_esc(x[1]) + '</td></tr>'; }).join('') + '</table>';
   }
   function navar_bozorg(d) {
-    var t = d.tokens || {};
+    var t = d.tokens || {}, e = d.emrooz_kol || {};
     var h = '<div class="crtl-amar-sar"><b>همین چت</b><button class="crtl-amar-bastan" title="کوچک کن">×</button></div>';
     h += '<table class="crtl-amar-t crtl-navar-riz">';
-    [['هزینه', navar_hazine(d)], ['هزینهٔ امروز', navar_emrooz(d)], ['هزینهٔ کل امروز', navar_kol(d)], ['پیامِ تو', fa(d.payam)], ['تماس با مدل', fa(d.tamas)],
+    navar_radif(d).concat([
+      ['پیامِ تو', fa(d.payam)], ['تماس با مدل', fa(d.tamas)],
       ['توکنِ ورودی', fa((t['in'] || 0).toLocaleString('en-US'))], ['خواندنِ کش', fa((t.cr || 0).toLocaleString('en-US'))],
       ['نوشتنِ کش', fa((t.cw || 0).toLocaleString('en-US'))], ['خروجی', fa((t.out || 0).toLocaleString('en-US'))],
       ['کانتکستِ الان', d.ctx ? navar_kutah(d.ctx.used) + (d.ctx.max ? ' از ' + navar_kutah(d.ctx.max) + ' (' + navar_ctx(d) + ')' : '') : 'نامعلوم'],
-      ['مدلِ این چت', d.model_chat || 'پیش‌فرض']
-    ].forEach(function (r) { h += '<tr><td class="crtl-amar-r">' + r[0] + '</td><td>' + amar_esc(r[1]) + '</td></tr>'; });
-    h += '</table><table class="crtl-amar-riz"><tr><th>مدل</th><th>ارائه‌دهنده</th><th>تماس</th><th>دلار</th><th>قیمتِ هر میلیون (ورودی / خروجی / کش)</th></tr>';
-    (d.models || []).forEach(function (m) {
-      var g = m.gheymat;
-      h += '<tr><td>' + amar_esc(m.model) + '</td><td>' + amar_esc(m.ersal || 'نامعلوم') + '</td><td>' + fa(m.tamas) + '</td><td>' +
-        (m.bi_gheymat === m.tamas ? 'نامعلوم' : navar_dolar(m.usd)) + '</td><td>' +
-        (g ? '$' + [g['in'], g.out, g.cr].map(function (x) { return x === null ? '—' : +x.toFixed(4); }).join(' / ') : 'نامعلوم') + '</td></tr>';
+      ['مدلِ این چت', d.model_chat || 'پیش‌فرض'],
+      ['تازگیِ عدد', navar_taze(d)],
+      ['نویسندهٔ عدد', e.manba || 'نامعلوم']
+    ]).forEach(function (r) { h += '<tr><td class="crtl-amar-r">' + r[0] + '</td><td>' + amar_esc(r[1]) + '</td></tr>'; });
+    h += '</table>';
+    // به تفکیکِ مدل — هر جدول از منبعِ حقیقت، با تاریخِ خودش؛ هیچ قیمتی اینجا حساب نمی‌شود
+    h += '<table class="crtl-amar-riz"><tr><th colspan="2">پولِ نقدِ اوپن‌روتر — ' + amar_esc(e.naghdi_tarix || 'تاریخ نامعلوم') + '</th></tr><tr><th>مدل</th><th>دلار</th></tr>';
+    (e.models_naghdi || []).forEach(function (m) {
+      h += '<tr><td>' + amar_esc(m.model) + '</td><td>' + navar_dolar(m.usd) + '</td></tr>';
     });
-    h += '</table><div class="crtl-amar-dolar">دلار = توکن‌ها × قیمتِ OpenRouter برای ارائه‌دهندهٔ همین مدل؛ «≈» چون OpenRouter گاهی به ارائه‌دهندهٔ دیگری می‌رود.</div>';
+    if (!(e.models_naghdi || []).length) h += '<tr><td>—</td><td>—</td></tr>';
+    h += '</table><table class="crtl-amar-riz"><tr><th colspan="3">اشتراکِ اوپن‌کد — این ماه</th></tr><tr><th>مدل</th><th>تماس</th><th>دلارِ لیستی</th></tr>';
+    (e.models_ashtrak || []).forEach(function (m) {
+      h += '<tr><td>' + amar_esc(m.model) + '</td><td>' + fa(m.tamas) + '</td><td>' + navar_dolar(m.usd) + '</td></tr>';
+    });
+    if (!(e.models_ashtrak || []).length) h += '<tr><td>—</td><td>—</td><td>—</td></tr>';
+    h += '</table><div class="crtl-amar-dolar">هیچ عددی در این پنل حساب نمی‌شود: همه از منبعِ حقیقتِ واحد (masraf-jam) می‌آید. «≈» یعنی ممکن است تا ۳۰ ثانیه عقب باشد.</div>';
     return h;
   }
   function navar_bozorgi(bale) {

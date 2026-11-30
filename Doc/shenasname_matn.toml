@@ -1725,6 +1725,15 @@ ba_motaghayerha = ["ROW"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ سقف، ۲۳ نوامبر ۲۰۲۶)"
 
+[chatPath]
+yani = "کجا: اپِ مصرف · چیه: جزئیاتِ هر چت و فولدر (۲٬۲۸۲ سشن) که masraf-jam کنارِ خلاصه می‌نویسد · مثال: ⟦chatPath⟧"
+chera = "خلاصهٔ ۳۰ثانیه‌ای باید سبک بماند؛ ۹۰۰ کیلوبایت جزئیات در فایلِ جدا"
+noe = "sabet"
+ozv = "app_usage"
+ba_motaghayerha = ["path"]
+tarif = "53"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ اپ، ۲۶ نوامبر ۲۰۲۶)"
+
 [path]
 yani = "کجا: اپِ مصرف · چیه: فایلِ خلاصهٔ مصرف که اپ هر دقیقه می‌خواند · مثال: ⟦path⟧"
 chera = "اپ فقط می‌خواند؛ هیچ عددی نمی‌سازد"
@@ -2357,8 +2366,8 @@ tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ (از راهِ ناظر-۱۳۶ ۲۲
 
 [afzune_claude_code]
 yani = "کجا: هارنس‌های حبیب · چیه: افزونهٔ کلود کد که داخلِ VS Code و Windsurf می‌نشیند · مثال: شناسهٔ Anthropic.claude-code نسخهٔ ۲٫۱٫۳۲۸ در هر دو"
-meghdar = "VS Code: anthropic.claude-code-2.1.328-darwin-arm64 · Windsurf: anthropic.claude-code-2.1.328 · Cursor (کهنه، اپ نصب نیست): 2.1.302"
-jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.328-darwin-arm64/webview/index.js", "~/.windsurf/extensions/anthropic.claude-code-2.1.328"]
+meghdar = "VS Code: anthropic.claude-code-2.1.332 · Windsurf: anthropic.claude-code-2.1.332 · Cursor (کهنه، اپ نصب نیست): 2.1.302"
+jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.332/webview/index.js", "~/.windsurf/extensions/anthropic.claude-code-2.1.332"]
 chera = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۲:۳۹: «این چرا توی تعاریف نیست که هاور داشته باشه»"
 ozv = "harness"
 noe = "vaziat"
@@ -2368,8 +2377,8 @@ tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۲:۵۱ («بزن» — از را
 
 [harness]
 yani = "کجا: هارنس‌های حبیب · چیه: کارتِ چتر — هر پوسته‌ای که مدل داخلش اجرا می‌شود؛ کارتِ هر کدام جدا آمده: `harness-vscode-…` / `harness-cli-…` / `harness-desktop-…` · مثال: VS Code و Windsurf افزونهٔ ۲٫۱٫۳۲۸، ترمینال ۲٫۱٫۳۲۷"
-meghdar = "پانزده هارنسِ جدا: vscode/windsurf extension 2.1.328 · cli claude-code 2.1.327 · opencode 1.14.18 · codex 0.166.0 · dsh 0.2.2-rc.5 · cursor-agent 2025.08.15-dbc8d73 · ori 0.17.1+1f502b9 · hermes 0.20.1 · aside 1.26.1115.1556 · harness2 0.1.0 · phone-harness 0.3.3 · browser-harness 0.1.8 · desktop claude 5.11492.0 · desktop opencode 2.3.2"
-jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.328-darwin-arm64", "~/.windsurf/extensions/anthropic.claude-code-2.1.328", "~/.local/share/claude/versions/2.1.327"]
+meghdar = "پانزده هارنسِ جدا: vscode/windsurf extension 2.1.332 · cli claude-code 2.1.327 · opencode 1.14.18 · codex 0.166.0 · dsh 0.2.2-rc.5 · cursor-agent 2025.08.15-dbc8d73 · ori 0.17.1+1f502b9 · hermes 0.20.1 · aside 1.26.1115.1556 · harness2 0.1.0 · phone-harness 0.3.3 · browser-harness 0.1.8 · desktop claude 5.11492.0 · desktop opencode 2.3.2"
+jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.332", "~/.windsurf/extensions/anthropic.claude-code-2.1.332", "~/.local/share/claude/versions/2.1.327"]
 chera = "همان درخواستِ حبیب ۲۲:۳۹: مفاهیمِ پایه باید کارتِ هاور داشته باشند"
 ozv = "harness"
 noe = "vaziat"
@@ -2383,8 +2392,8 @@ tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۲:۵۱ («بزن») · قالب�
 
 [harness-vscode-claude-code-extension]
 yani = "کجا: VS Code · چیه: افزونهٔ رسمیِ کلود کد که باینریِ نیتیوِ خودش را هم همراه دارد · مثال: نسخهٔ ۲٫۱٫۳۲۸؛ سوکتِ پیامِ بین‌سشنی مالِ همان باینری است، نه فایلِ JS افزونه"
-meghdar = "2.1.328"
-jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.328-darwin-arm64"]
+meghdar = "2.1.332"
+jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.332"]
 chera = "حبیب ۲۳ نوامبر ۲۳:۲۶: «اول همه شون کلمه هارنس بعدش محیط بعدش نام تجاری»"
 ozv = "harness"
 noe = "vaziat"
@@ -2394,8 +2403,8 @@ tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۳:۲۶ (از راهِ ناظر-�
 
 [harness-windsurf-claude-code-extension]
 yani = "کجا: Windsurf · چیه: همان افزونهٔ کلود کد در پوشهٔ افزونه‌های Windsurf · مثال: نسخهٔ ۲٫۱٫۳۲۸، همان نسخهٔ VS Code"
-meghdar = "2.1.328"
-jaye = ["~/.windsurf/extensions/anthropic.claude-code-2.1.328"]
+meghdar = "2.1.332"
+jaye = ["~/.windsurf/extensions/anthropic.claude-code-2.1.332"]
 chera = "همان قالبِ نامِ حبیب ۲۳:۲۶"
 ozv = "harness"
 noe = "vaziat"
@@ -2717,3 +2726,57 @@ noe = "sabet"
 ba_motaghayerha = ["AUTH_HEADERS"]
 tarif = "51"
 tayid = "تأییدشده (سنجیده‌شده ۲۵ نوامبر ۲۰۲۶ — ۲۰۰ در برابر ۱۰۱۰)"
+
+[APP_BUNDLES]
+yani = "کجا: رپرِ کلود کد · چیه: نقشهٔ شناسهٔ باندلِ مک به نامِ اپ تا هر تماس بگوید از کدام اپ آمده · مثال: ⟦APP_BUNDLES⟧"
+chera = "فاز ۱ سند ۵۳: بدونِ X-App، ستونِ اپ در تبِ Calls همیشه `ide` یا خالی می‌شد"
+ozv = "masraf"
+noe = "sabet"
+ba_motaghayerha = ["detect_app", "X-App"]
+tarif = "53"
+tayid = "حبیب ۲۹ نوامبر ۲۰۲۶ («همه چی رو درست کن» — فاز ۱ و ۴)"
+
+[had_faseleh_kohnagi_s]
+yani = "کجا: اپِ ClaudeUsage · چیه: چند ثانیه بی‌نوشتن یعنی عدد کهنه است (نویسنده هر ۳۰ ثانیه می‌نویسد) · مثال: ⟦had_faseleh_kohnagi_s⟧"
+chera = "گزارشِ ۲۹ نوامبر: عددِ کهنه مثلِ تازه نشان داده می‌شد؛ ۱۲۰ ثانیه = سه نوشتنِ ازدست‌رفته"
+ozv = "masraf"
+noe = "sabet"
+ba_motaghayerha = ["freshness", "updated"]
+tarif = "53"
+tayid = "حبیب ۲۹ نوامبر ۲۰۲۶ («همه چی رو درست کن»)"
+
+[had_fasele]
+yani = "کجا: هوکِ حدس (mods/hads/hooks/register.js) · چیه: هر چند تماسِ ابزار یک‌بار بخش‌های حدس اجرا شوند · مثال: ⟦had_fasele⟧ · صفر = فقط آخرِ نوبت"
+chera = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷ «تریگرشون … قابل تنظیم باشه» ⇒ فاصلهٔ ابزاری باید یک عددِ روشن باشد، نه پنهان در کد"
+ozv = "hads"
+noe = "sabet"
+ba_motaghayerha = ["bakhsh_fasele", "esm_dayere_fasele"]
+tarif = "19"
+tayid = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷ و ۲۱:۰۹ («بزن»)"
+
+[bakhsh_fasele]
+yani = "کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧"
+chera = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷ «یه گزینه ثبت سراسری … برای همین پروژه … برای همین چت» ⇒ فهرستِ بخش‌ها باید نام‌دار باشد"
+ozv = "hads"
+noe = "sabet"
+ba_motaghayerha = ["had_fasele", "bakhsh_fork_vasat"]
+tarif = "19"
+tayid = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷"
+
+[bakhsh_fork_vasat]
+yani = "کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧"
+chera = "حبیب ۲۵ اکتبر ۱۶:۵۲ «همشون … با یه مدل با یه دفعه» ⇒ بخش‌های هم‌زمان نباید چند فورک بسازند"
+ozv = "hads"
+noe = "sabet"
+ba_motaghayerha = ["bakhsh_fasele"]
+tarif = "19"
+tayid = "حبیب ۲۵ اکتبر ۲۰۲۶ ۱۶:۵۲"
+
+[kharj_hads_yek_fork_dolar]
+yani = "کجا: هوکِ حدس · چیه: هزینهٔ یک فورکِ حدس؛ null یعنی قیمتِ آینده را با مدلِ دیگری حدس نزن · مثال: ⟦kharj_hads_yek_fork_dolar⟧"
+chera = "قاعدهٔ «حدس کنسل شد» (۲۵ نوامبر ۲۰۲۶): عددِ دلاریِ تخمینی در تعریف‌ها نمی‌آید"
+ozv = "hads"
+noe = "sabet"
+ba_motaghayerha = ["had_fasele"]
+tarif = "19"
+tayid = "حبیب ۲۵ نوامبر ۲۰۲۶ («حدس کنسل شد»)"

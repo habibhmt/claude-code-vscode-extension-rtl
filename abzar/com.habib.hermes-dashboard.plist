@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.habib.hermes-dashboard</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/habib/.local/bin/hermes</string>
+    <string>dashboard</string>
+    <string>--port</string><string>7711</string>
+    <string>--no-open</string>
+    <string>--skip-build</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/habib</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/Users/habib/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key><string>/Users/habib</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>/Users/habib/Library/Logs/hermes-dashboard.out.log</string>
+  <key>StandardErrorPath</key><string>/Users/habib/Library/Logs/hermes-dashboard.err.log</string>
+</dict>
+</plist>

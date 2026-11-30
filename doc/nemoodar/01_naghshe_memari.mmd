@@ -1,0 +1,25 @@
+flowchart TD
+  A["پایه: پچ RTL"]:::sabz
+  B["برگه و شناسنامه"]:::sabz
+  C["قفل کامیت"]:::sabz
+
+  A --> D["۱ مصرف"]:::zard
+  A --> E["۲ پلاگین RTL"]:::zard
+  A --> F["۳ یکسان‌سازی"]:::khak
+  A --> G["۴ RTL چت"]:::zard
+
+  D --> D1["جمع‌آوری منبع‌ها"]:::khak
+  D1 --> D2["پنل هزینه"]:::khak
+  E --> E1["دکمه و تنظیمات"]:::zard
+  F --> F1["منبع حقیقت"]:::khak
+  F1 --> F2["سینک"]:::khak
+  G --> G1["چت VS Code"]:::zard
+  G --> G2["چت وب‌ویو"]:::zard
+
+  L1["انجام شد"]:::sabz
+  L2["نیمه"]:::zard
+  L3["نشده"]:::khak
+
+  classDef sabz fill:#b7f7b7,stroke:#2e7d32,color:#0b2e13
+  classDef zard fill:#ffe9a8,stroke:#b08800,color:#3d2c00
+  classDef khak fill:#e6e6e6,stroke:#777777,color:#222222

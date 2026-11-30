@@ -1,0 +1,10 @@
+# برگهٔ تنظیماتِ `136th-day-fix-rtl-claude-minimal` — منبعِ واحدِ ثابت‌ها
+# هر کلید یک کامنتِ توضیحی در همان خط دارد و کارتِ کاملش در doc/shenasname_motaghayerha.toml است.
+
+[antigravity]
+masir_out_antigravity = "/Applications/Antigravity IDE.app/Contents/Resources/app/out"   # مسیرِ پوشهٔ out در Antigravity IDE (فقط main.js بی‌چک‌سام لمس می‌شود)
+khat_import_rtl = "import './antigravity-rtl-main.js';"   # خطی که در سطرِ اولِ out/main.js تزریق می‌شود
+file_ha_rtl = ["antigravity-rtl-main.js", "antigravity-rtl-client.js", "Vazirmatn-Variable.woff2"]   # سه فایلِ تزریقی کنارِ out/main.js
+pasvand_bak_rtl = ".rtl-bak"   # پسوندِ پشتیبانِ نسخهٔ خالصِ main.js برای برگشتِ بایت‌به‌بایت
+label_service_antigravity_rtl = "com.habib.antigravity-rtl"   # برچسبِ سرویسِ خودترمیم در launchd پس از آپدیتِ اپ
+ravesh_restart = "enable bootout bootstrap"   # روشِ استانداردِ راه‌اندازیِ سرویس‌ها (هرگز kickstart -k نه)

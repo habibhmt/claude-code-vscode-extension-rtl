@@ -1,0 +1,56 @@
+# شناسنامهٔ متغیرهای `136th-day-fix-rtl-claude-minimal`
+# هر ثابت در barge/barge.toml باید اینجا کارتِ کامل داشته باشد (چکِ خودکار در tests/test_motaghayerha.py).
+
+[masir_out_antigravity]
+yani = "کجا: تکهٔ ۰۱ (پچ Antigravity) · چیه: مسیرِ پوشهٔ out در اپِ Antigravity IDE که فایلِ main.js در آن است"
+meghdar = "/Applications/Antigravity IDE.app/Contents/Resources/app/out"
+chera = "حبیب ۳۰ نوامبر ۲۰۲۶: پچِ Antigravity فقط روی out/main.js بدون دست‌زدن به فایل‌های چک‌سام‌دار"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml", "antigravity/patch_antigravity.py"]
+
+[khat_import_rtl]
+yani = "کجا: سطرِ اولِ out/main.js · چیه: دستورِ import که قلابِ RTL را در زمانِ اجرای Electron بالا می‌آورد"
+meghdar = "import './antigravity-rtl-main.js';"
+chera = "تنها خطِ تزریقی در out/main.js؛ برای بررسیِ ادیمپوتنت و برگشتِ تمیز در uninstall"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml", "antigravity/patch_antigravity.py"]
+
+[file_ha_rtl]
+yani = "کجا: antigravity/assets/ و out/ · چیه: فهرستِ سه فایلِ تزریقی (قلابِ main، کلاینتِ RTL و فونتِ وزیرمتن)"
+meghdar = "['antigravity-rtl-main.js', 'antigravity-rtl-client.js', 'Vazirmatn-Variable.woff2']"
+chera = "برای کپیِ اتمیک، سنجشِ هش (drift) و پاک‌کردنِ کامل در uninstall"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml", "antigravity/patch_antigravity.py"]
+
+[pasvand_bak_rtl]
+yani = "کجا: کنارِ out/main.js · چیه: پسوندِ فایلِ پشتیبانِ نسخهٔ خالصِ main.js پیش از پچ"
+meghdar = ".rtl-bak"
+chera = "برای برگشتِ بایت‌به‌بایت در uninstall و به‌روزشدنِ بکاپ هنگامِ آپدیتِ اپ (۱٫۰ ← ۲٫۰)"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml", "antigravity/patch_antigravity.py"]
+
+[label_service_antigravity_rtl]
+yani = "کجا: launchd کاربر · چیه: برچسبِ سرویسِ خودترمیم که پس از آپدیتِ Antigravity دوباره پچ می‌زند"
+meghdar = "com.habib.antigravity-rtl"
+chera = "ثبتِ یکتا برای launchctl و جلوگیری از پریدنِ پچ بعد از آپدیتِ اپ"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml", "antigravity/com.habib.antigravity-rtl.plist"]
+
+[ravesh_restart]
+yani = "کجا: راه‌اندازیِ سرویس‌های launchd · چیه: ترتیبِ مجازِ راه‌اندازیِ سرویس‌ها"
+meghdar = "enable bootout bootstrap"
+chera = "قاعدهٔ پروژهٔ ۱۳۶ — جلوگیری از خاموش‌ماندنِ بی‌صدای سرویس‌ها (kickstart ممنوع)"
+noe = "sabet"
+ozv = "antigravity"
+tarif = "01"
+jaye = ["barge/barge.toml"]

@@ -2,24 +2,72 @@
 """تکهٔ ۰۱ (`136-minimal`): نصب، سنجش و برگشتِ پچِ RTL و فونتِ Antigravity IDE.
 
 تعریف: doc/tarif/01_patch_antigravity.md
-قانون: فقط `out/main.js` (بی‌چک‌سام در product.json) و سه فایلِ تزریقی کنارش لمس می‌شوند.
+ثابت‌ها فقط از `barge/barge.toml` خوانده می‌شوند (هیچ ثابتِ پراکنده داخلِ کد نیست).
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import os
 from pathlib import Path
 import sys
 
-DEFAULT_OUT = Path('/Applications/Antigravity IDE.app/Contents/Resources/app/out')
+REPO_ROOT = Path(__file__).resolve().parents[1]
+BARGE_PATH = REPO_ROOT / 'barge' / 'barge.toml'
 ASSETS_DIR = Path(__file__).resolve().parent / 'assets'
-IMPORT_LINE = "import './antigravity-rtl-main.js';\n"
-ASSET_FILES = (
-    'antigravity-rtl-main.js',
-    'antigravity-rtl-client.js',
-    'Vazirmatn-Variable.woff2',
-)
+
+
+def _strip_comment(line: str) -> str:
+    in_str = None
+    escaped = False
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if ch == '\\' and in_str:
+            escaped = True
+            continue
+        if ch in ('"', "'"):
+            if in_str is None:
+                in_str = ch
+            elif in_str == ch:
+                in_str = None
+        elif ch == '#' and in_str is None:
+            return line[:idx]
+    return line
+
+
+def load_barge(path: Path = BARGE_PATH) -> dict[str, dict[str, object]]:
+    """خوانندهٔ سبکِ TOML (بخش‌ها، رشته‌ها، عددها و لیست‌ها) — سازگار با پایتون ۳٫۹ و ۳٫۱۵."""
+    try:
+        import tomllib  # type: ignore[import-not-found]
+        return tomllib.loads(path.read_text(encoding='utf-8'))
+    except ModuleNotFoundError:
+        pass
+    data: dict[str, dict[str, object]] = {}
+    section = ''
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        clean = _strip_comment(raw).strip()
+        if not clean:
+            continue
+        if clean.startswith('[') and clean.endswith(']'):
+            section = clean[1:-1].strip()
+            data.setdefault(section, {})
+            continue
+        if '=' in clean:
+            key, val = clean.split('=', 1)
+            key = key.strip()
+            parsed = ast.literal_eval(val.strip())
+            data.setdefault(section, {})[key] = parsed
+    return data
+
+
+_CFG = load_barge()['antigravity']
+DEFAULT_OUT = Path(str(_CFG['masir_out_antigravity']))
+IMPORT_LINE = str(_CFG['khat_import_rtl']) + '\n'
+ASSET_FILES = tuple(str(x) for x in _CFG['file_ha_rtl'])  # type: ignore[union-attr]
+BAK_SUFFIX = str(_CFG['pasvand_bak_rtl'])
 
 
 def sha256(path: Path) -> str:
@@ -54,7 +102,7 @@ def check_status(out_dir: Path) -> tuple[bool, list[str]]:
 
 def install(out_dir: Path) -> int:
     main_js = out_dir / 'main.js'
-    bak_js = out_dir / 'main.js.rtl-bak'
+    bak_js = out_dir / ('main.js' + BAK_SUFFIX)
     if not main_js.exists():
         print(f'ERROR: {main_js} not found', file=sys.stderr)
         return 1
@@ -84,7 +132,7 @@ def install(out_dir: Path) -> int:
 
 def uninstall(out_dir: Path) -> int:
     main_js = out_dir / 'main.js'
-    bak_js = out_dir / 'main.js.rtl-bak'
+    bak_js = out_dir / ('main.js' + BAK_SUFFIX)
     imp = IMPORT_LINE.encode('utf-8')
     if bak_js.exists():
         atomic_write(main_js, bak_js.read_bytes())

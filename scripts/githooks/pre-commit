@@ -1,0 +1,57 @@
+#!/bin/sh
+# قفلِ کامیت (تعریف ۰۲) — 136th-day-fix-rtl-claude-minimal
+#
+# پیش از هر کامیت، tests/run_all.py را با «هر پایتونِ یکتایی که روی همین ماشین
+# پیدا شود» اجرا می‌کند. اگر یکی قرمز شود، کامیت بسته می‌شود.
+#
+# چرا چند پایتون: تست‌ها باید هم روی /usr/bin/python3 (۳٫۹٫۶ مک) و هم روی
+# /opt/homebrew/bin/python3 (۳٫۱۵٫۲) سبز باشند؛ باگِ پایتونِ ۳٫۹ یک بار همین‌جا
+# خورد و نباید برگردد. تکراری‌ها با «نسخه» حذف می‌شوند تا یک پایتون دو بار
+# اجرا نشود.
+#
+# نصب (یک بار در هر کلون — این تنظیم محلیِ گیت است و پوش نمی‌شود):
+#   git config core.hooksPath scripts/githooks
+#   chmod +x scripts/githooks/pre-commit     ← بدونِ بیتِ اجرا، گیت بی‌صدا نادیده‌اش می‌گیرد
+#
+# --no-verify ممنوع.
+# هزینهٔ سنجیده‌شده (۵ نمونه روی همین ماشین): ۰٫۷۶ · ۱٫۰۷ · ۱٫۳۶ · ۱٫۶۸ · ۲٫۱۱ ثانیه
+# برای ۳ پایتون در هر کامیت؛ عدد ثابت نیست و به بارِ ماشین بستگی دارد.
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+if [ ! -f tests/run_all.py ]; then
+  echo "✗ قفلِ کامیت: tests/run_all.py پیدا نشد (پوشهٔ اشتباه؟)" >&2
+  exit 1
+fi
+
+log=$(mktemp) || exit 1
+trap 'rm -f "$log"' EXIT INT TERM
+
+seen=""
+anjam=0
+
+for p in /usr/bin/python3 /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+  [ -x "$p" ] || continue
+  v=$("$p" -V 2>&1)
+  case " $seen " in
+    *" $v "*) continue ;;
+  esac
+  seen="$seen $v"
+  printf '— %s (%s)\n' "$p" "$v"
+  if ! PYTHONDONTWRITEBYTECODE=1 "$p" tests/run_all.py >"$log" 2>&1; then
+    tail -20 "$log"
+    echo "✗ قفلِ کامیت: تست با $p ($v) قرمز شد — کامیت بسته شد." >&2
+    grep -E '^(FAIL|ERROR|SUMMARY)' "$log" >&2 || true
+    exit 1
+  fi
+  tail -1 "$log"
+  anjam=$((anjam + 1))
+done
+
+if [ "$anjam" -eq 0 ]; then
+  echo "✗ قفلِ کامیت: هیچ python3 ای پیدا نشد — PATH را درست کن." >&2
+  exit 1
+fi
+
+echo "✓ قفلِ کامیت: $anjam پایتون سبز ($seen ) — کامیت آزاد."
+exit 0

@@ -19,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import threading
 import time
 import urllib.error
@@ -27,6 +28,37 @@ import urllib.request
 import uuid
 
 import ctypes
+
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import deepseek_tokens as _deepseek_tokens
+except Exception:
+    _deepseek_tokens = None
+
+
+def local_count_tokens(body):
+    """شمارشِ محلیِ توکن برای `/v1/messages/count_tokens` وقتی مدل در دروازه نیست
+    (مثل پیش‌شمارش‌های داخلیِ `claude-fable-5-2` در کلود کد که ۱۴×۲ خطای ۴۰۰
+    می‌ساختند — فاز ۰٫۵ سند ۵۳). هیچ درخواستی از مک بیرون نمی‌رود."""
+    if _deepseek_tokens is None:
+        return max(1, len(json.dumps(body, ensure_ascii=False)) // 4), False
+    exact_n = _deepseek_tokens.count(body)
+    if exact_n is not None:
+        return exact_n, True
+    return _deepseek_tokens.estimate(body), False
+
+# خوانندهٔ TOML: از ۳٫۱۱ در کتابخانهٔ استاندارد است (`tomllib`). پایتونِ ۳٫۹ِ
+# ایکسکد (که افزونهٔ VS Code با آن رَپر را صدا می‌زند) آن را ندارد و بی این
+# fallback، `providers.toml` خوانده نمی‌شد و هر درخواست ۵۰۳
+# `provider_opencode_base_missing` می‌گرفت (سنجیده ۲۸ نوامبر ۲۰۲۶ ۰۹:۵۰).
+try:
+    import tomllib
+except ImportError:  # pragma: no cover - بستگی به مفسر دارد
+    try:
+        import importlib
+        tomllib = importlib.import_module('tomli')
+    except ImportError:
+        tomllib = None
 
 UPSTREAM = 'https://opencode.ai/inference/go'
 PREFIX = 'claude-oc-'
@@ -397,13 +429,20 @@ def pishfarz_ha():
     """پرووایدرهای اعلام‌شده در `providers.toml` — هر بلوک یک پرووایدر.
 
     اگر فایل نبود یا خراب بود، تهی برمی‌گردد و `route()` به رفتارِ قبلی می‌افتد؛
-    یک فایلِ خراب نباید دروازه را از کار بیندازد.
+    یک فایلِ خراب نباید دروازه را از کار بیندازد (تعریف ۵۱ بند ۶).
+
+    نبودِ خودِ خوانندهٔ TOML اما «فایلِ خراب» نیست: مفسری که `tomllib` ندارد
+    نمی‌تواند هیچ بلوکی بخواند و آن‌وقت هر خط ۵۰۳ می‌شود. این حالت باید
+    صدادار باشد، نه تهی (سنجیده ۲۸ نوامبر ۲۰۲۶).
     """
+    if tomllib is None:
+        raise RuntimeError(
+            f'خوانندهٔ TOML در دسترس نیست (پایتون {sys.version.split()[0]})؛ '
+            f'`{PISHFARZ_FILE}` خوانده نشد. دروازه باید با پایتونِ ۳٫۱۱ یا بالاتر اجرا شود.')
     try:
-        import tomllib
         with open(PISHFARZ_FILE, 'rb') as f:
             d = tomllib.load(f)
-    except (OSError, ValueError, ImportError):
+    except (OSError, ValueError):
         return {}
     return {k: v for k, v in d.items() if isinstance(v, dict)}
 
@@ -700,6 +739,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # نه ردیفی با `unknown`. نامِ اعلام‌شده هرچه باشد ثبت می‌شود (مثلاً `bogus`).
         sarayand = (self.headers.get('X-Harness') or '').strip()
         masir_workspace = (self.headers.get('X-Workspace') or '').strip()
+        # فاز ۱ (سند ۵۳): اپِ صداکننده. رپر آن را از __CFBundleIdentifier درمی‌آورد و
+        # با ANTHROPIC_CUSTOM_HEADERS می‌فرستد؛ نبودش ⇒ None و ردیف `before_app_header`.
+        app = (self.headers.get('X-App') or '').strip().lower() or None
         # چت‌هایی که پیش از تغییرِ `claude_env.sh` باز شده‌اند سرآیند ندارند. به‌جای
         # خواباندنشان، نامِ دقیق از User-Agent درمی‌آید — ولی `unknown` ساخته نمی‌شود:
         # یا نامِ دقیق، یا رد. (ناظر-۱۳۶، ۲۵ نوامبر ۰۷:۰۲)
@@ -731,12 +773,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                   'error': 'missing_harness_header', 'end_reason': 'failed',
                   'session_id': session_id, 'session_source': session_source,
                   'client_harness': 'missing', 'masir_workspace': masir_workspace,
+                  'app': app,
                   'request_bytes': size})
             return self.reply(400, json.dumps({'type': 'error', 'error': {
                 'type': 'invalid_request_error',
                 'message': 'سرآیندِ X-Harness اجباری است: کلاینتِ صداکننده باید خودش را '
                            'معرفی کند (حبیب ۲۵ نوامبر ۲۰۲۶: «unknown قابل قبول نیست»).'}},
                 ensure_ascii=False).encode())
+        count_tokens_call = self.path.split('?', 1)[0].endswith('/count_tokens')
+        work_type = 'count_tokens' if count_tokens_call else 'messages'
         # شناسهٔ ورودی پیش از بازنویسی نگه داشته می‌شود: `requested` باید همان
         # چیزی باشد که کلاینت فرستاد، نه آنچه دروازه فرستاد (سنجیده ۲۰:۳۶).
         original_model = body.get('model')
@@ -745,14 +790,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # رشتهٔ ورودی است و تهی‌بودنش ملاک نیست (ایرادِ سنجیده‌شده در ۲۰:۱۰).
         if provider is None or sent is None:
             wanted = body.get('model')
+            if count_tokens_call:
+                n_tok, exact = local_count_tokens(body)
+                note({'time_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                      'provider': 'local',
+                      'provider_reason': 'local_count_tokens' if exact else 'local_count_tokens_est',
+                      'work_type': 'count_tokens', 'model': None, 'requested': wanted,
+                      'status': 200, 'end_reason': 'ok',
+                      'session_id': session_id, 'session_source': session_source,
+                      'client_harness': client_harness, 'masir_workspace': masir_workspace,
+                      'app': app,
+                      'request_bytes': size})
+                return self.reply(200, json.dumps({'input_tokens': n_tok}).encode())
             # `provider` همیشه نوشته می‌شود (تعریف ۴۹): مدل پیش از انتخابِ پرووایدر رد
             # شده، پس پرووایدر `none` است، نه تهی — تهی با «نمی‌دانیم» قاطی می‌شد.
             note({'time_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                   'provider': 'none', 'provider_reason': 'unknown_model',
-                  'work_type': 'messages', 'model': None, 'requested': wanted,
+                  'work_type': work_type, 'model': None, 'requested': wanted,
                   'status': 400, 'error': 'unknown_model', 'end_reason': 'unknown_model',
                   'session_id': session_id, 'session_source': session_source,
                   'client_harness': client_harness, 'masir_workspace': masir_workspace,
+                  'app': app,
                   'request_bytes': size})
             payload = json.dumps({'type': 'error', 'error': {
                 'type': 'invalid_request_error',
@@ -772,6 +830,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                   'requested': original_model, 'status': 503,
                   'session_id': session_id, 'session_source': session_source,
                   'client_harness': client_harness, 'masir_workspace': masir_workspace,
+                  'app': app,
                   'request_bytes': size,
                   'error': headers, 'end_reason': 'failed'})
             return self.reply(503, json.dumps({'type': 'error', 'error': {
@@ -784,7 +843,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             headers=headers, method='POST')
         # دو مرحله‌ای: بایتِ اول ۴۵ ثانیه، استریمِ بعد از آن ۱۸۰. count_tokens
         # دست‌نخورده می‌ماند (شرطِ ناظر-۱۳۶، ۱۵:۱۰).
-        count_tokens_call = self.path.endswith('count_tokens')
         first_byte_cap = MESSAGE_TIMEOUT if count_tokens_call else FIRST_BYTE_TIMEOUT
         try:
             response, attempts = open_upstream(request, first_byte_cap)
@@ -798,6 +856,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                       'requested': original_model, 'status': 504,
                       'session_id': session_id, 'session_source': session_source,
                'client_harness': client_harness, 'masir_workspace': masir_workspace,
+               'app': app,
                'request_bytes': size,
                       'duration_ms': elapsed, 'attempts': 1,
                       'error': 'timeout', 'end_reason': 'failed'})
@@ -812,6 +871,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                   'requested': original_model, 'status': 502,
                   'session_id': session_id, 'session_source': session_source,
                'client_harness': client_harness, 'masir_workspace': masir_workspace,
+               'app': app,
                'request_bytes': size,
                   'duration_ms': elapsed, 'attempts': 2,
                   'error': 'transport_error: ' + str(error)[:180], 'end_reason': 'failed'})
@@ -911,6 +971,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                   'requested': original_model, 'status': 504,
                   'session_id': session_id, 'session_source': session_source,
                'client_harness': client_harness, 'masir_workspace': masir_workspace,
+               'app': app,
                'request_bytes': size,
                   'duration_ms': elapsed, 'attempts': attempts,
                   'error': 'first_byte_timeout', 'end_reason': 'failed'})
@@ -927,11 +988,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         stream_ms = round((t_end - (first_byte or t_end)) * 1000)
         row = {'time_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                'provider': provider,
-               'work_type': 'count_tokens' if self.path.endswith('count_tokens') else 'messages',
+               'work_type': work_type,
                'model': sent,
                'requested': original_model, 'status': status,
                'session_id': session_id, 'session_source': session_source,
                'client_harness': client_harness, 'masir_workspace': masir_workspace,
+               'app': app,
                'request_bytes': size,
                'upload_ms': upload_ms, 'wait_ms': wait_ms, 'stream_ms': stream_ms,
                # مدتِ کل مستقل از سه جزء اندازه‌گیری می‌شود تا آزمونِ
@@ -1055,6 +1117,12 @@ def snapshot():
 if __name__ == '__main__':
     if not KEY:
         raise SystemExit('کلید OpenCode Go در Keychain نیست.')
+    # خطوطِ providers.toml پیش از پذیرفتنِ اولین درخواست خوانده می‌شوند؛ اگر
+    # مفسر TOML نفهمد، دروازه باید همین‌جا بمیرد، نه ۵۰۳ پشتِ ۵۰۳ بدهد.
+    try:
+        pishfarz_ha()
+    except RuntimeError as error:
+        raise SystemExit(f'دروازه بالا نمی‌آید: {error}')
     RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
     server.daemon_threads = True

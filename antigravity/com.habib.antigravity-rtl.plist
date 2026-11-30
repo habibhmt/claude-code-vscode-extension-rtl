@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.habib.antigravity-rtl</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/python3</string>
+    <string>/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude-minimal/antigravity/patch_antigravity.py</string>
+    <string>install</string>
+  </array>
+  <key>WatchPaths</key>
+  <array>
+    <string>/Applications/Antigravity IDE.app/Contents/Resources/app/out/main.js</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>/tmp/antigravity-rtl-minimal.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/antigravity-rtl-minimal.log</string>
+</dict>
+</plist>

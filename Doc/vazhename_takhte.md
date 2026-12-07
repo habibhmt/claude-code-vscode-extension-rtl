@@ -321,3 +321,6 @@
 | `bakhsh_fasele` | کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧ | ☑ bakhsh_fasele: `mods/hads/hooks/register.js:874` |
 | `bakhsh_fork_vasat` | کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧ | ☑ bakhsh_fork_vasat: `mods/hads/hooks/register.js:875` |
 | `kharj_hads_yek_fork_dolar` | کجا: هوکِ حدس · چیه: هزینهٔ یک فورکِ حدس؛ null یعنی قیمتِ آینده را با مدلِ دیگری حدس نزن · مثال: ⟦kharj_hads_yek_fork_dolar⟧ | ☑ kharj_hads_yek_fork_dolar: `mods/hads/hooks/register.js:878` |
+| `DOKME_HA_COPILOT` | کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧ | ☑ DOKME_HA_COPILOT: `copilot-rtl.js:5` |
+| `NAM_RADIF_COPILOT` | کجا: نوار دکمه‌های کپایلوت · چیه: نام کلاس همان ردیف تا دوبار ساخته نشود · مثال: crtl-copilot-top | ☑ NAM_RADIF_COPILOT: `copilot-rtl.js:103` |
+| `NAM_GHALEB_CHAT` | کجا: صفحه وی‌اس‌کد · چیه: انتخابگر پنل چت؛ بیرون از این پنل راست‌چین و دکمه نمی‌نشیند · مثال: .chat-widget | ☑ NAM_GHALEB_CHAT: `copilot-rtl.js:104` |

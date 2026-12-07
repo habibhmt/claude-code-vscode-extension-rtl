@@ -29,6 +29,10 @@ had_payam_zakhire_harf = 1500000   # از mods/hads/hooks/register.js:316
 had_tedad_hads_ghabli_khat = 12   # از mods/hads/hooks/register.js:139
 had_tedad_payam_zakhire_khat = 3000   # از mods/hads/hooks/register.js:315
 
+[copilot]
+NAM_GHALEB_CHAT = ".chat-widget"   # از copilot-rtl.js:104
+NAM_RADIF_COPILOT = "crtl-copilot-top"   # از copilot-rtl.js:103
+
 [dadeh]
 total = 0   # از dsh-side-panel/cost-log.js:294
 unknown = 0   # از dsh-side-panel/cost-log.js:295

@@ -34,6 +34,8 @@ FILE_HA = [
      re.compile(r'^ {0,4}(?:static )?(let|var) ([A-Za-z_]\w*)(?:\s*:\s*[^=]+)? = (.*)$')),
     ('apps/claude-usage/swift/Sources/App.swift',
      re.compile(r'^ {0,4}(?:static )?(let|var) ([A-Za-z_]\w*)(?:\s*:\s*[^=]+)? = (.*)$')),
+    # پنل چت کپایلوت در وی‌اس‌کد: فقط سه متغیر سطح فایل (حبیب ۵ دسامبر ۲۰۲۶ «راست‌چین پچ کپایلوت»)
+    ('copilot-rtl.js', re.compile(r'^  (var) ([A-Za-z_$][\w$]*) = (.*)$')),
 ]
 
 

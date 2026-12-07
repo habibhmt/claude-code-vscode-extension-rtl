@@ -289,3 +289,6 @@
 | 283 | `kBundleID` | sabet | کجا: اپِ مصرف · چیه: شناسهٔ باندلِ اپ؛ برای بستنِ نسخه‌های قبلیِ همان اپ هنگامِ بالا آمدن · مثال: ⟦kBundleID⟧ | apps/claude-usage/swift/Sources/App.swift:4 | — | 00 | `alarms` | ؟ |
 | 284 | `alarms` | sabet | کجا: اپِ مصرف · چیه: موتورِ هشدارهای اپ (Alarms.swift) که هر چند ثانیه تیک می‌خورد · مثال: ⟦alarms⟧ | apps/claude-usage/swift/Sources/App.swift:12 | — | 00 | `kBundleID` | ؟ |
 | 285 | `panelController` | sabet | کجا: اپِ مصرف · چیه: کنترلرِ پنجرهٔ شیشه‌ایِ دو‌تبی؛ با کلیک روی نوار باز/بسته می‌شود · مثال: ⟦panelController⟧ | apps/claude-usage/swift/Sources/App.swift:22 | — | 28 | `chat_cost` | ✓ |
+| 286 | `DOKME_HA_COPILOT` | sabet | کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧ | copilot-rtl.js:5 | nasb_yeki | 04,02 | `NAM_RADIF_COPILOT`, `NAM_GHALEB_CHAT` | ؟ |
+| 287 | `NAM_RADIF_COPILOT` | sabet | کجا: نوار دکمه‌های کپایلوت · چیه: نام کلاس همان ردیف تا دوبار ساخته نشود · مثال: ⟦NAM_RADIF_COPILOT⟧ | copilot-rtl.js:103 | nasb_yeki | 02 | `DOKME_HA_COPILOT`, `NAM_GHALEB_CHAT` | ؟ |
+| 288 | `NAM_GHALEB_CHAT` | sabet | کجا: صفحه وی‌اس‌کد · چیه: انتخابگر پنل چت؛ بیرون از این پنل راست‌چین و دکمه نمی‌نشیند · مثال: ⟦NAM_GHALEB_CHAT⟧ | copilot-rtl.js:104 | nasb_hame | 04 | `DOKME_HA_COPILOT`, `NAM_RADIF_COPILOT` | ؟ |

@@ -3659,3 +3659,39 @@ tarif = "19"
 tayid = "حبیب ۲۵ نوامبر ۲۰۲۶ («حدس کنسل شد»)"
 khanandeha = ["khandan_fekr"]
 jaye = ["mods/hads/hooks/register.js:878"]
+
+[DOKME_HA_COPILOT]
+yani = "کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧"
+meghdar = ""
+chera = "حبیب ۵ دسامبر ۲۰۲۶: «طبق تعاریف روش شناسنامه‌ها اون راست چین پچ رو برای کپیلوت ایجنت توی وی اس کد بزنی ؟ با اون دکمه ها»"
+noe = "sabet"
+ozv = "copilot"
+ba_motaghayerha = ["NAM_RADIF_COPILOT", "NAM_GHALEB_CHAT"]
+tarif = "04,02"
+tayid = "پیشنهاد — تأییدنشده"
+khanandeha = ["nasb_yeki"]
+jaye = ["copilot-rtl.js:5"]
+
+[NAM_RADIF_COPILOT]
+yani = "کجا: نوار دکمه‌های کپایلوت · چیه: نام کلاس همان ردیف تا دوبار ساخته نشود · مثال: crtl-copilot-top"
+meghdar = "crtl-copilot-top"
+chera = "حبیب ۵ دسامبر ۲۰۲۶: «با اون دکمه ها» — ردیف باید یک‌بار بیاید"
+noe = "sabet"
+ozv = "copilot"
+ba_motaghayerha = ["DOKME_HA_COPILOT", "NAM_GHALEB_CHAT"]
+tarif = "02"
+tayid = "پیشنهاد — تأییدنشده"
+khanandeha = ["nasb_yeki"]
+jaye = ["copilot-rtl.js:103"]
+
+[NAM_GHALEB_CHAT]
+yani = "کجا: صفحه وی‌اس‌کد · چیه: انتخابگر پنل چت؛ بیرون از این پنل راست‌چین و دکمه نمی‌نشیند · مثال: .chat-widget"
+meghdar = ".chat-widget"
+chera = "حبیب ۳۱ اکتبر ۲۰۲۶ (افزونه چت‌جی‌پی‌تی): «نه فقط خود افزونه کاری به بقیه چیزا نداشته باش» — همان مرز برای کپایلوت"
+noe = "sabet"
+ozv = "copilot"
+ba_motaghayerha = ["DOKME_HA_COPILOT", "NAM_RADIF_COPILOT"]
+tarif = "04"
+tayid = "پیشنهاد — تأییدنشده"
+khanandeha = ["nasb_hame"]
+jaye = ["copilot-rtl.js:104"]

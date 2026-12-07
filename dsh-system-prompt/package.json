@@ -1,0 +1,40 @@
+{
+  "name": "@local/dsh-system-prompt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "یک دستورِ دلخواه به پرامپتِ سیستمِ همهٔ سشن‌ها اضافه می‌کند و پنلی در سایدبار برای ویرایشِ همان متن",
+  "scripts": {
+    "test": "node --test test/*.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./pure": "./sp-pure.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "sp-pure.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "System prompt",
+    "description": "Adds one custom instruction to the system prompt of every session, and a sidebar panel where you write and save that text.",
+    "detail": "docs/DETAIL.md"
+  }
+}

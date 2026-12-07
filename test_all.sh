@@ -42,6 +42,7 @@ run "chatgpt layout" node test_chatgpt_layout.cjs
 run "chatgpt tabs" env NODE_PATH=node_modules node test_chatgpt_tabs.cjs
 run "chatgpt tabs memory" env TABS_ROUTER=memory NODE_PATH=node_modules node test_chatgpt_tabs.cjs
 run "claude top buttons" node test_claude_top_buttons.cjs
+run "copilot rtl" node test_copilot_rtl.cjs
 run "ja button" node test_ja_dokme.cjs
 run "claude stamp" node test_claude_stamp.cjs
 run "claude hooks in chat" node test_claude_hooks_in_chat.cjs

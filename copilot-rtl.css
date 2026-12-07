@@ -1,0 +1,60 @@
+/* پچِ راست‌چینِ پنلِ چتِ کپایلوت — بقیهٔ وی‌اس‌کد دست نمی‌خورد.
+   وزیرمتن روی همین مک نصب است؛ اسمِ خانواده کافی است و محدودیتِ فونتِ صفحه جلویش را نمی‌گیرد. */
+.chat-widget .rendered-markdown,
+.chat-widget .interactive-response,
+.chat-widget .interactive-request,
+.chat-widget .chat-request-text {
+  font-family: "Vazirmatn", "Vazir", system-ui, sans-serif !important;
+}
+.chat-widget .rendered-markdown p,
+.chat-widget .rendered-markdown li,
+.chat-widget .rendered-markdown h1,
+.chat-widget .rendered-markdown h2,
+.chat-widget .rendered-markdown h3,
+.chat-widget .rendered-markdown h4,
+.chat-widget .rendered-markdown blockquote,
+.chat-widget .rendered-markdown td,
+.chat-widget .rendered-markdown th,
+.chat-widget .chat-request-text {
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+.chat-widget .rendered-markdown table {
+  direction: rtl;
+}
+.chat-widget pre,
+.chat-widget code,
+.chat-widget .monaco-editor,
+.chat-widget .interactive-result-code-block,
+.chat-widget [class*="code-block"] {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+  font-family: "Vazir Code Hack", "SF Mono", Monaco, "Courier New", monospace !important;
+}
+.chat-widget .interactive-input-editor .view-lines {
+  unicode-bidi: plaintext;
+}
+.crtl-copilot-top {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  overflow-x: auto;
+  direction: rtl;
+  padding: 2px 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.crtl-copilot-top .crtl-btn {
+  flex: 0 0 auto;
+  font-family: "Vazirmatn", "Vazir", system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  background: var(--vscode-button-secondaryBackground, rgba(127,127,127,.25));
+  color: var(--vscode-button-secondaryForeground, inherit);
+  cursor: pointer;
+}

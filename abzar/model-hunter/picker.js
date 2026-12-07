@@ -106,7 +106,12 @@ export function pickEndpoints(families, { perModel = 3, qualityFloor = 85 } = {}
 /** یک ورودیِ فهرستِ مدل برای pi-ai (نام + ظرفیت + ورودی‌ها + افورت). */
 export function entryFor(pick) {
   const meta = pick.meta || {}
-  const entry = { id: pick.ref, name: `${pick.name} · ${pick.row.provider}` }
+  // حبیب ۴ دسامبر ۲۰۲۶: «کرکرهٔ مدلِ دیپ‌سیک باید عین کلود کدِ توی وی اس کد باشه».
+  // در کلود کد ردیف این شکل است: `AionLabs: Aion-2.0 · OpenRouter` — نامِ کاملِ
+  // کاتالوگ (با پیشوندِ خانواده) و بعدش پرووایدر. `shortName` پیشوندِ «DeepSeek: »
+  // را می‌بُرید و ردیف بی‌خانواده می‌شد؛ این‌جا نامِ خودِ کاتالوگ می‌ماند.
+  const fullName = String(meta.name || '').trim() || pick.name
+  const entry = { id: pick.ref, name: `${fullName} · ${pick.row.provider}` }
   if (num(meta.context) > 0) entry.contextWindow = num(meta.context)
   const input = Array.isArray(meta.input) ? meta.input.filter(x => x === 'text' || x === 'image') : []
   if (input.includes('text')) entry.input = input
@@ -206,7 +211,7 @@ function round6(x) { return Math.round(num(x) * 1e6) / 1e6 }
  * قیمتِ هر گزینهٔ منو برای این چت.
  * @returns { items: { 'provider|model': item }, best: { model: ref } } — best = ارزان‌ترین سرورِ هر مدل.
  */
-export function pickerItems({ openrouter = [], rows = [], anthropic = [], tokens = 0, out = 700, priorMiss = 0.03, minSamples = 30 }) {
+export function pickerItems({ openrouter = [], opencode = [], gateway = {}, rows = [], anthropic = [], tokens = 0, out = 700, priorMiss = 0.03, minSamples = 30 }) {
   const items = {}
   const best = {}
   for (const e of openrouter) {
@@ -220,11 +225,39 @@ export function pickerItems({ openrouter = [], rows = [], anthropic = [], tokens
     items['openrouter|' + e.id] = {
       model, provider: row.provider, quality: row.quality,
       in1m: row.priceIn1m, cache1m: price.cache1m, out1m: row.priceOut1m,
+      // خطِ مشخصاتِ ردیف، مثلِ کلود کد: «max 32.8K · tools» از دفترچهٔ خودِ سرویس.
+      maxOut: num(row.maxCompletion) || null,
+      tools: row.tools === true ? true : row.tools === false ? false : null,
       missPct: measuredOk ? row.measured.missPct : null, missSamples: row.measured ? num(row.measured.eligible) : 0,
       fallbacks: row.measured ? num(row.measured.fallbacks) : 0,
       warm: round6(c.warm), cold: round6(c.cold),
     }
     if (!best[model] || items['openrouter|' + best[model]].warm > c.warm) best[model] = e.id
+  }
+  // مدل‌های اوپن کد: قیمت و خطِ مشخصات از فایلِ خودِ دروازه (`merged-models.json`)، نه
+  // محاسبهٔ دوم — همان منبعی که منوی کلود کدِ VS Code از آن می‌خواند. مدلی که در آن فایل
+  // نباشد، در منو نمی‌آید؛ عددِ ساختگی ممنوع. (`provider`ِ دروازه = بخشِ سرویس، نه route.)
+  for (const e of opencode) {
+    const id = e && e.id
+    const g = gateway && id ? gateway[id] : null
+    if (!g) continue
+    const price = {
+      in1m: g.price_in,
+      cache1m: g.price_cache == null ? null : g.price_cache,
+      out1m: g.price_out,
+      miss: priorMiss,
+    }
+    const c = messageCost(price, tokens, out)
+    items['opencode|' + id] = {
+      model: id, provider: 'OpenCode Go',
+      in1m: num(g.price_in), cache1m: g.price_cache == null ? null : num(g.price_cache), out1m: num(g.price_out),
+      maxOut: num(g.max_out) || null,
+      tools: g.tools === true ? true : g.tools === false ? false : null,
+      // خطِ مشخصاتِ آمادهٔ خودِ دروازه — همان رشته‌ای که منوی کلود کد نشان می‌دهد.
+      spec: typeof g.description === 'string' && g.description ? g.description : null,
+      missPct: null, missSamples: 0, fallbacks: 0,
+      warm: round6(c.warm), cold: round6(c.cold),
+    }
   }
   // مدل‌های Anthropic با کلیدِ عادی‌شده (claude-opus-5-5)؛ کلاینت با همین anthropicKey پیدا می‌کند.
   for (const m of anthropic || []) {
@@ -241,6 +274,7 @@ export function pickerItems({ openrouter = [], rows = [], anthropic = [], tokens
     const c = messageCost(price, tokens, out)
     items['anthropic|' + id] = {
       model: id, provider: 'Anthropic', in1m: round6(price.in1m), cache1m: price.cache1m == null ? null : round6(price.cache1m), out1m: round6(price.out1m),
+      maxOut: null, tools: true,
       missPct: null, missSamples: 0, fallbacks: 0, warm: round6(c.warm), cold: round6(c.cold), priceSource: m.id,
     }
   }

@@ -404,6 +404,43 @@ function openrouterRow(ctx) {
   return { editor, row, models: Array.isArray(models) ? models : [] }
 }
 
+/** ردیفِ پیکربندیِ route ِ `opencode` — همان بلوکی که `saz_opencode_yaml.py` می‌نویسد.
+ *  حبیب ۴ دسامبر ۲۰۲۶ ۰۳:۲۹: «بساز، ۳۷ مدل اوپن کد رو اضافه کن». بلوک پیش‌تر نبود،
+ *  پس مدل‌های اوپن کد اصلاً در کرکره نبودند (سنجیده: `providers` فقط darvaze و openrouter). */
+function opencodeRow(ctx) {
+  const editor = ctx.get('configEditor')
+  if (!editor || typeof editor.configuration !== 'function') return null
+  let rows = []
+  try { rows = editor.configuration() } catch { return null }
+  const row = rows.find((r) => Boolean({ ...(r.inherited || {}), ...(r.override || {}) }?.providers?.opencode))
+  if (!row) return null
+  const merged = { ...(row.inherited || {}), ...(row.override || {}) }
+  const models = merged.providers.opencode.models
+  return { editor, row, models: Array.isArray(models) ? models : [] }
+}
+
+/** مشخصاتِ خودِ دروازه، به تفکیکِ شناسهٔ مدل — همان فایلی که `/v1/models`ِ ۵۰۹۹۰ از آن
+ *  سرو می‌شود و منوی کلود کد هم از آن می‌خواند. قیمت و خطِ مشخصات از همین می‌آید تا
+ *  دو پنجره دو عددِ متفاوت نشان ندهند. مسیر با `MH_GATEWAY_MODELS` عوض می‌شود (آزمون). */
+const GATEWAY_MODELS = process.env.MH_GATEWAY_MODELS
+  || path.join('/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude',
+    'abzar/darvaze/.runtime/opencode-go/merged-models.json')
+let gatewayCache = { ts: -1, map: {} }
+function gatewayOf() {
+  let mtime = 0
+  try { mtime = fs.statSync(GATEWAY_MODELS).mtimeMs } catch { return gatewayCache.map }
+  if (mtime === gatewayCache.ts) return gatewayCache.map
+  const map = {}
+  try {
+    const rows = JSON.parse(fs.readFileSync(GATEWAY_MODELS, 'utf8'))
+    for (const r of Array.isArray(rows) ? rows : []) {
+      if (r && r.provider === 'opencode' && typeof r.id === 'string') map[r.id] = r
+    }
+  } catch { return gatewayCache.map }
+  gatewayCache = { ts: mtime, map }
+  return map
+}
+
 const PRESETS_FILE = path.join(os.homedir(), '.dsh', 'storages', 'model-hunter', 'presets.json')
 function readPresetBook() {
   try { return JSON.parse(fs.readFileSync(PRESETS_FILE, 'utf8')) } catch { return {} }
@@ -888,8 +925,11 @@ export function apply(ctx, config) {
           const sessionId = url.searchParams.get('sessionId') || ''
           const tokens = sessionId ? sessionTokens(sessionId) : 0
           const target = openrouterRow(ctx)
+          const oc = opencodeRow(ctx)
           const { items, best } = pickerItems({
             openrouter: target ? target.models : [],
+            opencode: oc ? oc.models : [],
+            gateway: gatewayOf(),
             rows: state.rows || [],
             anthropic: state.anthropic || [],
             tokens,

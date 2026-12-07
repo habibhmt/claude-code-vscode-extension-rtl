@@ -24,7 +24,7 @@ const baiduRef = 'deepseek/x@preset/mh-x-baidu'
 const PICKER = {
   ok: true, tokens: 300000, best: { 'deepseek/x': flashRef },
   items: {
-    ['openrouter|' + flashRef]: { model: 'deepseek/x', provider: 'DeepInfra', in1m: 0.1, cache1m: 0.0025, out1m: 0.5, missPct: 0.2, missSamples: 400, warm: 0.0013, cold: 0.0293 },
+    ['openrouter|' + flashRef]: { model: 'deepseek/x', provider: 'DeepInfra', in1m: 0.1, cache1m: 0.0025, out1m: 0.5, maxOut: 32768, tools: true, missPct: 0.2, missSamples: 400, warm: 0.0013, cold: 0.0293 },
     ['openrouter|' + baiduRef]: { model: 'deepseek/x', provider: 'Baidu', in1m: 0.09, cache1m: 0.001, out1m: 0.5, missPct: 5.9, missSamples: 614, warm: 0.0028, cold: 0.0293 },
     'anthropic|claude-opus-5-5': { model: 'claude-opus-5-5', provider: 'Anthropic', in1m: 4, cache1m: 0.2, out1m: 20, missPct: null, missSamples: 0, warm: 0.083, cold: 1.499 },
   },
@@ -65,7 +65,7 @@ test('کنارِ هر گزینه: قیمت، کش‌نخوردنِ قرمز، ا
   await act(async () => {
     root.render(React.createElement('div', null,
       React.createElement('span', { id: 't' }, React.createElement(Label, { sessionId: sid, provider: or, model: { id: baiduRef, name: 'X · Baidu' }, placement: 'trigger', selected: true })),
-      React.createElement('span', { id: 'o1' }, React.createElement(Label, { sessionId: sid, provider: or, model: { id: flashRef, name: 'X · DeepInfra' }, placement: 'option', selected: false })),
+      React.createElement('span', { id: 'o1' }, React.createElement(Label, { sessionId: sid, provider: or, model: { id: flashRef, name: 'X · DeepInfra', contextWindow: 1048576 }, placement: 'option', selected: false })),
       React.createElement('span', { id: 'o2' }, React.createElement(Label, { sessionId: sid, provider: or, model: { id: baiduRef, name: 'X · Baidu' }, placement: 'option', selected: true })),
       React.createElement('span', { id: 'o3' }, React.createElement(Label, { sessionId: sid, provider: { id: 'anthropic', name: 'Anthropic' }, model: { id: 'claude-opus-5-5', name: 'Claude Opus 5.5' }, placement: 'option', selected: false })),
       React.createElement('div', { id: 's' }, React.createElement(Summary, { sessionId: sid }))))
@@ -73,10 +73,18 @@ test('کنارِ هر گزینه: قیمت، کش‌نخوردنِ قرمز، ا
   await tick(); await tick()
   assert.ok(fetched.some(u => u.includes('/plugins/model-hunter/picker?sessionId=session-1')))
   const q = (id) => window.document.getElementById(id)
-  assert.match(q('o1').textContent, /\$0\.0013\/پیام/)
-  assert.match(q('o1').textContent, /ارزان‌ترین/)
+  // حبیب ۴ دسامبر ۲۰۲۶: «کرکرهٔ مدلِ دیپ‌سیک باید عین کلود کدِ توی وی اس کد باشه».
+  // ردیف = نام بالا + یک خطِ مشخصات پایین (`in $x/M · out $y/M · cache $z/M · ctx … · max … · tools`).
+  const label1 = q('o1').querySelector('.mh-ml')
+  assert.ok(label1, 'ردیف رندر نشد')
+  assert.equal(label1.className, 'mh-ml mh-ml-block', 'ردیف دوخطی نیست')
+  assert.match(q('o1').textContent, /in \$0\.1\/M · out \$0\.5\/M · cache \$0\.0025\/M/)
+  // قالبِ عدد همان `_andaze` دروازه: ۱٬۰۴۸٬۵۷۶ ⇒ «1.05M» (ناظر-۱۳۶ این اختلاف را گرفت)
+  assert.match(q('o1').querySelector('.mh-ml-spec').textContent, /ctx 1\.05M · max 32\.8K/)
+  assert.match(q('o1').querySelector('.mh-ml-spec').textContent, /tools/)
   assert.match(q('o1').textContent, /عوض کنی: \$0\.029/)
-  assert.ok(q('o2').querySelector('.mh-red'), 'کش‌نخوردنِ ۵٫۹٪ قرمز نشد')
+  assert.match(label1.getAttribute('title'), /ارزان‌ترین سرورِ این مدل/)
+  assert.match(q('o2').querySelector('.mh-ml').getAttribute('title'), /کش‌نخوردنِ اندازه‌گیری‌شده: 5\.9٪/)
   assert.doesNotMatch(q('o2').textContent, /عوض کنی/, 'گزینهٔ فعلی هشدارِ عوض کردن گرفت')
   assert.match(q('o3').textContent, /عوض کنی: \$1\.50/)
   assert.ok(q('o3').querySelector('.mh-red'), 'عوض کردنِ ۱٫۵ دلاری قرمز نشد')

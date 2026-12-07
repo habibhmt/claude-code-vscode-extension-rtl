@@ -40,7 +40,10 @@ test('فهرست: قبلی‌ها حذف نمی‌شوند، دستیِ حبیب
   const gone = { id: 'deepseek/a@preset/mh-a-gone', name: 'Model Hunter — mh-a-gone' }
   const next = planCatalog([manual, oldOurs, gone], picks, () => null)
   assert.equal(next.length, 3)
-  assert.equal(next[0].name, 'a · Cheap')
+  // حبیب ۴ دسامبر ۲۰۲۶ («کرکرهٔ مدل باید عین کلود کد باشه»): پیشوندِ خانواده
+  // `DeepSeek:` دیگر بریده نمی‌شود — ردیف مثلِ کلود کد `Family: Model · Provider` است.
+  assert.equal(next[0].name, 'DeepSeek: a · Cheap')
+  assert.match(next[0].name, /^[^:]+: .+ · .+$/, 'ردیف باید خانواده، مدل و پرووایدر را با هم داشته باشد')
   assert.deepEqual(next[0].reasoningEfforts, { off: 'none', low: 'low', high: 'high', max: 'max' })
   assert.equal(next.find(e => e.id === manual.id).name, 'دستیِ حبیب')
   assert.equal(next.find(e => e.id === manual.id).contextWindow, 5)
@@ -90,4 +93,30 @@ test('سد: سایتِ بیگانه نمی‌تواند به مسیرهای شک
   assert.equal(rejectReason({ headers: { host: '127.0.0.1:62141', origin: 'https://evil.example' } }), 'origin')
   assert.equal(rejectReason({ headers: { host: 'evil.example:62141' } }), 'host')
   assert.equal(rejectReason({ headers: { host: '127.0.0.1:1', 'sec-fetch-site': 'cross-site' } }), 'cross-site')
+})
+
+test('اوپن کد: هر مدلِ بلوک item دارد، قیمت و خطِ مشخصات از خودِ دروازه', () => {
+  // حبیب ۴ دسامبر ۲۰۲۶ ۰۳:۲۹: «بساز، ۳۷ مدل اوپن کد رو اضافه کن».
+  // مدلِ بی‌مدرک در دروازه ⇒ item نمی‌گیرد (عددِ ساختگی ممنوع).
+  const gateway = {
+    'claude-haiku-5-5': {
+      id: 'claude-haiku-5-5', provider: 'opencode', price_in: 0.1, price_out: 0.5, price_cache: 0.01,
+      max_out: 128000, tools: true,
+      description: 'in $0.1/M · out $0.5/M · cache $0.01/M · ctx 1M · max 128K · tools',
+    },
+    'deepseek-v4-pro': {
+      id: 'deepseek-v4-pro', provider: 'opencode', price_in: 0.3, price_out: 1.2, price_cache: 0.03,
+      max_out: 64000, tools: true, description: 'in $0.3/M · out $1.2/M · cache $0.03/M · ctx 1M · max 64K · tools',
+    },
+  }
+  const { items } = pickerItems({ opencode: [{ id: 'claude-haiku-5-5' }, { id: 'deepseek-v4-pro' }, { id: 'gone' }], gateway })
+  assert.ok(items['opencode|claude-haiku-5-5'], 'مدلِ اوپن کد item نگرفت')
+  assert.equal(items['opencode|gone'], undefined, 'مدلی که در دروازه نیست نباید در منو بیاید')
+  const one = items['opencode|claude-haiku-5-5']
+  assert.equal(one.in1m, 0.1)
+  assert.equal(one.cache1m, 0.01)
+  assert.equal(one.maxOut, 128000)
+  assert.equal(one.tools, true)
+  assert.match(one.spec, /ctx 1M · max 128K/)
+  assert.ok(items['opencode|deepseek-v4-pro'].warm > 0, 'هزینهٔ پیام حساب نشد')
 })

@@ -65,6 +65,9 @@ window.__ModuleLoader__.load({
       .mh-best td { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
       .mh-ml { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
       .mh-ml-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+      /* ردیفِ دوخطیِ کرکره، مثلِ کلود کدِ VS Code: نام بالا، مشخصات پایین */
+      .mh-ml.mh-ml-block { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; max-width: 100%; }
+      .mh-ml-spec { font-size: 10px; line-height: 14px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
       .mh-chip { flex: none; font-size: 10px; line-height: 14px; padding: 0 4px; border-radius: 5px; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .mh-chip.mh-red { color: #fff; background: #dc2626; }
       .mh-chip.mh-amber { color: #1f1300; background: #f59e0b; }
@@ -343,6 +346,48 @@ window.__ModuleLoader__.load({
       return '$' + x.toFixed(4)
     }
     function kTok(n) { return n >= 1000 ? Math.round(n / 1000).toLocaleString('fa-IR') + ' هزار' : String(n || 0) }
+    /* خطِ مشخصاتِ ردیف — همان قالبِ کلود کدِ VS Code (`opencode_gateway.py::spec_line`):
+     * «in $0.15/M · out $0.6/M · cache $0.003/M · ctx 1M · max 32.8K · tools».
+     * حبیب ۴ دسامبر ۲۰۲۶: «کرکرهٔ مدلِ دیپ‌سیک باید عین کلود کدِ توی وی اس کد باشه».
+     * هیچ عددی ساخته نمی‌شود: هرچه نباشد، از خط حذف می‌شود (نه صفرِ قلابی). */
+    // همان `_andaze` دروازه: دو رقمِ اعشار برای میلیون (۱٬۰۴۸٬۵۷۶ ⇒ «1.05M»)، یک رقم
+    // برای هزار، و صفرهای آخرِ بی‌معنا حذف. ناظر-۱۳۶ این اختلاف را گرفت؛ حالا یکی است.
+    function andaze(n) {
+      const x = Number(n)
+      if (!Number.isFinite(x) || x <= 0) return ''
+      const trim = function (s) { return s.replace(/\.?0+$/, '') }
+      if (x >= 1e6) return trim((x / 1e6).toFixed(2)) + 'M'
+      if (x >= 1000) return trim((x / 1000).toFixed(1)) + 'K'
+      return String(Math.round(x))
+    }
+    function qeymat(n) {
+      const x = Number(n)
+      if (!Number.isFinite(x)) return ''
+      return String(Math.round(x * 1e6) / 1e6)
+    }
+    function specOf(item, ctx) {
+      // خطِ مشخصاتِ آمادهٔ خودِ دروازه اولویت دارد (مدل‌های اوپن کد): یک رشته، یک منبع،
+      // صفرِ محاسبهٔ دوم. بقیه از فیلدهای ردیف ساخته می‌شود.
+      if (typeof item.spec === 'string' && item.spec) return item.spec
+      const parts = []
+      const inr = Number(item.in1m)
+      const outr = Number(item.out1m)
+      const cache = item.cache1m == null ? null : Number(item.cache1m)
+      // شرطِ رایگان مثلِ دروازه: تازه وقتی هر سه صفر باشند (ناظر-۱۳۶ این را گرفت).
+      if (Number.isFinite(inr) && Number.isFinite(outr) && inr === 0 && outr === 0
+          && (cache == null || cache === 0)) parts.push('free')
+      else {
+        if (Number.isFinite(inr)) parts.push('in $' + qeymat(inr) + '/M')
+        if (Number.isFinite(outr)) parts.push('out $' + qeymat(outr) + '/M')
+        if (cache != null && Number.isFinite(cache)) parts.push('cache $' + qeymat(cache) + '/M')
+      }
+      const c = andaze(ctx)
+      if (c) parts.push('ctx ' + c)
+      const m = andaze(item.maxOut)
+      if (m) parts.push('max ' + m)
+      if (item.tools === true) parts.push('tools')
+      return parts.join(' · ')
+    }
     function loadPicker(sid, maxAge) {
       if (!sid) return
       const hit = pickerCache.get(sid)
@@ -402,13 +447,16 @@ window.__ModuleLoader__.load({
         'ورودی $' + item.in1m + '/M · کش ' + (item.cache1m == null ? 'ندارد' : '$' + item.cache1m + '/M') + ' · خروجی $' + item.out1m + '/M',
         item.missPct != null ? 'کش‌نخوردنِ اندازه‌گیری‌شده: ' + item.missPct + '٪ از ' + item.missSamples + ' بار' : 'کش‌نخوردن هنوز اندازه گرفته نشده (۳٪ فرض)',
         extra != null ? 'اگر عوض کنی: پیامِ بعدی کلِ تاریخچهٔ این چت (' + kTok(tokens) + ' توکن) را بی‌کش می‌فرستد ≈ ' + money(item.cold) : null,
+        best ? 'ارزان‌ترین سرورِ این مدل' : null,
       ].filter(Boolean).join('\n')
-      return h('span', { className: 'mh-ml', title: tip },
+      // ردیفِ کرکره، به شکلِ کلود کدِ VS Code: نامِ کامل (`Family: Model · Provider`)
+      // و زیرش یک خطِ مشخصات. نشان‌های قیمت/کش/ارزان‌ترین از ردیف برداشته شد و در
+      // title ماند؛ تنها هشدارِ باقی‌مانده «عوض کنی» است — خواستهٔ ۱۵ نوامبرِ حبیب.
+      const spec = specOf(item, model.contextWindow)
+      return h('span', { className: 'mh-ml mh-ml-block', title: tip },
         h('span', { className: 'mh-ml-name' }, name),
-        h('span', { className: 'mh-chip' }, money(item.warm) + '/پیام'),
-        item.missPct != null ? h('span', { className: 'mh-chip' + (missRed ? ' mh-red' : '') }, 'کش‌نخوردن ' + item.missPct + '٪') : null,
-        best ? h('span', { className: 'mh-chip mh-green' }, 'ارزان‌ترین') : null,
-        extra != null && extra >= 0.001 ? h('span', { className: 'mh-chip ' + (extra >= 0.05 ? 'mh-red' : 'mh-amber') }, 'عوض کنی: ' + money(item.cold)) : null)
+        spec ? h('span', { className: 'mh-ml-spec' }, spec) : null,
+        extra != null && extra >= 0.01 ? h('span', { className: 'mh-chip ' + (extra >= 0.05 ? 'mh-red' : 'mh-amber') }, 'عوض کنی: ' + money(item.cold)) : null)
     }
 
     function ModelSummary(props) {

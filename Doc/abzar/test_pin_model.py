@@ -145,6 +145,18 @@ def main():
         sanj('بدونِ تکرار', len(listed) == len({r['v'] for r in listed}), True)
         sanj('بقیهٔ فهرست سالم', len(listed), len(rows))
 
+    # ۶.۵) «آخرین مدلی که پین می‌کنیم بالاتر از همه بیاید» (حبیب ۹ دسامبر ۲۰۲۶
+    # ۱۶:۰۶). افزونه سنجاقِ تازه را ته فایل می‌نویسد؛ ته‌ترین جایگاه = ردیفِ اول.
+    # دو ردیفِ هم‌پرووایدر می‌آید تا این قاعده از مرتب‌سازیِ قدیمیِ پرووایدری
+    # جدا شود: [or1, oc1, or2] ⇒ [or2, or1, oc1]، نه [oc1, or1, or2].
+    or_rows = [r['id'] for r in rows if r.get('provider') == 'openrouter'][:2]
+    pins.write_text(json.dumps({'pins': [or_rows[0], opencode, or_rows[1]]}), encoding='utf8')
+    done = subprocess.run(['/usr/bin/env', 'node', str(probe)], capture_output=True, text=True, env=env)
+    listed = json.loads(done.stdout)
+    sanj('تازه‌ترین سنجاق اول', [r['v'] for r in listed[:3]], [or_rows[1], or_rows[0], opencode])
+    sanj('گروه‌ها پیوسته', [r['f'] for r in listed[:3]],
+         ['OpenRouter', 'OpenRouter', 'OpenCode Go'])
+
     # ۷) فایل نبود = هیچ سنجاقی، نه فهرستِ خالی.
     os.environ['CCG_PINS'] = str(scratch / 'missing.json')
     done = subprocess.run(['/usr/bin/env', 'node', str(probe)], capture_output=True, text=True,

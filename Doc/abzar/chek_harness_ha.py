@@ -49,6 +49,21 @@ def yaftan(t, *pat):
     return None
 
 
+def asari_dar_darvaze():
+    """آیا مدلِ Asari در کاتالوگِ زندهٔ دروازه هست؟ (حبیب ۹ دسامبر ۲۰۲۶:
+    «عین اوپن‌گت که همه‌جا هست، اینم باید همه‌جا باشه»). فقط بله/خیر؛ نه قیمت."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:50990/local/models.json',
+                                    timeout=5) as r:
+            data = json.load(r)
+    except Exception:
+        return None
+    rows = data.get('models') if isinstance(data, dict) else data
+    return any(str(x.get('id', '')).startswith('asari/') for x in (rows or [])
+               if isinstance(x, dict))
+
+
 # ── الف) اپ‌هایی که از دروازه رد می‌شوند ──────────────────────────────────────
 
 def hermes_cli():
@@ -73,7 +88,10 @@ def hermes_cli():
             bad.append('از دروازه رد می‌شود ولی key_env ندارد')
         elif key not in envt and key not in os.environ:
             bad.append(f'کلیدِ محیطی تعریف نشده: {key}')
-    return bad, {'provider': prov, 'base_url': addr}
+    asari = asari_dar_darvaze() if addr and PORTE_DARVAZE in addr else None
+    if asari is False:
+        bad.append('مدلِ asari در کاتالوگِ دروازه نیست (منوی مدل‌ها ناقص)')
+    return bad, {'provider': prov, 'base_url': addr, 'asari': asari}
 
 
 def hermes_desktop():
@@ -104,7 +122,10 @@ def claude_code():
         bad.append(f'آدرس دروازه نیست: {addr}')
     if 'X-Harness' not in t:
         bad.append('سرآیندِ X-Harness نیست ⇒ دروازه ۴۰۰ می‌دهد')
-    return bad, {'base_url': addr}
+    asari = asari_dar_darvaze()
+    if asari is False:
+        bad.append('مدلِ asari در کاتالوگِ دروازه نیست (منوی مدل‌ها ناقص)')
+    return bad, {'base_url': addr, 'asari': asari}
 
 
 def claude_extension():
@@ -123,11 +144,15 @@ def opencode_cli():
     t = khandan('~/.local/bin/opencode')
     if t is None:
         return ['~/.local/bin/opencode نیست'], {}
+    cfg_t = khandan('~/.config/opencode/opencode.json')
+    asari = bool(cfg_t and '"asari"' in cfg_t and 'deepseek-v4.1-flash-1017' in cfg_t)
+    if not asari:
+        return ['پرووایدرِ asari در ~/.config/opencode/opencode.json نیست'], {'asari': False}
     if 'OPENROUTER_API_KEY' in t:
-        return [], {'masir_pool': 'openrouter'}
+        return [], {'masir_pool': 'openrouter', 'asari': True}
     if 'opencode.ai' in t:
-        return [], {'masir_pool': 'opencode.ai'}
-    return ['مسیرِ پولش معلوم نیست (نه OpenRouter نه opencode.ai)'], {}
+        return [], {'masir_pool': 'opencode.ai', 'asari': True}
+    return ['مسیرِ پولش معلوم نیست (نه OpenRouter نه opencode.ai)'], {'asari': True}
 
 
 def opencode_desktop():
@@ -136,10 +161,14 @@ def opencode_desktop():
     c = khane('~/.config/opencode')
     if not os.path.isdir(c):
         return ['~/.config/opencode نیست'], {}
+    asari = any('"asari"' in (khandan(os.path.join(c, f)) or '')
+                for f in os.listdir(c) if os.path.isfile(os.path.join(c, f)))
+    bad = [] if asari else ['پرووایدرِ asari در ~/.config/opencode نیست']
     if any(PORTE_DARVAZE in (khandan(os.path.join(c, f)) or '')
            for f in os.listdir(c) if os.path.isfile(os.path.join(c, f))):
-        return [], {'masir_pool': 'دروازهٔ ما'}
-    return [], {'masir_pool': 'مستقیم (از دروازهٔ ما رد نمی‌شود — معلوم و صریح)'}
+        return bad, {'masir_pool': 'دروازهٔ ما', 'asari': asari}
+    return bad, {'masir_pool': 'مستقیم (از دروازهٔ ما رد نمی‌شود — معلوم و صریح)',
+                 'asari': asari}
 
 
 def opencode_extension():
@@ -155,7 +184,16 @@ def codex():
     if t is None:
         return ['~/.codex/config.toml نیست'], {}
     model = yaftan(t, r'^model\s*=\s*"([^"]+)"')
-    return ([] if model else ['مدل تعیین نشده']), {'model': model}
+    bad = [] if model else ['مدل تعیین نشده']
+    prov = '[model_providers.asari]' in t
+    prof = os.path.exists(khane('~/.codex/asari.config.toml'))
+    if not prov:
+        bad.append('پرووایدرِ asari در ~/.codex/config.toml نیست')
+    if not prof:
+        bad.append('پروفایلِ ~/.codex/asari.config.toml نیست')
+    if 'habib-claude-asari' not in (khandan('~/.zshrc') or ''):
+        bad.append('رَپرِ codex کلیدِ Asari را از Keychain نمی‌خواند')
+    return bad, {'model': model, 'asari_provider': prov, 'asari_profile': prof}
 
 
 def dsh():
@@ -171,6 +209,13 @@ def dsh():
     info['openrouter'] = 'OPENROUTER_API_KEY' in env
     if not info['openrouter']:
         bad.append('کلیدِ جانشینِ OpenRouter تعریف نشده')
+    patch = khandan('~/.dsh/profiles/desktop/cordis.patch.yml') or ''
+    info['asari'] = 'api.asari.ai' in patch
+    if not info['asari']:
+        bad.append('Asari در پروفایلِ desktop ِ DSH نیست')
+    info['asari_key'] = 'ASARI_API_KEY' in env
+    if not info['asari_key']:
+        bad.append('ASARI_API_KEY در ~/.dsh/.env نیست')
     return bad, {**info, 'masir_pool': 'حسابِ دیپ‌سیک (از دروازهٔ ما رد نمی‌شود)'}
 
 
@@ -194,7 +239,9 @@ def cursor():
     if t is None:
         return ['~/.cursor/cli-config.json نیست'], {}
     model = yaftan(t, r'"modelId"\s*:\s*"([^"]+)"')
-    return ([] if model else ['modelId ندارد']), {'modelId': model}
+    return ([] if model else ['modelId ندارد']), {
+        'modelId': model,
+        'asari': 'دستی — CLIِ Cursor آدرس/کلیدِ سفارشی نمی‌پذیرد (۹ دسامبر)'}
 
 
 HARNESS_HA = [

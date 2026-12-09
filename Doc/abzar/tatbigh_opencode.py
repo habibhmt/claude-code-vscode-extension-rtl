@@ -73,7 +73,7 @@ def main():
     print(f'ردیف‌ها: {len(rows)}')
     # دامنه به تفکیکِ provider — بی‌provider ساکت حذف نمی‌شود (شرطِ ناظر-۱۳۶)
     import collections as _c
-    for prov in ('opencode', 'openrouter', None):
+    for prov in ('opencode', 'openrouter', 'asari', None):
         sub = [r for r in rows if (r.get('provider') or None) == prov]
         a, b, c = sبدها(sub)
         name = prov or 'بی‌provider'

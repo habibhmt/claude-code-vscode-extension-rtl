@@ -106,6 +106,7 @@ CATALOGUE_TTL = 3600
 # الگوی مصرفِ کالیبرهٔ شکارچیِ مدل (abzar/model-hunter/docs/DETAIL.md):
 # ۳۱۰٬۹۶۰ توکنِ کش + ۲۷٬۰۴۰ ورودی + ۶۹۸ خروجی در هر درخواست.
 HUNTER_PATTERN = (310960, 27040, 698)
+
 # هدرهایی که فقط در مسیرِ OpenRouter معنا دارند.
 OR_HEADERS = {'anthropic-version', 'anthropic-beta', 'content-type', 'accept',
               'user-agent', 'x-app', 'http-referer', 'x-title',
@@ -229,6 +230,47 @@ def spec_line(row):
     return ' · '.join(parts)
 
 
+# ── خطِ سوم: Asari (۹ دسامبر ۲۰۲۶) ──────────────────────────────────────────
+# حبیب: «دقیق مثل اوپن کد و اوپن روتر … قابل انتخاب و اجرا». یک مدل، کردیتِ
+# پیش‌پرداخت. قیمت‌ها از صفحهٔ مدلِ خودشان (models.md، ۹ دسامبر ۲۰۲۶): ورودی
+# $0.35 · کش $0.007 · خروجی $1.40 بر میلیون توکن؛ پنجره ۱٬۰۴۸٬۵۷۶ و سقفِ خروجی
+# ۳۹۳٬۲۱۶. `cache_control` را نادیده می‌گیرند، پس کش‌نویسی هم با قیمتِ ورودی
+# حساب می‌شود. شناسه با پیشوندِ `asari/` در منو می‌آید تا `route()` آن را از
+# `pishvand` به همین خط ببرد، نه به شناسهٔ هم‌نامِ اوپن کد.
+ASARI_MODELS = {
+    'deepseek-v4.1-flash-1017': {
+        'name': 'DeepSeek V4.1 Flash 1017',
+        'price_in': 0.35, 'price_cache': 0.007, 'price_out': 1.40,
+        'context': 1048576, 'max_out': 393216, 'tools': True,
+        # سطوحِ افورت با مدرک، نه حدس (۹ دسامبر ۲۰۲۶):
+        #  ۱) کاتالوگِ خودِ اوپن‌کد برای همین مدل `low, high, max` می‌دهد
+        #     (`capabilities.reasoning.effort`؛ ردیفِ `deepseek-v4.1-flash`).
+        #  ۲) پروبِ زندهٔ هر سه مقدار روی `chat/completions` آساری ⇒ ۲۰۰ و
+        #     `reasoning_effort: "none"` ⇒ بدونِ فکر؛ مقدارِ نامعتبر ⇒ ۵۰۲.
+        #  ۳) مسیرِ Anthropic آساری `thinking:{type:enabled,budget_tokens}` را
+        #     می‌پذیرد (۲۰۰، بلوکِ thinking در پاسخ) — همان چیزی که کلود کد
+        #     برای سطحِ افورت می‌فرستد.
+        # بی این کلید، کرکرهٔ VS Code هیچ ردیفِ افورتی نشان نمی‌دهد (caps از
+        # همین فیلد ساخته می‌شود؛ حبیب: «چرا افورت نیست؟»).
+        'effort': ['low', 'high', 'max'],
+    },
+}
+
+
+def asari_catalogue():
+    """ردیف‌های Asari برای فهرستِ واحد — از خودِ سرویس قیمت نمی‌گیریم، از مستندش."""
+    rows = []
+    for model, m in ASARI_MODELS.items():
+        row = {'id': 'asari/' + model, 'name': m['name'],
+               'price_in': m['price_in'], 'price_out': m['price_out'],
+               'price_cache': m['price_cache'], 'context': m['context'],
+               'max_out': m['max_out'], 'tools': m['tools'],
+               'effort': list(m.get('effort') or [])}
+        row['description'] = spec_line(row)
+        rows.append(row)
+    return rows
+
+
 def catalogue():
     """The real OpenCode Go list, untouched: id and name exactly as served.
 
@@ -311,6 +353,13 @@ def merged_catalogue():
         # هر ردیف همان چیزی را می‌گوید که دفترچهٔ رسمیِ OpenRouter می‌گوید:
         # قیمتِ ورودی/خروجی/کش بر میلیون، پنجرهٔ متن، سقفِ خروجی و ابزار.
         out.append({**row, 'provider': 'openrouter'})
+        seen.add(row['id'])
+    # خطِ سوم (۹ دسامبر ۲۰۲۶): Asari. شناسه‌اش با `asari/` است؛ هم با شناسهٔ
+    # هم‌نامِ اوپن کد قاطی نمی‌شود، هم `route()` از `pishvand` به همین خط می‌برد.
+    for row in asari_catalogue():
+        if row['id'] in seen:
+            continue
+        out.append({**row, 'provider': 'asari'})
         seen.add(row['id'])
     # همان فهرست برای افزونهٔ وی‌اس‌کد: پچِ `modelChoices()` (project216) این فایل را
     # می‌خواند تا منوی VS Code هم از منبعِ واحد بیاید، نه از کاتالوگِ قدیمیِ OpenRouter
@@ -670,8 +719,35 @@ def relax(response, timeout):
         pass
 
 
-def spend_from(raw):
-    """Sum list_cost / allowance out of an Anthropic-style response body."""
+def asari_spend(model, usage):
+    """هزینهٔ یک پاسخِ Asari از روی usageِ شکلِ Anthropic — list_cost نمی‌دهند.
+
+    قیمت‌ها بر میلیون توکن: ورودی 0.35 · کش 0.007 · خروجی 1.40. کش‌نویسی با
+    قیمتِ ورودی حساب می‌شود (طبقِ مستنداتشان `cache_control` را نادیده می‌گیرند،
+    پس این فیلد عملاً صفر می‌ماند). مدلِ ناشناخته ⇒ None، نه صفرِ دروغین.
+    """
+    m = ASARI_MODELS.get(str(model))
+    if not m or not isinstance(usage, dict):
+        return None
+    def n(key):
+        v = usage.get(key)
+        return float(v) if isinstance(v, (int, float)) else 0.0
+    tin, tout = n('input_tokens'), n('output_tokens')
+    khandan = n('cache_read_input_tokens')
+    neveshtan = n('cache_creation_input_tokens')
+    cost = (tin * m['price_in'] + khandan * m['price_cache']
+            + neveshtan * m['price_in'] + tout * m['price_out']) / 1e6
+    return {'model': model, 'input': int(tin), 'output': int(tout),
+            'cache_read': int(khandan), 'cache_write': int(neveshtan),
+            'list_cost': round(cost, 8)}
+
+
+def spend_from(raw, provider=None):
+    """Sum list_cost / allowance out of an Anthropic-style response body.
+
+    OpenCode هزینه را خودش در `usage.opencode.list_cost` می‌فرستد؛ Asari
+    نمی‌فرستد، پس برای آن خط از توکن‌های همان usage حساب می‌شود (`asari_spend`).
+    """
     try:
         data = json.loads(raw)
     except ValueError:
@@ -680,14 +756,16 @@ def spend_from(raw):
     if not isinstance(usage, dict):
         return None
     go = usage.get('opencode')
-    if not isinstance(go, dict):
-        return None
-    return {'model': data.get('model'), 'input': usage.get('input_tokens'),
-            'output': usage.get('output_tokens'),
-            'cache_read': usage.get('cache_read_input_tokens'),
-            'cache_write': usage.get('cache_creation_input_tokens'),
-            'list_cost': go.get('list_cost'), 'allowance': go.get('allowance'),
-            'billing_source': go.get('billing_source')}
+    if isinstance(go, dict):
+        return {'model': data.get('model'), 'input': usage.get('input_tokens'),
+                'output': usage.get('output_tokens'),
+                'cache_read': usage.get('cache_read_input_tokens'),
+                'cache_write': usage.get('cache_creation_input_tokens'),
+                'list_cost': go.get('list_cost'), 'allowance': go.get('allowance'),
+                'billing_source': go.get('billing_source')}
+    if provider == 'asari':
+        return asari_spend(data.get('model'), usage)
+    return None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -788,7 +866,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         provider, sent, mapped_from = route(original_model)
         # provider تهی یعنی هیچ‌کدام از دو سرویس این شناسه را ندارد؛ sent همان
         # رشتهٔ ورودی است و تهی‌بودنش ملاک نیست (ایرادِ سنجیده‌شده در ۲۰:۱۰).
-        if provider is None or sent is None:
+        # Asari خودش count_tokensِ این مدل را نمی‌دهد (۴۰۴ با
+        # `token_counting_not_available`؛ ۱۸ ردیف در ۶ دقیقهٔ اولِ استفاده،
+        # ۹ دسامبر). مثلِ مدلِ ناشناخته محلی جواب می‌دهیم تا کلاینت عدد داشته
+        # باشد و درخواستِ بی‌فایده به بالادست نرود.
+        if provider is None or sent is None or (count_tokens_call and provider == 'asari'):
             wanted = body.get('model')
             if count_tokens_call:
                 n_tok, exact = local_count_tokens(body)
@@ -881,6 +963,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'message': f'ارتباط با سرویسِ {provider} برقرار نشد (دو بار تلاش شد): '
                            f'{str(error)[:160]}'}}, ensure_ascii=False).encode())
         spend = None
+        asari_usage = {}
         pending = b''
         whole = b''
         stream_error = None
@@ -959,6 +1042,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     usage = event.get('usage')
                     if not isinstance(usage, dict):
                         usage = (event.get('message') or {}).get('usage')
+                    if provider == 'asari' and isinstance(usage, dict):
+                        # usage در استریمِ Anthropic تکه‌تکه است: message_start
+                        # ورودی/کش را دارد و message_delta خروجیِ تجمعی. بیشینه
+                        # نگه داشته می‌شود تا هیچ تکه‌ای تکهٔ قبلی را پاک نکند.
+                        for k in ('input_tokens', 'output_tokens',
+                                  'cache_read_input_tokens', 'cache_creation_input_tokens'):
+                            v = usage.get(k)
+                            if isinstance(v, (int, float)) and v > asari_usage.get(k, 0):
+                                asari_usage[k] = v
                     found = spend_from(json.dumps({'model': sent, 'usage': usage}))
                     if found and found.get('list_cost') is not None:
                         spend = found
@@ -981,8 +1073,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'message': f'مدلِ «{sent}» تا {first_byte_cap} ثانیه بایتِ اول را نفرستاد؛ '
                            f'سرویس جواب نداد، ارتباط نشکست.'}},
                 ensure_ascii=False).encode())
+        if provider == 'asari' and spend is None and asari_usage:
+            spend = asari_spend(sent, asari_usage)
         if spend is None and status == 200:
-            spend = spend_from(whole)
+            spend = spend_from(whole, provider)
         t_end = time.monotonic()
         wait_ms = round(((first_byte or t_end) - started) * 1000)
         stream_ms = round((t_end - (first_byte or t_end)) * 1000)
@@ -1036,7 +1130,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             row['or_response_id'] = or_id
         # پولِ OpenRouter فقط در requests.jsonlِ پروکسی شمرده می‌شود؛ ردیفِ
         # دروازه برای آن مسیر عددِ هزینه ندارد (شرطِ ناظر-۱۳۶، ۱۹:۴۲).
-        if spend and provider == 'opencode':
+        # Asari هم مثل اوپن کد هزینه‌اش را در همین ردیف می‌نویسد (از توکن‌ها
+        # حساب می‌شود، چون خودشان list_cost نمی‌دهند). OpenRouter همچنان فقط در
+        # `requests.jsonl`ِ پروکسی شمرده می‌شود.
+        if spend and provider in ('opencode', 'asari'):
             row.update({k: v for k, v in spend.items() if v is not None})
         if status >= 400:
             row['error'] = whole[:300].decode('utf8', 'replace')

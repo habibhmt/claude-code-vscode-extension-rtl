@@ -1030,7 +1030,7 @@ ba_motaghayerha = ["DEF"]
 tarif = "04"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["aaSend", "khandan_tanzim", "zakhire_tanzim"]
-jaye = ["claude-ui-buttons.js:206", "abzar/darvaze/scripts/opencode_gateway.py:135", "abzar/darvaze/scripts/opencode_picker.py:35"]
+jaye = ["claude-ui-buttons.js:206", "abzar/darvaze/scripts/opencode_gateway.py:136", "abzar/darvaze/scripts/opencode_picker.py:35"]
 
 [DEF]
 yani = "تنظیم‌های پیش‌فرضِ پنل (اندازه‌ها، رنگ، روشن/خاموش‌ها)"
@@ -2074,7 +2074,7 @@ ba_motaghayerha = ["DROP", "AUTH_HEADERS"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:110"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:111"]
 
 [AUTH_HEADERS]
 yani = "کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer additionalModelOptionsCache"
@@ -2086,7 +2086,7 @@ ba_motaghayerha = ["SERVICE", "KEY"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:139"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:140"]
 
 [OPENER]
 yani = "کجا: دروازه · چیه: بازکنندهٔ HTTP با پروکسیِ خالی؛ بدونِ آن، پروکسیِ سیستم مسیر را عوض می‌کند · مثال: ⟦OPENER⟧"
@@ -2098,7 +2098,7 @@ ba_motaghayerha = ["UPSTREAM"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:142"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:143"]
 
 [LOCK]
 yani = "کجا: دروازه · چیه: قفلِ نوشتنِ فایلِ مصرف تا دو رشته هم‌زمان یک ردیف را خراب نکنند · مثال: ⟦LOCK⟧"
@@ -2110,7 +2110,7 @@ ba_motaghayerha = ["USAGE", "KNOWN_LOCK"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:143"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:144"]
 
 [KNOWN_LOCK]
 yani = "کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧"
@@ -2122,7 +2122,7 @@ ba_motaghayerha = ["KNOWN", "LOCK"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:337"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:374"]
 
 [KNOWN]
 yani = "کجا: دروازه · چیه: کشِ شناسه‌های اوپن‌کد با لحظهٔ خواندن؛ یک دقیقه معتبر است · مثال: {ids، at}"
@@ -2134,7 +2134,7 @@ ba_motaghayerha = ["KNOWN_LOCK", "OPENCODE_CACHE"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:338"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:375"]
 
 [GATEWAY]
 yani = "کجا: رَپر · چیه: مسیرِ فایلِ دروازه که رَپر در نبودش بالا می‌آورد · مثال: ⟦GATEWAY⟧"
@@ -2566,7 +2566,7 @@ ba_motaghayerha = ["masir_workspace", "session_id"]
 tarif = "49"
 tayid = "بله — حبیب ۲۵ نوامبر ۲۰۲۶ ۰۶:۲۵"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:757"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:823"]
 
 [masir_workspace]
 yani = "کجا: ردیفِ usage.jsonl · چیه: پوشهٔ همان فراخوانی، از سرآیندِ X-Workspace · مثال: /Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker"
@@ -2578,7 +2578,7 @@ ba_motaghayerha = ["client_harness"]
 tarif = "49"
 tayid = "بله — حبیب ۲۵ نوامبر ۲۰۲۶ ۰۶:۲۵"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:741"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:807"]
 
 [chek_takhmin]
 yani = "کجا: Doc/abzar · چیه: ابزاری که می‌سنجد هیچ عددِ دلاریِ تخمینی در تعریف‌ها نمانده · مثال: کدِ ۰ یعنی پاک"
@@ -2626,7 +2626,7 @@ ba_motaghayerha = ["end_reason", "stream_bytes"]
 tarif = "49"
 tayid = "بله — حبیب ۲۵ نوامبر ۲۰۲۶ ۰۵:۲۰"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1010"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1088"]
 
 [model]
 yani = "کجا: ردیفِ مصرف · چیه: شناسه‌ای که دروازه واقعاً به سرویس فرستاد · مثال: deepseek-v4.1-flash"
@@ -2650,7 +2650,7 @@ ba_motaghayerha = ["model", "mapped_from"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:772"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:838"]
 
 [mapped_from]
 yani = "کجا: ردیفِ مصرف · چیه: املای دیگری که به همین مدل رسیده؛ نبود ⇒ نگاشتی نبوده · مثال: opus"
@@ -2662,7 +2662,7 @@ ba_motaghayerha = ["requested", "model"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:516"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:553"]
 
 [list_cost]
 yani = "کجا: ردیفِ مصرف · چیه: پولی که سرویس برای همان درخواست حساب کرد (دلار) · مثال: 0.0021"
@@ -2686,7 +2686,7 @@ ba_motaghayerha = ["list_cost", "remaining"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1105"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1186"]
 
 [remaining]
 yani = "کجا: per_model · چیه: سقف منهای مصرف؛ کمتر از صفر ⇒ صفر · مثال: 193.18"
@@ -2698,7 +2698,7 @@ ba_motaghayerha = ["monthly_cap", "list_cost"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1106"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1187"]
 
 [request_bytes]
 yani = "کجا: ردیفِ مصرف · چیه: اندازهٔ بدنهٔ درخواست (بایت) · مثال: 280452"
@@ -2710,7 +2710,7 @@ ba_motaghayerha = ["duration_ms"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:777"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:843"]
 
 [upload_ms]
 yani = "کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ خواندنِ بدنه و آماده‌سازی تا لحظهٔ ارسال · مثال: 4"
@@ -2722,7 +2722,7 @@ ba_motaghayerha = ["wait_ms", "stream_ms", "duration_ms"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:823"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:889"]
 
 [wait_ms]
 yani = "کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ انتظار تا بایتِ اول · مثال: 6709"
@@ -2734,7 +2734,7 @@ ba_motaghayerha = ["upload_ms", "stream_ms", "duration_ms"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:987"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1065"]
 
 [stream_ms]
 yani = "کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ استریم پس از بایتِ اول · مثال: 1157"
@@ -2746,7 +2746,7 @@ ba_motaghayerha = ["wait_ms", "duration_ms"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:988"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:1066"]
 
 [duration_ms]
 yani = "کجا: ردیفِ مصرف · چیه: مدتِ کلِ درخواست، مستقل از سه جزءِ دیگر سنجیده می‌شود · مثال: 7870"
@@ -2758,7 +2758,7 @@ ba_motaghayerha = ["upload_ms", "wait_ms", "stream_ms"]
 tarif = "00"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۱۵:۵۵ (همان)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:861"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:927"]
 
 [chat_cost]
 yani = "کجا: opencode-go.json · چیه: بلوکِ هزینهٔ هر چت و فولدر برای تبِ OpenCode · مثال: {schema, total, sessions, folders}"
@@ -3586,7 +3586,7 @@ ba_motaghayerha = ["AUTH_HEADERS"]
 tarif = "51"
 tayid = "تأییدشده (سنجیده‌شده ۲۵ نوامبر ۲۰۲۶ — ۲۰۰ در برابر ۱۰۱۰)"
 khanandeha = []
-jaye = ["abzar/darvaze/scripts/opencode_gateway.py:138"]
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:139"]
 
 [APP_BUNDLES]
 yani = "کجا: رپرِ کلود کد · چیه: نقشهٔ شناسهٔ باندلِ مک به نامِ اپ تا هر تماس بگوید از کدام اپ آمده · مثال: ⟦APP_BUNDLES⟧"
@@ -3695,3 +3695,15 @@ tarif = "04"
 tayid = "پیشنهاد — تأییدنشده"
 khanandeha = ["nasb_hame"]
 jaye = ["copilot-rtl.js:104"]
+
+[ASARI_MODELS]
+yani = "کجا: دروازه · چیه: جدولِ مدل‌های خطِ Asari — شناسه، قیمتِ ورودی/کش/خروجی بر میلیون، پنجرهٔ متن و سقفِ خروجی؛ هم کاتالوگِ منو از این ساخته می‌شود هم هزینهٔ هر درخواست · مثال: ⟦ASARI_MODELS⟧"
+meghdar = ""
+chera = "حبیب ۹ دسامبر ۲۰۲۶: «چنتا اشتراک ۱۰۰ دلاری از docs.asari.ai گرفتم … دقیق مثل اوپن کد و اوپن روتر توی همه هارنس‌ها توی قسمت مدل‌های انتخابی باشند و قابل انتخاب و اجرا»"
+noe = "sabet"
+ozv = "darvaze"
+ba_motaghayerha = ["PREFIX", "UPSTREAM"]
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۹ دسامبر ۲۰۲۶)"
+khanandeha = []
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:240"]

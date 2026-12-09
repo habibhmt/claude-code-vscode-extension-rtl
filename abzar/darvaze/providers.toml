@@ -48,3 +48,19 @@ pishvand = "anthropic/"
 # ۲۰۲۶-۱۱-۲۵T08:08:40Z). اگر این‌جا فهرست می‌شدند، همان ترافیک به خطی می‌رفت که
 # کلیدش ۴۰۱ می‌دهد. پس این خط فقط با پیشوندِ صریحِ `anthropic/` صدا زده می‌شود.
 model_ha = []
+
+# ── Asari (docs.asari.ai) — کردیتِ پیش‌پرداخت، یک مدل، مسیرِ سازگار با Anthropic ──
+# حبیب ۹ دسامبر ۲۰۲۶: «چنتا اشتراک ۱۰۰ دلاری از docs.asari.ai گرفتم … دقیق مثل
+# اوپن کد و اوپن روتر توی همه هارنس‌های موجود توی قسمت مدل‌های انتخابی باشند و
+# قابل انتخاب و اجرا».
+# مقصد = base + `/v1/messages` (masir تهی ⇒ مسیر دست‌نخورده). کلید در Keychain با
+# سرویسِ `habib-claude-asari` و حسابِ `default-vscode`؛ تا آن‌جا ننشسته، هر درخواستِ
+# این خط ۵۰۳ صدادار می‌گیرد (`provider_asari_key_missing`)، نه سقوطِ بی‌صدا.
+[asari]
+noe = "anthropic"
+base = "https://api.asari.ai/api/v1/serving/anthropic"
+masir = ""
+keychain = "habib-claude-asari"
+keychain_account = "default-vscode"
+pishvand = "asari/"
+model_ha = []

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""سنجشِ تعریف ۴۹ — چهار شمارنده: بی‌صاحب · بی‌قیمت · بی‌usage · بی‌provider.
+"""سنجشِ تعریف ۴۹ — پنج شمارنده: بی‌صاحب · بی‌قیمت · بی‌usage · بی‌provider · بی‌قیمت_asari.
 
 حبیب ۲۴ نوامبر ۲۰۲۶ ۲۱:۳۴ (پاسخِ پنجره): «از این به بعد دیگه ما نه بی صاحب داریم نه
 بی قیمت داریم نه بی یوسج داریم … هر فراخوانی مال کی بوده و چقدر بوده چه مدلی بوده».
@@ -42,6 +42,13 @@ SHOMARANDE_HA = [
      and not (isinstance(r.get('input'), int) and r['input'] > 0)
      and (r.get('work_type') or '') != 'count_tokens'),
     ('بی_provider', lambda r: not (r.get('provider') or '').strip()),
+    # خطِ Asari (۹ دسامبر ۲۰۲۶): هزینه‌اش را دروازه خودش از توکن‌ها حساب می‌کند؛
+    # ردیفِ ۲۰۰ِ asari بی‌قیمت یعنی حساب‌مان خراب است. فقط همین خط شمرده می‌شود تا
+    # بدهیِ کهنهٔ opencode/openrouter گیت را از روزِ اول قرمز نکند.
+    ('بی_قیمت_asari', lambda r: (r.get('provider') or '') == 'asari'
+     and r.get('status') == 200
+     and not isinstance(r.get('list_cost'), (int, float))
+     and (r.get('work_type') or '') != 'count_tokens'),
 ]
 
 

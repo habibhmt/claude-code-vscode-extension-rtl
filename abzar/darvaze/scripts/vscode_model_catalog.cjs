@@ -124,7 +124,7 @@ function extraChoices(filter, taken) {
 const GATEWAY_MERGED = path.join(ROOT, '.runtime/opencode-go/merged-models.json');
 const PICKER_CAPS = path.join(ROOT, 'claude-api/model-caps-picker.json');
 const PINS = path.join(ROOT, 'claude-api/model-pins.json');
-const PROVIDER_LABEL = { opencode: 'OpenCode Go', openrouter: 'OpenRouter' };
+const PROVIDER_LABEL = { opencode: 'OpenCode Go', openrouter: 'OpenRouter', asari: 'Asari' };
 const PINNED_GROUP = '★ سنجاق‌شده';
 
 /** مدل‌های سنجاق‌شده، به ترتیبِ خودِ فایل. حبیب ۲۶ نوامبر ۰۱:۲۹: «ستاره‌ای که
@@ -199,7 +199,10 @@ function gatewayChoices() {
   const out = [];
   for (const row of rows) {
     if (!row || typeof row.id !== 'string' || !row.id) continue;
-    const provider = row.provider === 'opencode' ? 'opencode' : 'openrouter';
+    // هر پرووایدرِ ثبت‌شده برچسبِ خودش را می‌گیرد؛ ناشناخته مثلِ قبل OpenRouter
+    // می‌ماند تا ردیفِ بی‌برچسب در منو نیاید (۹ دسامبر ۲۰۲۶: asari).
+    const provider = Object.prototype.hasOwnProperty.call(PROVIDER_LABEL, row.provider)
+      ? row.provider : 'openrouter';
     const label = PROVIDER_LABEL[provider];
     const name = row.name || row.id;
     const label2 = gatewayFamilyLabel(name, label);
@@ -238,19 +241,30 @@ function withPins(rows) {
   const pins = readPins();
   if (!pins.length) return rows;
   const byValue = new Map(rows.map(row => [row.value, row]));
-  const providerOrder = [...new Set(rows.map(row => row.group))];
   const pinned = [];
-  for (const id of pins) {
-    const row = byValue.get(id);
-    if (row && !pinned.some(mine => mine.value === id)) {
+  // حبیب ۹ دسامبر ۲۰۲۶ ۱۶:۰۶: «وقتی آخرین مدل رو که پین می‌کنیم، این بالاتر
+  // بیاد، بالاتر از همه». افزونه سنجاقِ تازه را ته فایل می‌نویسد، پس دیرترین
+  // جایگاه در فایل = تازه‌ترین سنجاق = اولین ردیف. گروه‌ها (زیرسرتیترِ
+  // پرووایدر) پیوسته می‌مانند، ولی گروهی که تازه‌ترین سنجاق را دارد خودش
+  // اول می‌آید و داخلِ هر گروه هم تازه‌ترین بالا.
+  const candidates = pins.map((id, i) => ({ row: byValue.get(id), i }))
+    .filter(x => x.row && !pinned.some(m => m.value === x.row.value));
+  const groups = new Map();
+  for (const c of candidates) {
+    if (!groups.has(c.row.group)) groups.set(c.row.group, []);
+    groups.get(c.row.group).push(c);
+  }
+  const ordered = [...groups.values()].sort(
+    (a, b) => Math.max(...b.map(c => c.i)) - Math.max(...a.map(c => c.i)));
+  for (const list of ordered) {
+    list.sort((a, b) => b.i - a.i);
+    for (const { row } of list) {
       // زیرسرتیترِ بلوکِ سنجاق = نامِ پرووایدر، تا معلوم باشد هر سنجاق از کجاست.
       pinned.push({ ...row, group: PINNED_GROUP, family: 'pinned:' + row.family,
                     familyLabel: row.group, pinned: true });
     }
   }
   if (!pinned.length) return rows;
-  // به ترتیبِ پرووایدر مرتب می‌شوند تا زیرسرتیترها پیوسته بمانند.
-  pinned.sort((a, b) => providerOrder.indexOf(a.familyLabel) - providerOrder.indexOf(b.familyLabel));
   const taken = new Set(pinned.map(row => row.value));
   return [...pinned, ...rows.filter(row => !taken.has(row.value))];
 }

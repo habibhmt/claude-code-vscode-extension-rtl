@@ -80,10 +80,12 @@ run "shenasname saz" python3 Doc/abzar/jadval_motaghayer.py
 run "barge saz" python3 abzar/barge_saz.py
 run "motaghayer" python3 Doc/abzar/chek_motaghayer.py
 run "tatbigh" python3 Doc/abzar/tatbigh_opencode.py
-# تعریف ۴۹: گیتِ سخت روی دو شمارنده‌ای که بسته شدند (بی‌صاحب · بی‌provider) — اگر
+# تعریف ۴۹: گیتِ سخت روی شمارنده‌هایی که بسته شدند (بی‌صاحب · بی‌provider) — اگر
 # برگردند قرمزِ درست. بی‌قیمت و بی‌usage بدهیِ بازند و فقط گزارش می‌شوند تا قرمزِ
 # همیشگی/سکوتِ همیشگی هیچ‌کدام پیش نیاید (ایرادِ ۷ ناظر-۱۳۶، ۲۵ نوامبر).
-run "log kamel" python3 Doc/abzar/chek_log_kamel.py --az 2026-11-25T02:20:00Z --gate بی_صاحب,بی_provider
+# `بی_قیمت_asari` هم بسته است (۹ دسامبر ۲۰۲۶): فقط ردیف‌های خطِ تازهٔ Asari را
+# می‌بیند، پس بدهیِ کهنهٔ opencode/openrouter گیت را قرمز نمی‌کند.
+run "log kamel" python3 Doc/abzar/chek_log_kamel.py --az 2026-11-25T02:20:00Z --gate بی_صاحب,بی_provider,بی_قیمت_asari
 # «حدس کنسل شد» (حبیب ۲۵ نوامبر ۰۵:۵۴): هیچ عددِ دلاریِ تخمینی در تعریف‌ها نماند.
 run "takhmin" python3 Doc/abzar/chek_takhmin.py
 # هر هارنس باید سالم به دروازه برسد — نامِ رزروشده/آدرسِ نادرست/کلیدِ نبود (۲۵ نوامبر ۱۳:۲۵)

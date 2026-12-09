@@ -40,7 +40,7 @@ def main():
     # ۱) رجیستری
     sanj('providers.toml پیدا می‌شود', g.PISHFARZ_FILE.exists())
     blok_ha = g.pishfarz_ha()
-    sanj('سه خطِ امروز اعلام شده', {'opencode', 'openrouter', 'anthropic'} <= set(blok_ha))
+    sanj('چهار خطِ امروز اعلام شده', {'opencode', 'openrouter', 'anthropic', 'asari'} <= set(blok_ha))
     sanj('هر بلوک noe دارد', blok_ha and all((b.get('noe') or '').strip() for b in blok_ha.values()))
 
     # ۲) هر خط مقصد و سرآیند می‌سازد
@@ -52,6 +52,43 @@ def main():
         sanj(f'خطِ {pv} سرآیند دارد', isinstance(headers, dict) and bool(headers))
     sanj('خطِ anthropic با x-api-key می‌رود (نه Bearer)',
          'x-api-key' in g.langar('anthropic', {})[1])
+
+    # ۲٫۵) خطِ Asari — بلوک، پیشوند، مقصد، کلید و هزینه (۹ دسامبر ۲۰۲۶)
+    asari = blok_ha.get('asari') or {}
+    sanj('بلوکِ asari با noe=anthropic هست', asari.get('noe') == 'anthropic')
+    sanj('پیشوندِ asari/ اعلام شده', (asari.get('pishvand') or '').strip() == 'asari/')
+    pv, sent, _ = g.route('asari/deepseek-v4.1-flash-1017')
+    sanj('asari/ به خطِ asari می‌رود', pv == 'asari')
+    sanj('پیشوندِ asari از شناسه کنده می‌شود', sent == 'deepseek-v4.1-flash-1017')
+    asl_key = g.read_key
+    try:
+        g.read_key = lambda *a, **k: 'k'
+        target, headers = g.langar('asari', {})
+        sanj('خطِ asari مقصد دارد',
+             bool(target) and 'api.asari.ai/api/v1/serving/anthropic' in target)
+        sanj('خطِ asari با x-api-key می‌رود',
+             isinstance(headers, dict) and headers.get('x-api-key') == 'k')
+        g.read_key = lambda *a, **k: None
+        target, dalil = g.langar('asari', {})
+        sanj('خطِ asari بی‌کلید صدادار است',
+             target is None and 'key_missing' in str(dalil))
+    finally:
+        g.read_key = asl_key
+    rows_asari = g.asari_catalogue()
+    sanj('کاتالوگِ asari یک ردیف دارد', len(rows_asari) == 1)
+    sar = rows_asari[0] if rows_asari else {}
+    sanj('شناسهٔ asari پیشوند دارد', sar.get('id') == 'asari/deepseek-v4.1-flash-1017')
+    sanj('قیمت‌های asari همان مستند است',
+         (sar.get('price_in'), sar.get('price_cache'), sar.get('price_out')) == (0.35, 0.007, 1.40))
+    sanj('مشخصاتِ asari از خودِ قیمت‌ها ساخته می‌شود',
+         'in $0.35/M' in (sar.get('description') or '')
+         and 'max 393.2K' in (sar.get('description') or ''))
+    spend_asari = g.asari_spend('deepseek-v4.1-flash-1017', {
+        'input_tokens': 1000, 'output_tokens': 500, 'cache_read_input_tokens': 10000})
+    sanj('هزینهٔ asari از توکن‌ها حساب می‌شود',
+         spend_asari and abs(spend_asari['list_cost'] - 0.00112) < 1e-12)
+    sanj('مدلِ ناشناختهٔ asari هزینهٔ دروغین نمی‌سازد',
+         g.asari_spend('hich-model', {'input_tokens': 1}) is None)
 
     # ۳) پیشوند
     pv, sent, _ = g.route('anthropic/claude-opus-5-5')

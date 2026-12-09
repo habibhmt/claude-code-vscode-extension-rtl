@@ -91,10 +91,10 @@ if (gatewayActive) {
   assert.deepEqual(choices.map(m => m.value).sort(), merged.map(m => m.id).sort(),
     'the picker must carry every gateway model exactly once');
 
-  assert.deepEqual([...seenGroups], ['OpenCode Go', 'OpenRouter'], 'provider blocks are out of order');
+  // سه پرووایدر از ۹ دسامبر ۲۰۲۶: Asari هم بلوکِ خودش را دارد و برچسبش روی ردیف می‌آید.
+  assert.deepEqual([...seenGroups], ['OpenCode Go', 'OpenRouter', 'Asari'], 'provider blocks are out of order');
   for (const m of choices) {
-    const label = m.group === 'OpenCode Go' ? 'OpenCode Go' : 'OpenRouter';
-    assert.ok(m.displayName.endsWith('· ' + label), 'provider label missing on the row: ' + m.displayName);
+    assert.ok(m.displayName.endsWith('· ' + m.group), 'provider label missing on the row: ' + m.displayName);
   }
 
   // Effort comes only from the evidence map (حبیب ۲۶ نوامبر: «الف»).
@@ -158,7 +158,8 @@ if (gatewayActive) {
   const line = value => choices.find(m => m.value === value).description;
   assert.match(line('deepseek-v4.1-flash'), /^in \$0\.15\/M · out \$0\.6\/M · cache \$0\.003\/M · ctx 1M/,
     'the OpenCode spec line drifted from the vendor sheet');
-  assert.match(line('beam-free'), /^free · ctx /, 'a zero-priced model must read "free"');
+  // beam-free در کاتالوگِ ۹ دسامبر ۲۰۲۶ نیست؛ جانشینِ رایگانِ همان خانواده سنجیده می‌شود.
+  assert.match(line('beam-contributor'), /^free · ctx /, 'a zero-priced model must read "free"');
   // The picker shows the gateway's own line; it must not re-word it.
   for (const row of merged) {
     const shown = byValue.get(row.id);

@@ -1,11 +1,11 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
-  "gateway_rows": 417,
+  "gateway_rows": 416,
   "with_effort": 202,
   "sources": {
-    "gateway": 25,
-    "openrouter_catalog": 177,
-    "without_levels": 215,
+    "gateway": 26,
+    "openrouter_catalog": 176,
+    "without_levels": 214,
     "thinking_off": 4
   },
   "rows": {
@@ -1302,17 +1302,6 @@
       ],
       "source": "openrouter_catalog"
     },
-    "particle-ai/particle-1:free": {
-      "supportsEffort": true,
-      "supportedEffortLevels": [
-        "low",
-        "medium",
-        "high",
-        "xhigh",
-        "max"
-      ],
-      "source": "openrouter_catalog"
-    },
     "perceptron/perceptron-mk1.5": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -1484,6 +1473,17 @@
         "high"
       ],
       "source": "openrouter_catalog"
+    },
+    "step-5": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "gateway"
     },
     "stepfun/step-3.7-flash": {
       "supportsEffort": true,

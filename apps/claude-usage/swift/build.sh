@@ -40,11 +40,41 @@ for s in ClaudeReply ClaudeCache; do
   cp ~/Library/Sounds/$s.aiff "$BUILD/Contents/Library/Sounds/"
 done
 
-codesign --force --sign - --identifier com.habib.ClaudeUsage.v5 "$BUILD"
+# امضا: با گواهیِ self-signedِ موردِ اعتماد، نه ad-hoc.
+# سنجیدهٔ ۱۰ دسامبر ۲۰۲۶ روی macOS 27.2.1:
+#   • ad-hoc + refreshِ lsregister ⇒ اولین اجرا با «SIGKILL (Code Signature
+#     Invalid) / Launch Constraint Violation» کشته شد.
+#   • گواهیِ ثابت (Local Signing) ⇒ دو بیلدِ پشتِ‌سرهم، صفر کرش.
+#   • تغییرِ هویت (ad-hoc ⟷ گواهی) یک‌بار کرش می‌دهد و بعد ثابت است.
+# دلیل: cdhash هر بیلد عوض می‌شود و ad-hoc شرطِ اجرای ثابتی ندارد؛ با گواهی،
+# designated requirement ثابت می‌ماند. همان الگوی `abzar/dsh-fork.sh`.
+# با `SIGN_ID=` (تهی) می‌توان عمداً ad-hoc ساخت تا همین نگهبان آزموده شود.
+SIGN_ID="${SIGN_ID-$(security find-identity -v -p codesigning 2>/dev/null \
+  | awk '/Local Signing/ && !/REVOKED/ {print $2; exit}' || true)}"
+if [ -n "$SIGN_ID" ]; then
+  codesign --force --sign "$SIGN_ID" --identifier com.habib.ClaudeUsage.v5 "$BUILD"
+  echo "signed with local identity $SIGN_ID"
+else
+  echo "⚠️ گواهیِ Local Signing پیدا نشد؛ ad-hoc می‌ماند و ممکن است اولین اجرا کشته شود." >&2
+  codesign --force --sign - --identifier com.habib.ClaudeUsage.v5 "$BUILD"
+fi
 
 pkill -x ClaudeUsage 2>/dev/null || true
 rm -rf "$APP"
 cp -R "$BUILD" "$APP"
 xattr -cr "$APP" 2>/dev/null || true
+# refreshِ رجیستریِ LaunchServices: بهداشتِ اضافی، نه علتِ اصلی.
+# آزموده شد که ad-hoc + همین refresh باز هم کشته می‌شود (پس refreshِ تنها کافی نیست)؛
+# با گواهیِ ثابت + همین refresh صفر کرش بود. ضرری هم ندارد.
+LSR=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
+[ -x "$LSR" ] && "$LSR" -u "$APP" >/dev/null 2>&1 || true
+[ -x "$LSR" ] && "$LSR" -f "$APP" >/dev/null 2>&1 || true
 echo "installed → $APP"
-open "$APP"
+# بالا آوردن: اگر LaunchAgent هست، با kickstart (بی‌واسطهٔ `open`)؛ وگرنه open.
+# با `open` گاهی LaunchServices وسطِ جای‌گزینی گله می‌کند و `-600` می‌دهد.
+JOB=com.habib.ClaudeUsage
+if launchctl print "gui/$(id -u)/$JOB" >/dev/null 2>&1; then
+  launchctl kickstart -k "gui/$(id -u)/$JOB" || open "$APP" || true
+else
+  open "$APP" 2>/dev/null || { sleep 2; open "$APP" 2>/dev/null || true; }
+fi

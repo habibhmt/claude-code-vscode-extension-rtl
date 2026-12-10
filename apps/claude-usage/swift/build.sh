@@ -2,7 +2,10 @@
 # Build, sign and install ClaudeUsage.app — one command, end to end.
 set -euo pipefail
 cd "$(dirname "$0")"
-APP="${1:-/Applications/ClaudeUsage.app}"
+# نصب در ~/Applications، نه /Applications: روی macOS 27 قیدِ اجرای
+# «App Management» فقط برای /Applications اعمال می‌شود و اولین spawnِ باینریِ
+# تازه را می‌کشد. سنجیده: دو تغییرِ کد در ~/Applications ⇒ صفر کرش (۱۰ دسامبر).
+APP="${1:-$HOME/Applications/ClaudeUsage.app}"
 BUILD="$(mktemp -d)/ClaudeUsage.app"
 
 mkdir -p "$BUILD/Contents/MacOS" "$BUILD/Contents/Resources"
@@ -44,9 +47,10 @@ done
 # ولی این گواهی کرشِ «Launch Constraint Violation» را **کامل** رفع نکرد؛
 # سنجیدهٔ ۱۰ دسامبر ۲۰۲۶ روی macOS 27.2.1:
 #   • بیلدِ بدونِ تغییرِ کد (همان cdhash) ⇒ صفر کرش؛
-#   • بیلد با تغییرِ کد (cdhashِ تازه) ⇒ اولین اجرا با SIGKILL کشته می‌شود و
-#     اجرای بعدی بالا می‌آید. یعنی قید به cdhash گره خورده است.
-# پس پایین‌تر یک retry گذاشته شده تا اپ همیشه بالا بیاید.
+#   • بیلد با تغییرِ کد (cdhashِ تازه) در /Applications ⇒ اولین اجرا با SIGKILL
+#     کشته می‌شود و اجرای بعدی بالا می‌آید (قید به cdhash گره خورده).
+#   • همان تغییرها در ~/Applications ⇒ صفر کرش؛ قید فقط برای /Applications است.
+# پس نصب به ~/Applications رفت و retry هم به‌عنوان پشتیبان مانده است.
 # با `SIGN_ID=` (تهی) می‌توان عمداً ad-hoc ساخت تا همین رفتار آزموده شود.
 SIGN_ID="${SIGN_ID-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk '/Local Signing/ && !/REVOKED/ {print $2; exit}' || true)}"

@@ -1,0 +1,43 @@
+#!/bin/bash
+# چرخاندنِ کلیدِ Asari — کلید از stdin می‌آید، هیچ‌جا چاپ نمی‌شود.
+# استفاده:  printf '%s' "$NEW_KEY" | Doc/abzar/asari_key_rotate.sh
+# آزمونِ خشک: printf '%s' "dummy-key-at-least-20-chars" | Doc/abzar/asari_key_rotate.sh --khoshk
+# نکته: `security` کلید را برای یک لحظه در آرگومانِ خودش دارد؛ تنها راهِ رسمیِ
+# `security` همین است. مقدار نه در فایلِ موقت می‌نشیند نه در لاگ.
+set -euo pipefail
+
+new="$(cat)"
+if [ "${#new}" -lt 20 ]; then
+  echo "کلید کوتاه است (کمتر از ۲۰ نویسه) — چیزی عوض نشد." >&2
+  exit 1
+fi
+case "$new" in
+  *[[:space:]]*)
+    echo "کلید فاصله/خطِ تازه دارد — چیزی عوض نشد." >&2
+    exit 1
+    ;;
+esac
+
+if [ "${1:-}" = "--khoshk" ]; then
+  echo "خشک: کلید معتبر است؛ Keychain و ~/.dsh/.env دست‌نخورده ماندند."
+  exit 0
+fi
+
+security add-generic-password -U -s habib-claude-asari -a default-vscode -w "$new" >/dev/null
+
+# ~/.dsh/.env: فقط خطِ ASARI_API_KEY عوض می‌شود؛ بقیهٔ خط‌ها دست‌نخورده.
+# کد از `-c` می‌آید و کلید از stdin؛ پس کلید در argv نمی‌نشیند.
+printf '%s' "$new" | python3 -c '
+import pathlib
+import sys
+
+key = sys.stdin.read().strip()
+p = pathlib.Path.home() / ".dsh/.env"
+lines = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+lines = [line for line in lines if not line.startswith("ASARI_API_KEY=")]
+lines.append("ASARI_API_KEY=" + key)
+p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+'
+
+unset new
+echo "چرخید: Keychain و ~/.dsh/.env به‌روز شدند (مقدار چاپ نشد)."

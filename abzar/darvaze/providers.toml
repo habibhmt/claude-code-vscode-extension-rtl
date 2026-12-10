@@ -64,3 +64,7 @@ keychain = "habib-claude-asari"
 keychain_account = "default-vscode"
 pishvand = "asari/"
 model_ha = []
+# اعتبارِ پیش‌پرداخت (حبیب ۹ دسامبر ۲۰۲۶: «چنتا اشتراک ۱۰۰ دلاری»). این عدد فقط
+# سقفِ اعلام‌شده است؛ مصرف از ردیف‌های دروازه کم می‌شود. مسیرِ مستقیمِ DSH/Codex
+# در این عدد نیست و `asari_credit.coverage` همین را می‌گوید.
+credit_usd = 100.0

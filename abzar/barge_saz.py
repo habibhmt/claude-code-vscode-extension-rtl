@@ -162,6 +162,27 @@ def bakhsh_provider():
     return kh
 
 
+def bakhsh_asari():
+    """مقدارهای خطِ سومِ دروازه از خودِ `providers.toml`، بی کلید و توکن."""
+    p = os.path.join(ROOT, 'abzar', 'darvaze', 'providers.toml')
+    try:
+        with open(p, 'rb') as handle:
+            data = tomllib.load(handle).get('asari') or {}
+    except OSError:
+        return []
+    lines = ['[asari]',
+             '# از abzar/darvaze/providers.toml — مقدارِ فعلی، نه حافظه']
+    for key, name in (('noe', 'noe_asari'), ('base', 'base_asari'),
+                      ('credit_usd', 'credit_asari')):
+        value = data.get(key)
+        if isinstance(value, str):
+            lines.append(f'{name} = {toml_str(value)}   # از abzar/darvaze/providers.toml')
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            lines.append(f'{name} = {value}   # از abzar/darvaze/providers.toml')
+    lines.append('')
+    return lines
+
+
 def benevis(cards, natije):
     bakhsh = collections.defaultdict(list)
     for n, v in natije.items():
@@ -169,6 +190,7 @@ def benevis(cards, natije):
     kh = ['# ساخته با abzar/barge_saz.py — «مقدار فعلی در برگه» ی کارتِ هاور؛ دستی عوض نکن',
           '# هر خط: NAME = مقدار   # از <فایل>:<خط> — مقدار از خودِ کد خوانده شده، نه از حافظه', '']
     kh.extend(bakhsh_provider())
+    kh.extend(bakhsh_asari())
     for s in sorted(bakhsh):
         kh.append(f'[{s}]')
         for n, (_, val, num, rel, i, _, _) in sorted(bakhsh[s]):

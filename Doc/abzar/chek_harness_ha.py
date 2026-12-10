@@ -219,6 +219,20 @@ def dsh():
     return bad, {**info, 'masir_pool': 'حسابِ دیپ‌سیک (از دروازهٔ ما رد نمی‌شود)'}
 
 
+def dsh_headless():
+    """پروفایلِ headless جدا از desktop است؛ نبودش با یک پیامِ «سالم» پنهان می‌شد."""
+    bad, info = [], {}
+    patch = khandan('~/.dsh/profiles/headless/cordis.patch.yml') or ''
+    info['asari'] = 'api.asari.ai' in patch
+    if not info['asari']:
+        bad.append('Asari در پروفایلِ headless ِ DSH نیست')
+    env = khandan('~/.dsh/.env') or ''
+    info['asari_key'] = 'ASARI_API_KEY' in env
+    if not info['asari_key']:
+        bad.append('ASARI_API_KEY در ~/.dsh/.env نیست')
+    return bad, info
+
+
 def dsh_fork():
     p = khane('/Applications/DeepSeek Harness (fork).app')
     if not os.path.exists(p):
@@ -254,6 +268,7 @@ HARNESS_HA = [
     ('اوپن کد دسکتاپ', opencode_desktop),
     ('اوپن کد اکستنشن', opencode_extension),
     ('دیپ‌سیک هارنس', dsh),
+    ('دیپ‌سیک هارنس headless', dsh_headless),
     ('دیپ‌سیک فورک', dsh_fork),
     ('codex', codex),
     ('ori', ori),

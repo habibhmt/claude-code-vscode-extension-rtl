@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = Path(os.environ.get('MASAF_SCRIPT') or ROOT / 'abzar/darvaze/scripts/masraf_jam.py')
 LIVE = ROOT / 'abzar/darvaze/.runtime/opencode-go/usage.jsonl'
+PROVIDERS_FILE = None
 
 failures = []
 CREDIT = {'total_credits': 200.0, 'total_usage': 100.0}
@@ -89,6 +90,7 @@ def serve():
 def run(usage, out, env_file, base, env_extra=None):
     env = dict(os.environ, MASAF_USAGE=str(usage), MASAF_OUT=str(out),
                MASAF_ENV=str(env_file), MASAF_GATEWAY=base,
+               MASAF_PROVIDERS=str(PROVIDERS_FILE),
                MASAF_CREDITS_URL=base + '/credits',
                MASAF_ACTIVITY_URL=base + '/activity',
                MASAF_SESSIONS=str(out / 'no-sessions'),
@@ -109,9 +111,13 @@ def summary(out):
 
 
 def main():
+    global PROVIDERS_FILE
     tmp = Path(tempfile.mkdtemp(prefix='masraf-test-'))
     server, base = serve()
     try:
+        providers_file = tmp / 'providers.toml'
+        providers_file.write_text('[asari]\ncredit_usd = 100.0\n', encoding='utf-8')
+        PROVIDERS_FILE = providers_file
         source = [l for l in LIVE.read_text(encoding='utf-8').splitlines() if l.strip()]
         # ۲۰۰ ردیفِ اول + دو ردیفِ کاملاً یکسان (همان چیزی که کلیدِ هشی را تکراری می‌کرد)
         sample = source[:200]
@@ -119,6 +125,13 @@ def main():
         duplicate.pop('req_id', None)
         sample.append(json.dumps(duplicate))
         sample.append(json.dumps(duplicate))
+        # یک ردیفِ واقعیِ Asari تا سبدِ سوم و مصرفش هم در همان گذر سنجیده شود.
+        asari = next((l for l in source
+                      if '"provider": "asari"' in l and '"status": 200' in l), None)
+        asari_row = None
+        if asari:
+            sample.append(asari)
+            asari_row = json.loads(asari)
         usage = tmp / 'usage.jsonl'
         usage.write_text('\n'.join(sample) + '\n', encoding='utf-8')
         out = tmp / 'out'
@@ -150,6 +163,22 @@ def main():
         check('جمعِ کلِ ساختگی در سطحِ اول نیست',
               'total' not in data and 'sum' not in data, str(list(data)))
         check('دو بخشِ جدا هست', 'openrouter_cash' in data and 'opencode_subscription' in data)
+        check('سبدِ سومِ Asari هست', 'asari_credit' in data)
+        ac = data.get('asari_credit') or {}
+        check('سقفِ Asari از providers.toml', ac.get('credit_total') == 100.0,
+              json.dumps(ac, ensure_ascii=False)[:200])
+        expected_asari = round((asari_row or {}).get('list_cost') or 0.0, 6)
+        check('مصرفِ Asari از ردیفِ دروازه',
+              abs((ac.get('credit_used_gateway') or 0) - expected_asari) < 1e-12,
+              str(ac.get('credit_used_gateway')))
+        check('مانده = ۱۰۰ − مصرف',
+              abs((ac.get('credit_remaining_gateway') or 0) - (100.0 - expected_asari)) < 1e-9,
+              str(ac.get('credit_remaining_gateway')))
+        check('پوشش صادق است',
+              ac.get('coverage') == 'gateway_only'
+              and ac.get('missing_harnesses') == ['dsh', 'codex']
+              and 'DSH' in (ac.get('note') or ''),
+              json.dumps(ac, ensure_ascii=False)[:200])
         cash = data['openrouter_cash']
         check('اعتبار از APIِ زنده', cash['credit_remaining'] == 100.0
               and cash['credit_source'] == 'live', str(cash['credit_remaining']))
@@ -167,6 +196,20 @@ def main():
         check('ترتیبِ مدل‌ها گران‌ترین اول',
               list(activity['last_day']['models'])[0] == 'deepseek/deepseek-v4.1-flash')
         check('تاریخِ activity «امروز» جا زده نشود', 'today' not in activity)
+
+        print('۳٫۱) خرابکاریِ عمدی: سقفِ Asari عوض شود')
+        providers_file.write_text('[asari]\ncredit_usd = 50.0\n', encoding='utf-8')
+        run(usage, out, env_file, base)
+        ac = summary(out).get('asari_credit') or {}
+        check('سقفِ تازه دیده شد', ac.get('credit_total') == 50.0,
+              json.dumps(ac, ensure_ascii=False)[:200])
+        providers_file.write_text('[asari]\n', encoding='utf-8')
+        run(usage, out, env_file, base)
+        ac = summary(out).get('asari_credit') or {}
+        check('بی‌سقف ⇒ None با دلیل، نه صفر',
+              ac.get('credit_total') is None and ac.get('credit_source') is None,
+              json.dumps(ac, ensure_ascii=False)[:200])
+        providers_file.write_text('[asari]\ncredit_usd = 100.0\n', encoding='utf-8')
 
         print('۴) عددِ کهنه نمی‌ماند: total_usage بالا می‌رود ⇒ هزینهٔ امروز بالا می‌رود')
         CREDIT['total_usage'] = 100.5

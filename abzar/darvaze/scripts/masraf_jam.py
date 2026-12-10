@@ -33,6 +33,7 @@ OUT_DIR = Path(os.environ.get('MASAF_OUT')
 TRUTH = OUT_DIR / 'truth.jsonl'
 SUMMARY = OUT_DIR / 'truth-summary.json'
 ENV_FILE = Path(os.environ.get('MASAF_ENV') or HOME / '.dsh/.env')
+PROVIDERS = Path(os.environ.get('MASAF_PROVIDERS') or ROOT / 'providers.toml')
 SESSIONS_DIR = Path(os.environ.get('MASAF_SESSIONS') or HOME / '.claude/sessions')
 PROJECTS_DIR = Path(os.environ.get('MASAF_PROJECTS') or HOME / '.claude/projects')
 BASELINE = OUT_DIR / 'credit-baseline.json'
@@ -141,6 +142,22 @@ def live_credit():
         return round(total - used, 6), total, round(used, 6), 'live'
     except (urllib.error.URLError, OSError, ValueError, KeyError) as error:
         return None, None, None, type(error).__name__
+
+
+def asari_credit_total():
+    """سقفِ اعتبارِ Asari از `providers.toml`، نه از حافظه.
+
+    عدد فقط «سقفِ اعلام‌شده» است؛ مصرف را `summarize()` از ردیف‌های دروازه
+    می‌شمارد. اگر کلید نبود یا فایل خراب بود، None با دلیل — نه صفرِ دروغ.
+    """
+    try:
+        import tomllib
+        with PROVIDERS.open('rb') as handle:
+            data = tomllib.load(handle)
+        value = (data.get('asari') or {}).get('credit_usd')
+        return float(value) if value is not None else None
+    except (OSError, ValueError, TypeError):
+        return None
 
 
 def spent_since_midnight(used_total):
@@ -586,6 +603,8 @@ def summarize():
     total = {'requests': 0, 'ok': 0, 'failed': 0, 'with_app': 0, 'before_app_header': 0}
     month = {'requests': 0, 'cost_list': 0.0}
     month_sub = {'requests': 0, 'cost_list': 0.0}
+    month_asari = {'requests': 0, 'cost_list': 0.0}
+    asari_all = {'requests': 0, 'ok': 0, 'failed': 0, 'cost_list': 0.0}
     or_per_call = {'total_rows': 0, 'ok_rows': 0, 'priced_rows': 0, 'total_usd': 0.0}
     chats, unknown = {}, {'cost': 0.0, 'requests': 0}
     or_chats, or_unknown = {}, {'cost': 0.0, 'requests': 0}
@@ -610,6 +629,10 @@ def summarize():
                 continue
             ts = row.get('ts') or ''
             ok = row.get('status') == 200
+            if row.get('provider') == 'asari':
+                asari_all['requests'] += 1
+                asari_all['ok' if ok else 'failed'] += 1
+                asari_all['cost_list'] += row.get('cost_list') or 0
             # اگر ردیفِ OpenRouter قیمتِ تک‌تماس ندارد ولی در provider-attribution هست، همان‌جا پر شود
             if row.get('provider') == 'openrouter':
                 or_per_call['total_rows'] += 1
@@ -683,6 +706,9 @@ def summarize():
                 continue
             month['requests'] += 1
             month['cost_list'] += row.get('cost_list') or 0
+            if row.get('provider') == 'asari' and ok:
+                month_asari['requests'] += 1
+                month_asari['cost_list'] += row.get('cost_list') or 0
             # ماهِ «اشتراک» فقط ردیفِ سالمِ خودِ اوپن‌کد: نه خطاها، نه اوپن‌روتر
             # (باگِ ۲۹ نوامبر: month_requests برابرِ کلِ ردیف‌ها بود — ۲۷٬۸۹۷)
             if row.get('provider') == 'opencode' and ok:
@@ -736,6 +762,9 @@ def summarize():
         'month': {'requests': month['requests'], 'cost_list': round(month['cost_list'], 6)},
         'month_sub': {'requests': month_sub['requests'],
                       'cost_list': round(month_sub['cost_list'], 6)},
+        'month_asari': {'requests': month_asari['requests'],
+                        'cost_list': round(month_asari['cost_list'], 6)},
+        'asari_all': {**asari_all, 'cost_list': round(asari_all['cost_list'], 6)},
         'or_per_call': or_per_call,
         'or_folders': or_folders,
         'all_time_rows': total['requests'],
@@ -851,6 +880,10 @@ def main(argv):
         activity_usd_today = activity_days.get(utc_today, {}).get('usd')
     opencode = stats['today_by_provider'].get('opencode', {})
     openrouter = stats['today_by_provider'].get('openrouter', {})
+    asari = stats['today_by_provider'].get('asari', {})
+    asari_total = asari_credit_total()
+    asari_used = stats['asari_all']['cost_list']
+    asari_remaining = round(asari_total - asari_used, 6) if asari_total is not None else None
     detail = opencode_block()
     # جزئیاتِ چت‌ها (۲۲۸۰ سشن، ~۹۰۰ کیلوبایت) جدا نوشته می‌شود تا خلاصهٔ ۳۰ثانیه‌ای
     # کوچک بماند؛ هر دو فایل تنها نویسنده‌شان همین اسکریپت است.
@@ -910,6 +943,24 @@ def main(argv):
             'month_requests': stats['month_sub']['requests'],
             'month_cost_list': stats['month_sub']['cost_list'],
             'note': 'اشتراکی — این عدد پولِ نقد نیست',
+        },
+        'asari_credit': {
+            'credit_total': asari_total,
+            'credit_used_gateway': asari_used,
+            'credit_remaining_gateway': asari_remaining,
+            'credit_source': ('providers.toml:[asari].credit_usd'
+                              if asari_total is not None else None),
+            'today_requests': asari.get('requests', 0),
+            'today_ok': asari.get('ok', 0),
+            'today_failed': asari.get('failed', 0),
+            'today_sessions': asari.get('sessions', 0),
+            'today_cost_list': asari.get('cost_list', 0.0),
+            'month_requests': stats['month_asari']['requests'],
+            'month_cost_list': stats['month_asari']['cost_list'],
+            'coverage': 'gateway_only',
+            'missing_harnesses': ['dsh', 'codex'],
+            'note': 'مصرفِ مسیرِ مستقیمِ DSH/Codex در این عدد نیست؛ '
+                    'فقط ردیف‌های دروازه شمرده می‌شوند.',
         },
         'opencode': detail,
         'attribution': {

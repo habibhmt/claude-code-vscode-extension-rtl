@@ -317,9 +317,33 @@ export function isOpenRouterId(id) {
   return typeof id === 'string' && id.startsWith('gen-')
 }
 
-export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthropicPriceOf = () => null) {
+/** قیمتِ آینه‌ایِ Asari؛ منبعِ اصلی `ASARI_MODELS` در دروازه است. */
+export const ASARI_FALLBACK = {
+  'deepseek-v4.1-flash-1017': { in: 0.35, cache: 0.007, out: 1.40 },
+}
+
+export function asariCost(row, tiers = ASARI_FALLBACK['deepseek-v4.1-flash-1017']) {
+  if (!tiers) return null
+  const input = typeof row.input === 'number' ? row.input : 0
+  const cached = typeof row.cached === 'number' ? row.cached : 0
+  const output = typeof row.output === 'number' ? row.output : 0
+  const value = (input * tiers.in + cached * tiers.cache + output * tiers.out) / 1_000_000
+  return Number.isFinite(value) ? value : null
+}
+
+export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthropicPriceOf = () => null, asariPriceOf = () => null) {
   const pricedRows = parsed.requests.map((row) => {
     const base = { ...row, promptN: (row.input ?? 0) + (row.cached ?? 0), cachedN: row.cached ?? 0, real: null }
+    // Asari شناسهٔ gen-… ندارد؛ قیمت از توکن‌های همین لاگ و جدولِ آینه‌ایِ دروازه.
+    const isAsari = row.provider === 'asari'
+      || (typeof row.model === 'string' && row.model.startsWith('asari/'))
+    if (isAsari) {
+      const tiers = asariPriceOf(row.model) || ASARI_FALLBACK['deepseek-v4.1-flash-1017']
+      // ردیفِ بی‌توکن (استریمِ قطع‌شده) «$۰٫۰۰» نیست؛ «نامعلوم» است.
+      const hasUsage = typeof row.input === 'number' || typeof row.output === 'number'
+      const cost = hasUsage ? asariCost(row, tiers) : null
+      return { ...base, cost, pending: false, unpriceable: cost === null, estimated: cost !== null }
+    }
     // Anthropic صورت‌حسابِ تک‌جواب نمی‌دهد ⇒ توکن‌های همین لاگ × جدولِ رسمیِ قیمتِ Anthropic.
     if (row.provider === 'anthropic') {
       const cost = anthropicCost(row, anthropicPriceOf(row.ref || row.model))

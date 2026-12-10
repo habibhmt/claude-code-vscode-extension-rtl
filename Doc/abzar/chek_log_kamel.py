@@ -48,7 +48,11 @@ SHOMARANDE_HA = [
     ('بی_قیمت_asari', lambda r: (r.get('provider') or '') == 'asari'
      and r.get('status') == 200
      and not isinstance(r.get('list_cost'), (int, float))
-     and (r.get('work_type') or '') != 'count_tokens'),
+     and (r.get('work_type') or '') != 'count_tokens'
+     # ردیفِ ۲۰۰ِ بی‌توکن (client_gone/stream_error) «بی‌قیمت» نیست؛
+     # همان را `بی_usage` می‌شمارد. این گیت فقط ردیفی را می‌گیرد که
+     # توکن داشته و با وجودِ آن هزینه‌اش حساب نشده.
+     and (r.get('input') is not None or r.get('output') is not None)),
 ]
 
 

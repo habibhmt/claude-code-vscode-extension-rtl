@@ -57,6 +57,11 @@ def supports_off(raw):
     return isinstance(raw, list) and THINKING_OFF in {str(x).lower() for x in raw}
 
 
+def inherits_old_flags(row):
+    """پرچم‌های رفتاریِ کاتالوگِ قدیمی فقط برای خط‌هایی که مالکِ آن پرچم‌اند."""
+    return row.get('provider') in ('opencode', 'asari')
+
+
 def main():
     gateway = json.loads(MERGED.read_text(encoding='utf8'))
     catalog = {m.get('id'): m for m in json.loads(CATALOG.read_text(encoding='utf8')).get('models', [])
@@ -89,9 +94,9 @@ def main():
         if supports_off(raw):
             caps['supportsThinkingOff'] = True
             sources['thinking_off'] += 1
-        # پرچم‌های رفتاری از کاتالوگِ قدیمی، فقط برای ردیف‌های OpenCode و فقط اگر
-        # مدرکِ بالا دربارهٔ همان کلید چیزی نگفته باشد.
-        if row.get('provider') == 'opencode':
+        # پرچم‌های رفتاری از کاتالوگِ قدیمی، فقط برای ردیف‌های OpenCode/Asari و فقط
+        # اگر مدرکِ بالا دربارهٔ همان کلید چیزی نگفته باشد.
+        if inherits_old_flags(row):
             old = old_by.get(gid)
             if old:
                 for field in ('supportsAdaptiveThinking', 'supportsThinkingOff',

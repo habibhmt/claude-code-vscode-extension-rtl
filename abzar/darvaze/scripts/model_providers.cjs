@@ -11,6 +11,7 @@ const catalog = require('./vscode_model_catalog.cjs');
 
 const FILTER = path.join(ROOT, 'claude-api', 'model-filter.json');
 const OPENROUTER = path.join(ROOT, 'claude-api', 'openrouter-catalog.json');
+const GATEWAY_MERGED = path.join(ROOT, '.runtime/opencode-go/merged-models.json');
 
 // Anything the panel sends is untrusted: a stray key would end up in the file
 // that the model picker reads on every rebuild.
@@ -40,6 +41,7 @@ function clean(filter) {
 function view(filter, root = ROOT) {
   // The unfiltered list is the reference: it is what the curated blocks hold today.
   const rows = catalog.modelChoices(undefined, {
+    gateway: false,
     filter: { providers: [], hiddenFamilies: [] }, used: new Set(),
   });
   const curated = [
@@ -63,16 +65,34 @@ function view(filter, root = ROOT) {
     byProvider.get(model.provider).push(model);
   }
   const extras = [...byProvider.keys()].sort().map(provider => {
-    const list = byProvider.get(provider);
+    // یک مدل می‌تواند دو بار در کاتالوگ بیاید (stealth/tinsel-alpha امروز دوتاست)؛
+    // شمارشِ تب نباید مدلِ تکراری را دو بار بشمارد.
+    const list = [...new Map(byProvider.get(provider)
+      .map(m => [m.id || m.value || m.name, m])).values()];
     return {
       key: 'openrouter:' + provider, label: 'OpenRouter · ' + provider, curated: false,
       count: list.length, on: filter.providers.includes(provider),
       families: families(list.map(m => ({ family: m.family, familyLabel: m.name }))),
     };
   });
+  // Asari از خطِ سومِ دروازه می‌آید، نه از کاتالوگِ OpenRouter. ردیف‌های دروازه
+  // همیشه روشن‌اند (تیکِ OpenRouter فقط پرووایدرهای اضافیِ همان کاتالوگ را می‌بندد).
+  let asariRows = [];
+  try {
+    const merged = JSON.parse(fs.readFileSync(GATEWAY_MERGED, 'utf8'));
+    asariRows = (Array.isArray(merged) ? merged : [])
+      .filter(m => m && typeof m.id === 'string' && m.id.startsWith('asari/'));
+  } catch { /* بی‌فهرست: گروه با صفر ردیف می‌ماند، منو نمی‌شکند */ }
+  const asari = {
+    key: 'asari', label: 'Asari', curated: false, gateway: true,
+    count: asariRows.length, on: true,
+    families: families(asariRows.map(m => ({
+      family: m.id, familyLabel: m.name || m.id,
+    }))),
+  };
   const hidden = {};
   for (const family of filter.hiddenFamilies) hidden[family] = true;
-  return { groups: [...curated, ...extras], filter, hidden,
+  return { groups: [...curated, asari, ...extras], filter, hidden,
            generated: document.generated || null, counts: document.counts || {} };
 }
 

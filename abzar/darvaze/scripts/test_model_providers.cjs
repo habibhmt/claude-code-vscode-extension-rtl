@@ -15,7 +15,8 @@ const view = providers.view(none);
 const curated = view.groups.filter(g => g.curated);
 assert.deepEqual(curated.map(g => g.label),
   ['OpenRouter · DeepSeek', 'OpenRouter · Anthropic', 'Anthropic Console'], 'curated blocks are out of order');
-assert.equal(curated.reduce((n, g) => n + g.count, 0), modelChoices().length,
+const catalogRows = modelChoices(undefined, { gateway: false, filter: none, used: new Set() });
+assert.equal(curated.reduce((n, g) => n + g.count, 0), catalogRows.length,
   'the tab and the picker disagree about how many curated models exist');
 
 // DeepSeek and Anthropic are curated, so offering them again as extra providers
@@ -27,8 +28,16 @@ assert.ok(!view.groups.some(g => g.key.startsWith('openrouter:') && !g.families.
 // Stealth models are the whole reason the alarm exists; they must be switchable.
 const stealth = view.groups.find(g => g.key === 'openrouter:stealth');
 assert.ok(stealth, 'stealth models are missing from the provider list');
-assert.equal(stealth.count, 4);
+assert.equal(stealth.count, 5);
 assert.equal(stealth.on, false, 'stealth is off until asked for');
+
+// Asari from the gateway's third lane must be visible in the providers tab.
+const asari = view.groups.find(g => g.key === 'asari');
+assert.ok(asari, 'Asari is missing from the provider list');
+assert.equal(asari.count, 1);
+assert.equal(asari.on, true, 'gateway rows are always on');
+assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1017'),
+  'Asari is missing from the picker');
 
 /* ---------- the file ---------- */
 
@@ -67,9 +76,9 @@ const saved = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'prv2-')), 'f.json
 try {
   providers.save({ providers: ['stealth'], hiddenFamilies: [] }, saved);
   const filter = require('./vscode_model_catalog.cjs').readFilter(saved);
-  const rows = modelChoices(undefined, { filter, used: new Set() });
+  const rows = modelChoices(undefined, { gateway: false, filter, used: new Set() });
   assert.deepEqual(rows.filter(m => m.group === 'OpenRouter · stealth').map(m => m.value).sort(),
-    ['stealth/crouton-alpha', 'stealth/ox-alpha', 'stealth/space-bunny-alpha', 'stealth/union-alpha'],
+    ['stealth/crouton-alpha', 'stealth/ox-alpha', 'stealth/space-bunny-alpha', 'stealth/tinsel-alpha', 'stealth/union-alpha'],
     'ticking stealth in the tab does not put the stealth models in the picker');
 } finally {
   fs.rmSync(path.dirname(saved), { recursive: true, force: true });

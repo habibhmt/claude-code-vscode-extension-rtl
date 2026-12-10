@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK } from '../cost-log.js'
+import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK, asariCost } from '../cost-log.js'
 import { chatCost } from '../index.js'
 
 const ev = (type, time, data) => JSON.stringify({ type, time, data })
@@ -49,6 +49,32 @@ assert.equal(sum.top[0].responseId, 'gen-a', 'most expensive first')
 assert.equal(sum.list[0].responseId, 'gen-c', 'newest first')
 assert.equal(sum.turns[0].turn, 2)
 assert.ok(Math.abs(sum.turns[1].cost - 0.023) < 1e-12)
+
+// ۲٫۱) Asari: بی gen-، با قیمتِ آینه‌ای؛ ۱۰۰۰ ورودی + ۵۰۰ خروجی = $۰٫۰۰۱۰۵
+const asariParsed = parseSessionLog([
+  ev('assistant/message', 1, {
+    turn: 1, step: 1, usage: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 0 },
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'asari',
+      model: 'deepseek-v4.1-flash-1017',
+      replayState: { response: { responseModel: 'deepseek-v4.1-flash-1017' } } } },
+  }),
+].join('\n'))
+const asariSum = summarizeChatCost(asariParsed, () => null)
+assert.equal(asariSum.priced, 1)
+assert.equal(asariSum.unpriceable, 0)
+assert.ok(Math.abs(asariSum.total - 0.00105) < 1e-12, 'Asari 1000+500')
+assert.ok(Math.abs(asariCost({ input: 1_000_000, cached: 0, output: 1_000_000 }) - 1.75) < 1e-12,
+  'Asari 1M+1M = $1.75')
+const noUsage = parseSessionLog([
+  ev('assistant/message', 2, {
+    turn: 1, step: 1, usage: {},
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'asari',
+      model: 'deepseek-v4.1-flash-1017',
+      replayState: { response: { responseModel: 'deepseek-v4.1-flash-1017' } } } },
+  }),
+].join('\n'))
+const noUsageSum = summarizeChatCost(noUsage, () => null)
+assert.equal(noUsageSum.unpriceable, 1, 'Asari without tokens is unknown, not $0.00')
 
 // ۳) دفترِ قیمت: ۴۰۴ ⇒ دوباره؛ ۲۰۰ ⇒ عدد؛ کلید فقط در هدر
 const seen = []

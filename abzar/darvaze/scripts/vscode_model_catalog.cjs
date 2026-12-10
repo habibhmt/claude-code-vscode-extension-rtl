@@ -105,7 +105,11 @@ function extraChoices(filter, taken) {
   const wanted = new Set(filter.providers);
   // Stealth rows are included on purpose: they are the reason the alarm exists,
   // and ticking that provider is the only way to reach them.
-  const rows = document.models.filter(m => wanted.has(m.provider) && !taken.has(m.id));
+  // کاتالوگ می‌تواند یک شناسه را دو بار داشته باشد (stealth/tinsel-alpha امروز
+  // دوتاست)؛ انتخابِ تکراری در منو خطاست، پس اولی می‌ماند.
+  const rows = [...new Map(document.models
+    .filter(m => wanted.has(m.provider) && !taken.has(m.id))
+    .map(m => [m.id, m])).values()];
   const groups = [];
   for (const provider of filter.providers) {
     const mine = rows.filter(m => m.provider === provider).map(m => ({
@@ -270,8 +274,13 @@ function withPins(rows) {
 }
 
 function modelChoices(rows = readJson(catalog), options = {}) {
-  const fromGateway = gatewayChoices();
-  if (fromGateway) return fromGateway;
+  // تبِ پرووایدرها عمداً `gateway: false` می‌دهد: گروه‌های curated از کاتالوگِ
+  // OpenRouter ساخته می‌شوند، نه از فهرستِ دروازه؛ وگرنه با فعال‌بودنِ دروازه
+  // هر سه گروهِ curated خالی می‌شدند (آزمونِ ۹ دسامبر نشانش داد).
+  if (options.gateway !== false) {
+    const fromGateway = gatewayChoices();
+    if (fromGateway) return fromGateway;
+  }
   if (!Array.isArray(rows) || rows.length === 0) throw Error('Invalid VS Code model catalog');
   const filter = options.filter || readFilter();
   const used = options.used || usedModels();

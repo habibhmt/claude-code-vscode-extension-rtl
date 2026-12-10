@@ -78,6 +78,7 @@ run "rename gate" bash Doc/abzar/rename_ba_check.sh --selftest
 # تلهٔ شمارشِ پروسه: grep روی ps پوسته‌ها را هم می‌شمارد؛ برای شمردنِ آزمون از pgrep -f استفاده کن.
 run "shenasname saz" python3 Doc/abzar/jadval_motaghayer.py
 run "barge saz" python3 abzar/barge_saz.py
+run "barge asari" python3 Doc/abzar/test_barge_asari.py
 run "motaghayer" python3 Doc/abzar/chek_motaghayer.py
 run "tatbigh" python3 Doc/abzar/tatbigh_opencode.py
 # تعریف ۴۹: گیتِ سخت روی شمارنده‌هایی که بسته شدند (بی‌صاحب · بی‌provider) — اگر
@@ -97,7 +98,10 @@ run "remembr cache" python3 Doc/abzar/test_remembr_cache.py
 run "lancher noskhe" python3 Doc/abzar/test_lancher_noskhe.py
 # اسلایدرِ افورت و برچسبِ پرووایدر در منوی VS Code: فقط ردیفِ مدرک‌دار، و
 # سرتیترِ پرووایدر نباید با نامِ خانواده یکی شود (حبیب ۲۶ نوامبر: «الف»)
+run "caps saz" python3 abzar/darvaze/scripts/saz_model_caps_picker.py
+run "caps asari" python3 Doc/abzar/test_caps_asari.py
 run "model groups" node abzar/darvaze/scripts/test_model_groups.cjs
+run "model providers" node abzar/darvaze/scripts/test_model_providers.cjs
 # خطِ مشخصاتِ زیرِ هر مدل: قیمت/کانتکست از دفترچهٔ رسمی، بی جملهٔ تبلیغاتی (۲۶ نوامبر)
 run "spec line" python3 Doc/abzar/test_spec_line.py
 # ستارهٔ سنجاق: پیامِ webview ⇒ فایلِ سنجاق‌ها، و بلوکِ «★ سنجاق‌شده» اولِ فهرست (۲۶ نوامبر ۰۱:۲۹)
@@ -113,6 +117,7 @@ run "masraf jam" /opt/homebrew/bin/python3 Doc/abzar/test_masraf_jam.py
 # منبعِ حقیقتِ واحد (پروپوزال ۵۳، فاز ۳): هیچ خواننده‌ای فایلِ قدیمی را نخواند؛
 # اپ و نوارِ کنارِ چت هر دو از truth-summary.json بخوانند (۲۶ نوامبر ۲۰۲۶).
 run "manba vahid" python3 Doc/abzar/test_manba_vahid.py
+run "cost panel" node dsh-side-panel/test/cost.test.mjs
 run "usage menubar" bash apps/claude-usage/swift/tests/run_menubar.sh
 
 printf '\n=== SUMMARY: %d passed, %d skipped, %d failed ===\n' "$pass" "$skip" "$fail"

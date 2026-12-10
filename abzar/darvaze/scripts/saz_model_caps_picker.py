@@ -57,9 +57,10 @@ def supports_off(raw):
     return isinstance(raw, list) and THINKING_OFF in {str(x).lower() for x in raw}
 
 
-def inherits_old_flags(row):
-    """پرچم‌های رفتاریِ کاتالوگِ قدیمی فقط برای خط‌هایی که مالکِ آن پرچم‌اند."""
-    return row.get('provider') in ('opencode', 'asari')
+def inherits_old_flags(row, old):
+    """پرچم‌های رفتاریِ کاتالوگِ قدیمی فقط وقتی همان کاتالوگ برای این شناسه ردیف
+    دارد — فارغ از نامِ پرووایدر، تا پرووایدرِ تازه هم بی تغییرِ این فایل ارث ببرد."""
+    return bool(old)
 
 
 def main():
@@ -96,13 +97,12 @@ def main():
             sources['thinking_off'] += 1
         # پرچم‌های رفتاری از کاتالوگِ قدیمی، فقط برای ردیف‌های OpenCode/Asari و فقط
         # اگر مدرکِ بالا دربارهٔ همان کلید چیزی نگفته باشد.
-        if inherits_old_flags(row):
-            old = old_by.get(gid)
-            if old:
-                for field in ('supportsAdaptiveThinking', 'supportsThinkingOff',
-                              'supportsAutoMode', 'supportsFastMode'):
-                    if field in old and field not in caps:
-                        caps[field] = old[field]
+        old = old_by.get(gid)
+        if inherits_old_flags(row, old):
+            for field in ('supportsAdaptiveThinking', 'supportsThinkingOff',
+                          'supportsAutoMode', 'supportsFastMode'):
+                if field in old and field not in caps:
+                    caps[field] = old[field]
         rows[gid] = caps
         sources[source] += 1
 

@@ -33,6 +33,8 @@
 | `~/.dsh/AGENTS.md` | ۵ | 2026-11-23 | سندِ مستقلِ DSH | `AGENTS.md.bak-porsesh-20261115` |
 | `~/.hermes/config.yaml` | ۱ (+۳ `cp` با Bash) | 2026-11-25 .. 2026-12-09 | پرووایدرِ `darvaze`، مدلِ asari | سه بکاپِ `bak-pish-az-*` + `bak-2026-12-09` |
 | `~/.hermes/provider_models_cache.json` | ۰ (بازنویسی با Python در ۹ دسامبر) | 2026-12-09 | لیستِ مدل‌های دروازه از ۴۰۰/۴۰۲ به ۴۱۷ (شاملِ asari) | `provider_models_cache.json.bak-2026-12-09` |
+| `~/.hermes/provider_models_cache.json` | **خودکار** (`sync_harness_models.py`، ۱۰ دسامبر) | 2026-12-10 | فقط کلیدهای `127.0.0.1:50990`؛ `models` = شناسه‌های فهرستِ دروازه، `at` = زمان؛ فقط وقتی فرق دارد می‌نویسد | `provider_models_cache.json.bak-YYYYMMDD` (فقط در روزِ تغییر) |
+| `~/Library/LaunchAgents/com.habib.darvaze-catalog.plist` | فایلِ نو (۱۰ دسامبر) | 2026-12-10 | jobِ ۶ساعتهٔ `refresh_catalog.sh`؛ `StartInterval 21600` · `RunAtLoad false` | — (در مخزن: `abzar/darvaze/com.habib.darvaze-catalog.plist`) |
 | `~/.codex/config.toml` | ۳ | 2026-12-09 | `[model_providers.asari]` و `wire_api=responses` | `config.toml.bak-2026-12-09` |
 | `~/.codex/asari.config.toml` | فایلِ نو | 2026-12-09 | پروفایلِ Asari + `web_search=disabled` | — (قبلاً نبود) |
 | `~/.config/opencode/opencode.json` | ۵ (همه `cat >` با Bash) | 2026-11-25 .. 2026-12-09 | پرووایدرِ `darvaze`، بعد پرووایدرِ `asari` | `opencode.json.bak-2026-12-09` |

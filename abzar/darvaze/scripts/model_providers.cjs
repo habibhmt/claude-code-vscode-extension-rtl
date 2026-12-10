@@ -12,6 +12,17 @@ const catalog = require('./vscode_model_catalog.cjs');
 const FILTER = path.join(ROOT, 'claude-api', 'model-filter.json');
 const OPENROUTER = path.join(ROOT, 'claude-api', 'openrouter-catalog.json');
 const GATEWAY_MERGED = path.join(ROOT, '.runtime/opencode-go/merged-models.json');
+const GATEWAY_PROVIDERS = path.join(ROOT, '.runtime/opencode-go/providers.json');
+
+/** پرووایدرهای دروازه و اینکه در این تب بیایند یا نه — از providers.json.
+ *  فایلِ نبود/خراب ⇒ همان گروهِ Asariِ امروز، تا تب خالی نشود. */
+function gatewayProviders(file = process.env.CCG_PROVIDERS || GATEWAY_PROVIDERS) {
+  try {
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (data && typeof data === 'object') return data;
+  } catch { /* بی‌فایل: fallback */ }
+  return { asari: { label: 'Asari', panel: true } };
+}
 
 // Anything the panel sends is untrusted: a stray key would end up in the file
 // that the model picker reads on every rebuild.
@@ -75,24 +86,27 @@ function view(filter, root = ROOT) {
       families: families(list.map(m => ({ family: m.family, familyLabel: m.name }))),
     };
   });
-  // Asari از خطِ سومِ دروازه می‌آید، نه از کاتالوگِ OpenRouter. ردیف‌های دروازه
+  // پرووایدرهای دروازه (دادهٔ providers.toml، نه پیشوندِ هاردکد). ردیف‌هایشان
   // همیشه روشن‌اند (تیکِ OpenRouter فقط پرووایدرهای اضافیِ همان کاتالوگ را می‌بندد).
-  let asariRows = [];
+  let gatewayRows = [];
   try {
     const merged = JSON.parse(fs.readFileSync(GATEWAY_MERGED, 'utf8'));
-    asariRows = (Array.isArray(merged) ? merged : [])
-      .filter(m => m && typeof m.id === 'string' && m.id.startsWith('asari/'));
+    gatewayRows = (Array.isArray(merged) ? merged : [])
+      .filter(m => m && typeof m.id === 'string');
   } catch { /* بی‌فهرست: گروه با صفر ردیف می‌ماند، منو نمی‌شکند */ }
-  const asari = {
-    key: 'asari', label: 'Asari', curated: false, gateway: true,
-    count: asariRows.length, on: true,
-    families: families(asariRows.map(m => ({
-      family: m.id, familyLabel: m.name || m.id,
-    }))),
-  };
+  const gateway = Object.entries(gatewayProviders())
+    .filter(([, block]) => block && block.panel !== false)
+    .map(([name, block]) => {
+      const mine = gatewayRows.filter(m => m.provider === name);
+      return {
+        key: name, label: block.label || name, curated: false, gateway: true,
+        count: mine.length, on: true,
+        families: families(mine.map(m => ({ family: m.id, familyLabel: m.name || m.id }))),
+      };
+    });
   const hidden = {};
   for (const family of filter.hiddenFamilies) hidden[family] = true;
-  return { groups: [...curated, asari, ...extras], filter, hidden,
+  return { groups: [...curated, ...gateway, ...extras], filter, hidden,
            generated: document.generated || null, counts: document.counts || {} };
 }
 

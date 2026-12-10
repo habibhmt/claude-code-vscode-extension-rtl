@@ -93,6 +93,8 @@ run "takhmin" python3 Doc/abzar/chek_takhmin.py
 run "harness ha" python3 Doc/abzar/chek_harness_ha.py
 # یک دروازه، همهٔ پرووایدرها از providers.toml — پرووایدرِ تازه = بلوکِ تازه، نه کد (۲۵ نوامبر ۱۹:۴۹)
 run "darvaze pishfarz" python3 Doc/abzar/test_darvaze_pishfarz.py
+# کشفِ عمومیِ مدل: پرووایدرِ تازه فقط با TOML، بی عددِ ساختگی، کشِ خرابی (تعریف ۶۱)
+run "auto model" python3 Doc/abzar/test_auto_model.py
 run "remembr cache" python3 Doc/abzar/test_remembr_cache.py
 # لانچر نباید به شمارهٔ نسخه گره خورده باشد — fallbackِ بی‌مسیر بی‌صدا کهنه اجرا می‌شد (۲۶ نوامبر)
 run "lancher noskhe" python3 Doc/abzar/test_lancher_noskhe.py
@@ -119,6 +121,7 @@ run "masraf jam" /opt/homebrew/bin/python3 Doc/abzar/test_masraf_jam.py
 run "manba vahid" python3 Doc/abzar/test_manba_vahid.py
 run "cost panel" node dsh-side-panel/test/cost.test.mjs
 run "usage menubar" bash apps/claude-usage/swift/tests/run_menubar.sh
+run "asari tab" bash apps/claude-usage/swift/tests/run_asari.sh
 
 printf '\n=== SUMMARY: %d passed, %d skipped, %d failed ===\n' "$pass" "$skip" "$fail"
 if [ "${#skipped[@]}" -gt 0 ]; then

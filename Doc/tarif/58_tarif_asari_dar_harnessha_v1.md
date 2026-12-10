@@ -49,6 +49,8 @@ node -e "const m=require('./abzar/darvaze/scripts/vscode_model_catalog.cjs');con
 ▪ باطل می‌شود اگر: حبیب بگوید «Asari توی فلان هارنس نیست» یا «افورتش نیست» ⇐ همان دو فرمانِ بالا؛ اگر منبعِ خرابی بیرونِ مخزن بود (فایلِ `~`)، از بکاپِ ۹ دسامبر برگردانده و دوباره سنجیده می‌شود.
 ▪ باطل می‌شود اگر: حبیب بگوید «کلیدِ آساری عوض شد و جایی کار نکرد» ⇐ `security find-generic-password -s habib-claude-asari -w | wc -c` (فقط طول) و `grep -c '^ASARI_API_KEY=' ~/.dsh/.env` باید ۱ باشد.
 
+**پ) از ۱۰ دسامبر ۲۰۲۶ کشِ هرمس خودکار است** (تعریف ۶۱): jobِ `com.habib.darvaze-catalog` هر ۶ ساعت `sync_harness_models.py` را اجرا می‌کند و فقط کلیدهای `127.0.0.1:50990` را بازنویسی می‌کند (بکاپِ روزانه، فقط در روزِ تغییر). مدلِ تازه ⇒ نوتیفِ مک. سنجش: `launchctl print gui/501/com.habib.darvaze-catalog | grep state` و `tail -5 ~/Library/Logs/darvaze-catalog.log`.
+
 ## ۴ · دفترِ فایل‌های بیرونِ گیت
 
 هر ویرایشِ فایلِ بیرونِ گیت (کانفیگِ هارنس‌ها، `.env`، `zshrc`، plist، اسکیل‌ها) از این پس در [تعریف ۵۹](59_tarif_fail_haye_biron_az_git_v1.md) ثبت می‌شود؛ این تعریف فقط نقشهٔ سیم‌کشیِ Asari در هارنس‌هاست.

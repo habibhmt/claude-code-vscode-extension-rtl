@@ -26,9 +26,12 @@ def check(name, condition, detail=''):
 
 
 def main():
-    check('Asari پرچم می‌گیرد', inherits_old_flags({'provider': 'asari'}))
-    check('OpenCode پرچم می‌گیرد', inherits_old_flags({'provider': 'opencode'}))
-    check('OpenRouter پرچم نمی‌گیرد', not inherits_old_flags({'provider': 'openrouter'}))
+    old = {'supportsAdaptiveThinking': True}
+    # مالکیت = ردیفِ همان شناسه در کاتالوگِ قدیمی، نه نامِ پرووایدر (تعریف ۶۱).
+    check('Asari پرچم می‌گیرد', inherits_old_flags({'provider': 'asari'}, old))
+    check('پرووایدرِ تازه هم بی نامِ هاردکد پرچم می‌گیرد',
+          inherits_old_flags({'provider': 'prov-taze'}, old))
+    check('ردیفِ بی‌مالک پرچم نمی‌گیرد', not inherits_old_flags({'provider': 'openrouter'}, None))
 
     caps = json.loads((ROOT / 'abzar/darvaze/claude-api/model-caps-picker.json')
                       .read_text(encoding='utf-8'))

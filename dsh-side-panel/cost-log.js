@@ -317,7 +317,7 @@ export function isOpenRouterId(id) {
   return typeof id === 'string' && id.startsWith('gen-')
 }
 
-/** قیمتِ آینه‌ایِ Asari؛ منبعِ اصلی `ASARI_MODELS` در دروازه است. */
+/** قیمتِ آینه‌ایِ Asari؛ منبعِ اصلی `[asari.models]` در `abzar/darvaze/providers.toml` است. */
 export const ASARI_FALLBACK = {
   'deepseek-v4.1-flash-1017': { in: 0.35, cache: 0.007, out: 1.40 },
 }

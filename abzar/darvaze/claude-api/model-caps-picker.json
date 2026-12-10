@@ -1,11 +1,11 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
   "gateway_rows": 417,
-  "with_effort": 196,
+  "with_effort": 202,
   "sources": {
     "gateway": 25,
-    "openrouter_catalog": 171,
-    "without_levels": 221,
+    "openrouter_catalog": 177,
+    "without_levels": 215,
     "thinking_off": 4
   },
   "rows": {
@@ -165,6 +165,15 @@
         "max"
       ],
       "source": "gateway"
+    },
+    "baidu/ernie-5.5-flash-preview": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "source": "openrouter_catalog"
     },
     "baidu/ernie-light-dt-1.0-intl": {
       "supportsEffort": true,
@@ -515,6 +524,13 @@
       ],
       "source": "openrouter_catalog"
     },
+    "google/gemini-nano-banana-3": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "high"
+      ],
+      "source": "openrouter_catalog"
+    },
     "google/gemini-omni-1.1-flash": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -606,6 +622,17 @@
       "source": "gateway"
     },
     "meta/muse-ember": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
+    "meta/muse-ember-1.1:free": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -1321,6 +1348,15 @@
       ],
       "source": "openrouter_catalog"
     },
+    "qwen/qwen3.8-27b:tee": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
+      "source": "openrouter_catalog"
+    },
     "qwen/qwen3.8-max-0902": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -1342,6 +1378,15 @@
       "source": "openrouter_catalog"
     },
     "qwen/qwen4-35b-a3b": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "xhigh"
+      ],
+      "source": "openrouter_catalog"
+    },
+    "qwen/qwen4-35b-a3b:tee": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -1496,6 +1541,16 @@
       "source": "openrouter_catalog"
     },
     "thinkingmachines/inkling-2-mini": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "high",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
+    "thinkingmachines/inkling-2-mini:tee": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",

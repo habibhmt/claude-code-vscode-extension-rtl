@@ -24,6 +24,10 @@ masir = "/v1/,/anthropic/v1/"
 keychain = "habib-claude-opencode"
 keychain_account = "windsurf"
 pishvand = ""
+label = "OpenCode Go"
+# فهرستِ مدلش از `/v1/models` خودِ سرویس می‌آید (همان مسیرِ مسیریابی)؛ پس نه
+# `catalog_url` لازم دارد نه گروهِ تازه در تبِ پرووایدرها.
+panel = false
 
 # پولِ OpenRouter از همان پروکسیِ ۵۰۹۶۷ رد می‌شود (چرخشِ حساب و ردیفِ requests.jsonl
 # مالِ اوست). این‌جا فقط **اعلام** می‌شود که یک مسیرِ دروازه است، نه دو تکهٔ جدا.
@@ -33,6 +37,8 @@ base = ""
 keychain = "habib-claude-code-openrouter"
 keychain_account = "default-vscode"
 pishvand = ""
+label = "OpenRouter"
+panel = false
 
 # خطِ کلود کد ای پی ای — کلیدش در Keychain هست (`habib-claude-code-anthropic`).
 # تا وقتی شناسه‌ای با پیشوندِ `anthropic/` نیاید، این خط دست‌نخورده می‌ماند.
@@ -48,6 +54,8 @@ pishvand = "anthropic/"
 # ۲۰۲۶-۱۱-۲۵T08:08:40Z). اگر این‌جا فهرست می‌شدند، همان ترافیک به خطی می‌رفت که
 # کلیدش ۴۰۱ می‌دهد. پس این خط فقط با پیشوندِ صریحِ `anthropic/` صدا زده می‌شود.
 model_ha = []
+label = "Anthropic"
+panel = false
 
 # ── Asari (docs.asari.ai) — کردیتِ پیش‌پرداخت، یک مدل، مسیرِ سازگار با Anthropic ──
 # حبیب ۹ دسامبر ۲۰۲۶: «چنتا اشتراک ۱۰۰ دلاری از docs.asari.ai گرفتم … دقیق مثل
@@ -64,7 +72,31 @@ keychain = "habib-claude-asari"
 keychain_account = "default-vscode"
 pishvand = "asari/"
 model_ha = []
+label = "Asari"
+# فهرستِ زندهٔ خودِ سرویس (سنجیده ۱۰ دسامبر ۲۰۲۶: ۲۰۰ با کلید؛ شکلِ OpenAI:
+# `{object, data:[{id, max_model_len, max_output_tokens, owned_by, root}]}`).
+# **قیمت و effort در آن نیست**؛ آن دو فقط از جدولِ `models` پایین می‌آیند و
+# مدلی که این‌جا مدرک ندارد، قیمت/اسلایدرِ خالی می‌ماند (نه صفرِ دروغین).
+catalog_url = "https://api.asari.ai/api/v1/serving/models"
+catalog_format = "openai"
+catalog_prefix = "asari/"
+panel = true
 # اعتبارِ پیش‌پرداخت (حبیب ۹ دسامبر ۲۰۲۶: «چنتا اشتراک ۱۰۰ دلاری»). این عدد فقط
 # سقفِ اعلام‌شده است؛ مصرف از ردیف‌های دروازه کم می‌شود. مسیرِ مستقیمِ DSH/Codex
 # در این عدد نیست و `asari_credit.coverage` همین را می‌گوید.
 credit_usd = 100.0
+
+# دادهٔ اعلام‌شدهٔ هر مدل — فقط چیزی که مدرک دارد. قیمت‌ها از صفحهٔ مدلِ خودشان
+# (`docs.asari.ai`، models.md، ۹ دسامبر ۲۰۲۶): ورودی $0.35 · کش $0.007 · خروجی
+# $1.40 بر میلیون توکن. `effort` از سه مدرکِ ثبت‌شده در تاریخِ همان روز:
+# کاتالوگِ اوپن کد، پروبِ زندهٔ سه سطح روی `chat/completions` و مسیرِ Anthropic.
+# `cache_control` را نادیده می‌گیرند، پس کش‌نویسی با قیمتِ ورودی حساب می‌شود.
+[asari.models."deepseek-v4.1-flash-1017"]
+name = "DeepSeek V4.1 Flash 1017"
+price_in = 0.35
+price_cache = 0.007
+price_out = 1.40
+context = 1048576
+max_out = 393216
+tools = true
+effort = ["low", "high", "max"]

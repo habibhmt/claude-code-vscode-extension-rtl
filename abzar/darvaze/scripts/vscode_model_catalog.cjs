@@ -126,10 +126,25 @@ function extraChoices(filter, taken) {
 }
 
 const GATEWAY_MERGED = path.join(ROOT, '.runtime/opencode-go/merged-models.json');
+const GATEWAY_PROVIDERS = path.join(ROOT, '.runtime/opencode-go/providers.json');
 const PICKER_CAPS = path.join(ROOT, 'claude-api/model-caps-picker.json');
 const PINS = path.join(ROOT, 'claude-api/model-pins.json');
+// Fallback only: the live labels come from the gateway's providers.json, built
+// from providers.toml, so a new provider never needs a code change here.
 const PROVIDER_LABEL = { opencode: 'OpenCode Go', openrouter: 'OpenRouter', asari: 'Asari' };
 const PINNED_GROUP = '★ سنجاق‌شده';
+
+/** برچسبِ هر پرووایدر از دادهٔ دروازه؛ فایلِ نبود/خراب ⇒ همان fallbackِ بالا. */
+function providerLabels(file = process.env.CCG_PROVIDERS || GATEWAY_PROVIDERS) {
+  const data = readJson(file);
+  const labels = { ...PROVIDER_LABEL };
+  if (data && typeof data === 'object') {
+    for (const [name, block] of Object.entries(data)) {
+      if (block && typeof block.label === 'string' && block.label) labels[name] = block.label;
+    }
+  }
+  return labels;
+}
 
 /** مدل‌های سنجاق‌شده، به ترتیبِ خودِ فایل. حبیب ۲۶ نوامبر ۰۱:۲۹: «ستاره‌ای که
  *  توپر بشه بره بالا» — هر ردیفِ سنجاق‌شده، از هر پرووایدری، بالای همه می‌آید.
@@ -200,14 +215,14 @@ function gatewayChoices() {
   const rows = readJson(GATEWAY_MERGED);
   if (!Array.isArray(rows) || rows.length === 0) return null;
   const caps = pickerCaps();
+  const labels = providerLabels();
   const out = [];
   for (const row of rows) {
     if (!row || typeof row.id !== 'string' || !row.id) continue;
-    // هر پرووایدرِ ثبت‌شده برچسبِ خودش را می‌گیرد؛ ناشناخته مثلِ قبل OpenRouter
-    // می‌ماند تا ردیفِ بی‌برچسب در منو نیاید (۹ دسامبر ۲۰۲۶: asari).
-    const provider = Object.prototype.hasOwnProperty.call(PROVIDER_LABEL, row.provider)
-      ? row.provider : 'openrouter';
-    const label = PROVIDER_LABEL[provider];
+    // برچسب از providers.json (ساختهٔ دروازه از providers.toml)؛ پرووایدرِ
+    // ناشناخته نامِ خودش را نشان می‌دهد، نه برچسبِ دروغینِ OpenRouter.
+    const provider = typeof row.provider === 'string' && row.provider ? row.provider : 'openrouter';
+    const label = labels[provider] || provider;
     const name = row.name || row.id;
     const label2 = gatewayFamilyLabel(name, label);
     const entry = {

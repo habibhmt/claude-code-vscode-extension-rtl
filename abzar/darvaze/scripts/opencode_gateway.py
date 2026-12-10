@@ -69,7 +69,8 @@ RUNTIME = Path(__file__).resolve().parents[1] / '.runtime/opencode-go'
 # همهٔ پرووایدرها یک‌جا (حبیب ۲۵ نوامبر ۱۹:۴۹ «چرا دروازه توش همه پرووایدر ها نیستند؟
 # دروازه اوپن کد جدا، دروازه اوپن روتر جدا …»). پرووایدرِ تازه = یک بلوک در همین فایل،
 # نه تغییرِ کد.
-PISHFARZ_FILE = Path(__file__).resolve().parents[3] / 'abzar' / 'darvaze' / 'providers.toml'
+PISHFARZ_FILE = Path(os.environ.get('OPENCODE_PROVIDERS_FILE')
+                     or Path(__file__).resolve().parents[3] / 'abzar' / 'darvaze' / 'providers.toml')
 USAGE = RUNTIME / 'usage.jsonl'
 CAPS = RUNTIME / 'model-caps.json'
 SESSION = 'claude-code-opencode-gateway'
@@ -230,45 +231,39 @@ def spec_line(row):
     return ' · '.join(parts)
 
 
-# ── خطِ سوم: Asari (۹ دسامبر ۲۰۲۶) ──────────────────────────────────────────
-# حبیب: «دقیق مثل اوپن کد و اوپن روتر … قابل انتخاب و اجرا». یک مدل، کردیتِ
-# پیش‌پرداخت. قیمت‌ها از صفحهٔ مدلِ خودشان (models.md، ۹ دسامبر ۲۰۲۶): ورودی
-# $0.35 · کش $0.007 · خروجی $1.40 بر میلیون توکن؛ پنجره ۱٬۰۴۸٬۵۷۶ و سقفِ خروجی
-# ۳۹۳٬۲۱۶. `cache_control` را نادیده می‌گیرند، پس کش‌نویسی هم با قیمتِ ورودی
-# حساب می‌شود. شناسه با پیشوندِ `asari/` در منو می‌آید تا `route()` آن را از
-# `pishvand` به همین خط ببرد، نه به شناسهٔ هم‌نامِ اوپن کد.
-ASARI_MODELS = {
-    'deepseek-v4.1-flash-1017': {
-        'name': 'DeepSeek V4.1 Flash 1017',
-        'price_in': 0.35, 'price_cache': 0.007, 'price_out': 1.40,
-        'context': 1048576, 'max_out': 393216, 'tools': True,
-        # سطوحِ افورت با مدرک، نه حدس (۹ دسامبر ۲۰۲۶):
-        #  ۱) کاتالوگِ خودِ اوپن‌کد برای همین مدل `low, high, max` می‌دهد
-        #     (`capabilities.reasoning.effort`؛ ردیفِ `deepseek-v4.1-flash`).
-        #  ۲) پروبِ زندهٔ هر سه مقدار روی `chat/completions` آساری ⇒ ۲۰۰ و
-        #     `reasoning_effort: "none"` ⇒ بدونِ فکر؛ مقدارِ نامعتبر ⇒ ۵۰۲.
-        #  ۳) مسیرِ Anthropic آساری `thinking:{type:enabled,budget_tokens}` را
-        #     می‌پذیرد (۲۰۰، بلوکِ thinking در پاسخ) — همان چیزی که کلود کد
-        #     برای سطحِ افورت می‌فرستد.
-        # بی این کلید، کرکرهٔ VS Code هیچ ردیفِ افورتی نشان نمی‌دهد (caps از
-        # همین فیلد ساخته می‌شود؛ حبیب: «چرا افورت نیست؟»).
-        'effort': ['low', 'high', 'max'],
-    },
-}
+# ── دادهٔ اعلام‌شدهٔ مدل‌ها + کشفِ زندهٔ هر پرووایدر (۱۰ دسامبر ۲۰۲۶) ────────
+# پیش از این، Asari یک دیکشنریِ هاردکد بود و `merged_catalogue()` سه حلقهٔ
+# نام‌دار داشت؛ یعنی پرووایدرِ تازه فقط با تغییرِ کد وارد منو می‌شد. حالا:
+#   · هر بلوکِ `providers.toml` می‌تواند `catalog_url` + `catalog_format` +
+#     `catalog_prefix` داشته باشد؛ فهرستش زنده خوانده و کش می‌شود.
+#   · جدولِ `[<provider>.models."<id>"]` فقط **اعلامِ داده** است (قیمت/افورتِ
+#     مدرک‌دار) و جای هیچ فیلدِ ناموجود را با عددِ ساختگی پر نمی‌کند.
+def declared_models(nom):
+    """دادهٔ اعلام‌شدهٔ مدل‌های یک پرووایدر از بلوکِ خودش در providers.toml."""
+    blok = (pishfarz_ha() or {}).get(nom) or {}
+    models = blok.get('models') or {}
+    return {k: v for k, v in models.items() if isinstance(v, dict)}
 
 
-def asari_catalogue():
-    """ردیف‌های Asari برای فهرستِ واحد — از خودِ سرویس قیمت نمی‌گیریم، از مستندش."""
+def declared_rows(nom, blok):
+    """ردیف‌های منو از دادهٔ اعلام‌شده — هر فیلدِ نبوده `None`/خالی می‌ماند."""
+    pref = blok.get('catalog_prefix')
+    prefix = str(pref if pref is not None else (blok.get('pishvand') or '')).strip()
     rows = []
-    for model, m in ASARI_MODELS.items():
-        row = {'id': 'asari/' + model, 'name': m['name'],
-               'price_in': m['price_in'], 'price_out': m['price_out'],
-               'price_cache': m['price_cache'], 'context': m['context'],
-               'max_out': m['max_out'], 'tools': m['tools'],
+    for model, m in declared_models(nom).items():
+        row = {'id': prefix + model, 'name': m.get('name') or model,
+               'price_in': m.get('price_in'), 'price_out': m.get('price_out'),
+               'price_cache': m.get('price_cache'), 'context': m.get('context'),
+               'max_out': m.get('max_out'), 'tools': m.get('tools'),
                'effort': list(m.get('effort') or [])}
         row['description'] = spec_line(row)
         rows.append(row)
     return rows
+
+
+def asari_catalogue():
+    """ردیف‌های Asari — همان دادهٔ TOML؛ برای سازگاریِ آزمون‌های موجود."""
+    return declared_rows('asari', (pishfarz_ha() or {}).get('asari') or {})
 
 
 def catalogue():
@@ -322,51 +317,63 @@ def catalogue():
 
 
 def merged_catalogue():
-    """یک فهرست برای هر دو سرویس — منبعِ واحدِ لیستِ مدل (حبیب ۲۲ نوامبر ۱۹:۱۳).
+    """یک فهرست برای همهٔ پرووایدرهای providers.toml — منبعِ واحدِ لیستِ مدل.
 
-    اول شناسه‌های واقعیِ اوپن‌کد با نامِ خودشان، بعد گروهِ OpenRouter که توضیحش
-    با «OpenRouter —» شروع می‌شود تا معلوم باشد از اشتراک بیرون می‌رود. قیمتِ هر
-    ردیف با الگوی کالیبرهٔ شکارچیِ مدل حساب می‌شود، نه با تخفیفِ اعلامی.
+    ترتیب = ترتیبِ بلوک‌ها در همان فایل (opencode، openrouter، asari، …)؛
+    پرووایدری که `catalog_url` دارد زنده خوانده می‌شود و پرووایدری که نه،
+    فقط دادهٔ اعلام‌شدهٔ خودش را می‌آورد. شناسهٔ تکراری فقط یک بار می‌آید
+    (اولی برنده است) و «Fable» هیچ‌جا نمی‌آید (حبیب ۲۲ نوامبر).
     """
-    status, rows = catalogue()
-    if status == 200 and rows:
-        # کشِ آخرین فهرستِ سالمِ اوپن‌کد: اگر یک بار /v1/models جواب نداد، منو
-        # نباید بی‌صدا ۳۰ ردیفِ خودش را از دست بدهد (سنجیده: ۲۰:۳۲، یک بار شد).
-        try:
-            OPENCODE_CACHE.write_text(json.dumps(rows, ensure_ascii=False))
-        except OSError:
-            pass
-    else:
-        try:
-            rows = json.loads(OPENCODE_CACHE.read_text())
-            status = 200
-        except (OSError, ValueError):
-            rows = []
-    out = [{**r, 'provider': 'opencode'} for r in rows] if status == 200 else []
-    seen = {r['id'] for r in out}
-    for row in openrouter_catalogue():
-        if row['id'] in seen:
-            continue
-        # «Fable» جایی در این مک ندارد (حبیب ۲۲ نوامبر: «این چه حرفیه حذفش کن»)
-        if 'fable' in row['id'].lower() or 'fable' in str(row.get('name', '')).lower():
-            continue
-        # هر ردیف همان چیزی را می‌گوید که دفترچهٔ رسمیِ OpenRouter می‌گوید:
-        # قیمتِ ورودی/خروجی/کش بر میلیون، پنجرهٔ متن، سقفِ خروجی و ابزار.
-        out.append({**row, 'provider': 'openrouter'})
-        seen.add(row['id'])
-    # خطِ سوم (۹ دسامبر ۲۰۲۶): Asari. شناسه‌اش با `asari/` است؛ هم با شناسهٔ
-    # هم‌نامِ اوپن کد قاطی نمی‌شود، هم `route()` از `pishvand` به همین خط می‌برد.
-    for row in asari_catalogue():
-        if row['id'] in seen:
-            continue
-        out.append({**row, 'provider': 'asari'})
-        seen.add(row['id'])
+    blocks = pishfarz_ha() or {}
+    if not blocks:
+        # رجیستریِ خراب/نبود نباید کلِ فهرست را بکشد: همان دو خطِ همیشگی از
+        # کشِ خودشان می‌آیند (تعریف ۵۱ بند ۶: فایلِ خراب دروازه را نمی‌اندازد).
+        blocks = {'opencode': {'noe': 'opencode'}, 'openrouter': {'noe': 'proxy'}}
+    out = []
+    seen = set()
+    status = 0
+    for nom, blok in blocks.items():
+        noe = (blok.get('noe') or '').strip()
+        url = (blok.get('catalog_url') or '').strip()
+        if noe == 'opencode':
+            status, rows = catalogue()
+            if status == 200 and rows:
+                # کشِ آخرین فهرستِ سالمِ اوپن‌کد: اگر یک بار /v1/models جواب نداد،
+                # منو نباید بی‌صدا ۳۰ ردیفِ خودش را از دست بدهد (سنجیده: ۲۰:۳۲).
+                try:
+                    OPENCODE_CACHE.write_text(json.dumps(rows, ensure_ascii=False))
+                except OSError:
+                    pass
+            else:
+                try:
+                    rows = json.loads(OPENCODE_CACHE.read_text())
+                    status = 200
+                except (OSError, ValueError):
+                    rows = []
+            rows = rows if status == 200 else []
+        elif noe == 'proxy' and not url:
+            rows = openrouter_catalogue()
+        else:
+            rows = provider_rows(nom, blok)
+        for row in rows:
+            rid = row.get('id')
+            if not isinstance(rid, str) or rid in seen:
+                continue
+            if 'fable' in rid.lower() or 'fable' in str(row.get('name', '')).lower():
+                continue
+            out.append({**row, 'provider': nom})
+            seen.add(rid)
     # همان فهرست برای افزونهٔ وی‌اس‌کد: پچِ `modelChoices()` (project216) این فایل را
     # می‌خواند تا منوی VS Code هم از منبعِ واحد بیاید، نه از کاتالوگِ قدیمیِ OpenRouter
     # (حبیب ۲۱:۱۳: «وی‌اس‌کد نه هنوز اپن‌روتر»).
     try:
         RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
         MERGED_CACHE.write_text(json.dumps(out, ensure_ascii=False))
+        # برچسبِ منو و «کدام پرووایدر در تبِ پرووایدرها بیاید» هم داده است، نه کد.
+        (RUNTIME / 'providers.json').write_text(json.dumps({
+            k: {'label': (v.get('label') or k), 'panel': v.get('panel', True),
+                'pishvand': (v.get('pishvand') or '')}
+            for k, v in (pishfarz_ha() or {}).items()}, ensure_ascii=False))
     except OSError:
         pass
     return (200 if out else status), out
@@ -460,6 +467,133 @@ def openrouter_catalogue():
     return rows
 
 
+def _catalog_row(item, blok):
+    """یک ردیفِ منو از یک عضوِ فهرستِ زنده — بی هیچ عددِ ساختگی.
+
+    شکل‌های رایج: OpenAI (`max_model_len`/`max_output_tokens`)، Anthropic
+    (`display_name`)، OpenRouter (`pricing` بر توکن، `context_length`).
+    هر فیلدی که منبع ندارد `None` می‌ماند؛ اسلایدر/قیمتِ دروغین ساخته نمی‌شود.
+    """
+    pref = blok.get('catalog_prefix')
+    prefix = str(pref if pref is not None else (blok.get('pishvand') or '')).strip()
+    mid = item['id']
+    pricing = item.get('pricing') if isinstance(item.get('pricing'), dict) else {}
+
+    def per_million(value):
+        value = _num(value)
+        return None if value is None else round(value * 1_000_000, 8)
+
+    price_in = _num(item.get('price_in'))
+    if price_in is None:
+        price_in = per_million(pricing.get('prompt'))
+    price_out = _num(item.get('price_out'))
+    if price_out is None:
+        price_out = per_million(pricing.get('completion'))
+    price_cache = _num(item.get('price_cache'))
+    if price_cache is None:
+        price_cache = per_million(pricing.get('input_cache_read'))
+    top = item.get('top_provider') if isinstance(item.get('top_provider'), dict) else {}
+    context = item.get('context_length') or item.get('max_model_len') or item.get('context')
+    max_out = (item.get('max_completion_tokens') or item.get('max_output_tokens')
+               or item.get('max_out') or top.get('max_completion_tokens'))
+    tools = item.get('tools')
+    if tools is None and isinstance(item.get('supported_parameters'), list):
+        tools = 'tools' in item['supported_parameters']
+    caps = item.get('capabilities') if isinstance(item.get('capabilities'), dict) else {}
+    thought = caps.get('reasoning') if isinstance(caps.get('reasoning'), dict) else {}
+    effort = item.get('effort')
+    if not isinstance(effort, list):
+        effort = thought.get('effort') if isinstance(thought.get('effort'), list) else []
+    row = {'id': prefix + mid,
+           # نامِ خالی می‌ماند تا دادهٔ اعلام‌شده پرش کند؛ در آخر id جایگزین می‌شود.
+           'name': item.get('display_name') or item.get('name'),
+           'price_in': price_in, 'price_out': price_out, 'price_cache': price_cache,
+           'context': context, 'max_out': max_out, 'tools': tools,
+           'effort': [str(x) for x in effort]}
+    modality = (item.get('architecture') or {}).get('modality') if isinstance(item.get('architecture'), dict) else None
+    if modality:
+        row['modality'] = modality
+    row['description'] = spec_line(row)
+    return row
+
+
+def live_catalogue(nom, blok):
+    """فهرستِ زندهٔ یک پرووایدر + کشِ یک‌ساعته؛ خرابی ⇒ کشِ کهنه، نه منوی خالی.
+
+    خروجی: (rows, how) با how ∈ live|cache|stale|unavailable|no_url.
+    """
+    url = (blok.get('catalog_url') or '').strip()
+    if not url:
+        return [], 'no_url'
+    cache = RUNTIME / (nom + '-models.json')
+    try:
+        if cache.exists() and time.time() - cache.stat().st_mtime < CATALOGUE_TTL:
+            return json.loads(cache.read_text()), 'cache'
+    except (OSError, ValueError):
+        pass
+    key = os.environ.get((blok.get('key_env') or '').strip()) or read_key(
+        (blok.get('keychain') or '').strip() or None,
+        (blok.get('keychain_account') or '').strip() or None)
+    headers = {'user-agent': 'habib-gateway/136'}
+    if key:
+        headers['authorization'] = 'Bearer ' + key
+    rows = []
+    try:
+        request = urllib.request.Request(url, headers=headers)
+        with OPENER.open(request, timeout=25) as response:
+            raw = json.loads(response.read())
+        items = raw.get('data') if isinstance(raw, dict) else raw
+        for item in items or []:
+            if isinstance(item, dict) and isinstance(item.get('id'), str):
+                rows.append(_catalog_row(item, blok))
+        if not rows:
+            raise ValueError('catalogue empty')
+    except (OSError, ValueError, urllib.error.URLError):
+        try:
+            old = json.loads(cache.read_text())
+            print(f'[catalog] {nom}: زنده نشد؛ کشِ کهنه ({len(old)} ردیف)',
+                  file=sys.stderr, flush=True)
+            return old, 'stale'
+        except (OSError, ValueError):
+            print(f'[catalog] {nom}: زنده نشد و کشی نیست', file=sys.stderr, flush=True)
+            return [], 'unavailable'
+    try:
+        RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
+        cache.write_text(json.dumps(rows, ensure_ascii=False))
+    except OSError:
+        pass
+    return rows, 'live'
+
+
+def provider_rows(nom, blok):
+    """فهرستِ زنده + دادهٔ اعلام‌شده: زنده «چه مدل‌هایی هست»، TOML «چه می‌دانیم».
+
+    فقط فیلدهای خالیِ ردیفِ زنده با دادهٔ اعلام‌شده پر می‌شوند (قیمت/افورتِ
+    مدرک‌دار)؛ هیچ فیلدی از خودمان ساخته نمی‌شود. `model_ha` اگر پر باشد،
+    مجموعه را محدود می‌کند (اعلامِ صریحِ حبیب).
+    """
+    declared = {r['id']: r for r in declared_rows(nom, blok)}
+    live, how = live_catalogue(nom, blok)
+    if not live:
+        return list(declared.values())
+    out = []
+    for row in live:
+        base = declared.get(row['id'])
+        if base:
+            for key, value in base.items():
+                if row.get(key) in (None, '', []):
+                    row[key] = value
+        row['name'] = row.get('name') or row['id'].split('/', 1)[-1]
+        row['description'] = spec_line(row)
+        out.append(row)
+    mh = blok.get('model_ha') or []
+    if mh:
+        allowed = {str(x) for x in mh}
+        out = [r for r in out
+               if r['id'] in allowed or r['id'].split('/', 1)[-1] in allowed]
+    return out
+
+
 def hunter_cost(row):
     """هزینهٔ هر درخواست با الگوی کالیبرهٔ شکارچیِ مدل — نه تخفیفِ اعلامی.
 
@@ -494,6 +628,15 @@ def pishfarz_ha():
     except (OSError, ValueError):
         return {}
     return {k: v for k, v in d.items() if isinstance(v, dict)}
+
+
+# جدولِ اعلام‌شدهٔ Asari، برای خواننده‌هایی که نامِ تاریخیِ همین ثابت را می‌شناسند
+# (برگه/شناسنامه). منبعش دیگر کد نیست: `[asari.models]` در providers.toml.
+# بی TOML (مفسرِ بی‌tomllib) تهی می‌ماند و `asari_spend` همان None صدادار را می‌دهد.
+try:
+    ASARI_MODELS = declared_models('asari')
+except RuntimeError:
+    ASARI_MODELS = {}
 
 
 def noe_of(provider):
@@ -722,11 +865,19 @@ def relax(response, timeout):
 def asari_spend(model, usage):
     """هزینهٔ یک پاسخِ Asari از روی usageِ شکلِ Anthropic — list_cost نمی‌دهند.
 
-    قیمت‌ها بر میلیون توکن: ورودی 0.35 · کش 0.007 · خروجی 1.40. کش‌نویسی با
-    قیمتِ ورودی حساب می‌شود (طبقِ مستنداتشان `cache_control` را نادیده می‌گیرند،
-    پس این فیلد عملاً صفر می‌ماند). مدلِ ناشناخته ⇒ None، نه صفرِ دروغین.
+    قیمت‌ها از `[asari.models]` در providers.toml می‌آیند (همان اعدادِ مستندات:
+    ورودی 0.35 · کش 0.007 · خروجی 1.40 بر میلیون). کش‌نویسی با قیمتِ ورودی
+    حساب می‌شود (طبقِ مستنداتشان `cache_control` را نادیده می‌گیرند). مدلِ
+    بی‌قیمت ⇒ None، نه صفرِ دروغین.
     """
-    m = ASARI_MODELS.get(str(model))
+    m = None
+    for nom, blok in (pishfarz_ha() or {}).items():
+        found = (blok.get('models') or {}).get(str(model))
+        if isinstance(found, dict):
+            m = found
+            break
+    if not m:
+        m = ASARI_MODELS.get(str(model))
     if not m or not isinstance(usage, dict):
         return None
     def n(key):

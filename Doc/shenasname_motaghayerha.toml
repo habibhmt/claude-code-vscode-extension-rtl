@@ -2386,7 +2386,7 @@ ba_motaghayerha = ["path", "STATUS"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ اپ، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
-jaye = ["apps/claude-usage/swift/Sources/OpenCode.swift:243"]
+jaye = ["apps/claude-usage/swift/Sources/OpenCode.swift:251"]
 
 [kBundleID]
 yani = "کجا: اپِ مصرف · چیه: شناسهٔ باندلِ اپ؛ برای بستنِ نسخه‌های قبلیِ همان اپ هنگامِ بالا آمدن · مثال: ⟦kBundleID⟧"

@@ -164,8 +164,16 @@ enum OpenCode {
         let unknownCost: Double
         let unknownRequests: Int
 
-        /// درصدِ ماندهٔ مدلِ پیش‌فرض — عددِ اولِ نوار.
+        /// درصدِ ماندهٔ مدلِ پیش‌فرض — فقط برای بخشِ Models، نه نوار.
         var dsLeft: Int? { models.first { $0.id.hasPrefix("deepseek") }?.left }
+
+        /// درصدِ ماندهٔ سبدِ ماهانه از **خودِ سرویس** (`usage.monthly.percent`) —
+        /// همان عددی که پنلِ سایت نشان می‌دهد. درصدِ مدل از جمعِ خرجِ همین
+        /// دروازه ساخته می‌شود و کلِ مصرفِ حساب را نمی‌بیند: ۱۰ دسامبر ۲۰۲۶
+        /// نوار «۹۱٪ مانده» می‌گفت ولی سرویس «۳۷٪ مصرف‌شده» (۶۳٪ مانده) بود.
+        var monthLeft: Int? {
+            monthly.map { max(0, min(100, Int((100 - $0).rounded()))) }
+        }
 
         /// فولدرها با چت‌های زیرشان؛ فولدر و چت‌ها هر دو گران‌ترین‌اول.
         /// چت‌های یک فولدر با `cwd` یکی می‌شوند (همان قاعدهٔ ساختِ فولدر در پایتون).
@@ -204,7 +212,7 @@ enum OpenCode {
         static func menuBarParts(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?,
                                  ocOn: Bool, orOn: Bool) -> [String] {
             var parts: [String] = []
-            if ocOn, let oc, let left = oc.dsLeft {
+            if ocOn, let oc, let left = oc.monthLeft ?? oc.dsLeft {
                 parts.append("\(left)%")
             }
             if orOn, let or, let credit = or.creditRemaining {

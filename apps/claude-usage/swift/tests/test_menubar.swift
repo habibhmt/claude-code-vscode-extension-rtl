@@ -46,7 +46,7 @@ check("۱ هیچ تیک", none.isEmpty, "\(none)")
 
 // فقط OpenCode ⇒ درصدِ مانده
 let ocOnly = OpenCode.Snapshot.menuBarParts(oc: oc, or: or, ocOn: true, orOn: false)
-check("۲ فقط OpenCode", ocOnly == ["99%"], "\(ocOnly)")
+check("۲ فقط OpenCode", ocOnly == ["95%"], "\(ocOnly)")
 
 // فقط OpenRouter ⇒ اعتبارِ باقی‌مانده
 let orOnly = OpenCode.Snapshot.menuBarParts(oc: oc, or: or, ocOn: false, orOn: true)
@@ -54,12 +54,25 @@ check("۳ فقط OpenRouter", orOnly == ["$5.88"], "\(orOnly)")
 
 // هر دو ⇒ حداکثر دو عدد: درصد + اعتبار
 let both = OpenCode.Snapshot.menuBarParts(oc: oc, or: or, ocOn: true, orOn: true)
-check("۴ هر دو", both == ["99%", "$5.88"] && both.count <= 2, "\(both)")
+check("۴ هر دو", both == ["95%", "$5.88"] && both.count <= 2, "\(both)")
 
 // تیکِ یکی روی دیگری اثر نگذارد: خروجیِ «فقط OpenRouter» با ocOn=false همان است
 // چه oc باشد چه نباشد.
 let orOnlyNoOC = OpenCode.Snapshot.menuBarParts(oc: nil, or: or, ocOn: false, orOn: true)
 check("۵ استقلالِ تیک", orOnlyNoOC == orOnly, "\(orOnlyNoOC)")
+
+// عددِ نوار از خودِ سرویس (monthly) است، نه از جمعِ خرجِ مدل در دروازه؛
+// ۱۰ دسامبر ۲۰۲۶: نوار ۹۱٪ (مدل) می‌گفت ولی سرویس ۶۳٪ مانده بود.
+let service = OpenCode.Snapshot(
+    models: [OpenCode.Model(id: "deepseek-v4.1-flash", name: "DeepSeek",
+                            spent: 17.56, cap: 200, used: 8.78)],
+    rolling: 0, weekly: 13, monthly: 37,
+    unpriced: 0, unpricedFrom: nil, unpricedTo: nil,
+    chats: [], folders: [], fetchedAt: nil,
+    updated: nil, gatewayError: nil,
+    unknownLabel: "Unattributed", unknownCost: 0, unknownRequests: 0)
+let serviceBar = OpenCode.Snapshot.menuBarParts(oc: service, or: nil, ocOn: true, orOn: false)
+check("۵ب نوار از سرویس، نه از مدل", serviceBar == ["63%"], "\(serviceBar)")
 
 // پوشهٔ آزمون واقعاً جدا از خانه است (وگرنه آزمونِ خرابی فایلِ زنده را می‌شکند)
 check("۶ پوشهٔ آزمون جدا", OpenCode.path.path.hasPrefix(sandbox.path), OpenCode.path.path)

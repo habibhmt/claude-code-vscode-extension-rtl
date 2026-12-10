@@ -40,15 +40,14 @@ for s in ClaudeReply ClaudeCache; do
   cp ~/Library/Sounds/$s.aiff "$BUILD/Contents/Library/Sounds/"
 done
 
-# امضا: با گواهیِ self-signedِ موردِ اعتماد، نه ad-hoc.
+# امضا: با گواهیِ self-signedِ موردِ اعتماد، نه ad-hoc (الگوی `abzar/dsh-fork.sh`).
+# ولی این گواهی کرشِ «Launch Constraint Violation» را **کامل** رفع نکرد؛
 # سنجیدهٔ ۱۰ دسامبر ۲۰۲۶ روی macOS 27.2.1:
-#   • ad-hoc + refreshِ lsregister ⇒ اولین اجرا با «SIGKILL (Code Signature
-#     Invalid) / Launch Constraint Violation» کشته شد.
-#   • گواهیِ ثابت (Local Signing) ⇒ دو بیلدِ پشتِ‌سرهم، صفر کرش.
-#   • تغییرِ هویت (ad-hoc ⟷ گواهی) یک‌بار کرش می‌دهد و بعد ثابت است.
-# دلیل: cdhash هر بیلد عوض می‌شود و ad-hoc شرطِ اجرای ثابتی ندارد؛ با گواهی،
-# designated requirement ثابت می‌ماند. همان الگوی `abzar/dsh-fork.sh`.
-# با `SIGN_ID=` (تهی) می‌توان عمداً ad-hoc ساخت تا همین نگهبان آزموده شود.
+#   • بیلدِ بدونِ تغییرِ کد (همان cdhash) ⇒ صفر کرش؛
+#   • بیلد با تغییرِ کد (cdhashِ تازه) ⇒ اولین اجرا با SIGKILL کشته می‌شود و
+#     اجرای بعدی بالا می‌آید. یعنی قید به cdhash گره خورده است.
+# پس پایین‌تر یک retry گذاشته شده تا اپ همیشه بالا بیاید.
+# با `SIGN_ID=` (تهی) می‌توان عمداً ad-hoc ساخت تا همین رفتار آزموده شود.
 SIGN_ID="${SIGN_ID-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk '/Local Signing/ && !/REVOKED/ {print $2; exit}' || true)}"
 if [ -n "$SIGN_ID" ]; then
@@ -73,8 +72,19 @@ echo "installed → $APP"
 # بالا آوردن: اگر LaunchAgent هست، با kickstart (بی‌واسطهٔ `open`)؛ وگرنه open.
 # با `open` گاهی LaunchServices وسطِ جای‌گزینی گله می‌کند و `-600` می‌دهد.
 JOB=com.habib.ClaudeUsage
-if launchctl print "gui/$(id -u)/$JOB" >/dev/null 2>&1; then
-  launchctl kickstart -k "gui/$(id -u)/$JOB" || open "$APP" || true
-else
-  open "$APP" 2>/dev/null || { sleep 2; open "$APP" 2>/dev/null || true; }
-fi
+# قیدِ اجرای macOS اولین spawnِ باینریِ تازه را می‌کشد؛ اجرای دوم بالا می‌آید.
+# پس تا سه بار تلاش می‌کنیم و هر بار ۲ ثانیه صبر می‌کنیم.
+start_once() {
+  if launchctl print "gui/$(id -u)/$JOB" >/dev/null 2>&1; then
+    launchctl kickstart -k "gui/$(id -u)/$JOB" >/dev/null 2>&1 || true
+  else
+    open "$APP" >/dev/null 2>&1 || true
+  fi
+}
+for i in 1 2 3; do
+  start_once
+  sleep 2
+  pgrep -x ClaudeUsage >/dev/null 2>&1 && { echo "running (try $i)"; break; }
+  echo "launch try $i killed (Launch Constraint) — retrying" >&2
+done
+pgrep -x ClaudeUsage >/dev/null 2>&1 || { echo "⚠️ اپ بالا نیامد؛ دستی باز کن: $APP" >&2; exit 1; }

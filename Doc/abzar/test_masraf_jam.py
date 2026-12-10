@@ -132,6 +132,14 @@ def main():
         if asari:
             sample.append(asari)
             asari_row = json.loads(asari)
+        # یک ردیفِ واقعیِ بی‌توکن (client_gone/stream_error) تا سقفِ خوش‌بینانه سنجیده شود.
+        asari_no_tokens = next((l for l in source
+                                if '"provider": "asari"' in l
+                                and '"status": 200' in l
+                                and '"input": null' in l
+                                and '"output": null' in l), None)
+        if asari_no_tokens:
+            sample.append(asari_no_tokens)
         usage = tmp / 'usage.jsonl'
         usage.write_text('\n'.join(sample) + '\n', encoding='utf-8')
         out = tmp / 'out'
@@ -178,6 +186,9 @@ def main():
               ac.get('coverage') == 'gateway_only'
               and ac.get('missing_harnesses') == ['dsh', 'codex']
               and 'DSH' in (ac.get('note') or ''),
+              json.dumps(ac, ensure_ascii=False)[:200])
+        check('ردیفِ بی‌توکن جدا شمرده شد',
+              ac.get('no_token_rows') == (1 if asari_no_tokens else 0),
               json.dumps(ac, ensure_ascii=False)[:200])
         cash = data['openrouter_cash']
         check('اعتبار از APIِ زنده', cash['credit_remaining'] == 100.0

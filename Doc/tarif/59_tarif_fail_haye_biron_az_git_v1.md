@@ -48,6 +48,7 @@
 | بقیهٔ فایل‌های خانه (در کلِ جست‌وجو **۳۹** فایل با ویرایشِ مستقیم بود) | هر کدام ۱–۲ | 2026-08-15 .. 2026-12-08 | `~/.remember/config.json` · `.remember/my-handoff-hook.sh` · `.claude/agents/{Explore,log-reader}.md` · پلن‌های `.claude/plans/*` · `skills/synced/*` · هوک‌های `plugins-local/remember-habib/scripts/*` · `claude_abzar_kam.sh` | بیشترشان بکاپِ نام‌دار ندارند |
 | `~/Library/LaunchAgents/*.plist` | چند مورد | 2026-04-29 .. 2026-12-07 | سرویس‌های launchd (دروازه، نگهبان، تونل) | بکاپِ `*.bak*` پیدا نشد — فایلِ plist خودش در همان جا |
 | `~/.ssh/config` | ۷ ارجاع (بیشتر خواندن) | 2026-10-16 .. 2026-11-30 | میزبانِ مک‌بوک | ندارد |
+| `/Applications/ClaudeUsage.app` | بازسازیِ کامل با `apps/claude-usage/swift/build.sh` | 2026-12-10 ۰۴:۳۱ | جای‌گزینیِ نسخهٔ ۳۰ نوامبر با باینریِ تازه (تبِ Asari + اصلاحِ چیدمانِ پنل) | — (هر بار از منبع بازسازی می‌شود) |
 
 ## ۴ · محدودیت‌ها
 

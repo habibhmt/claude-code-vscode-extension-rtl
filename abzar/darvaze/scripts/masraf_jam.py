@@ -604,7 +604,8 @@ def summarize():
     month = {'requests': 0, 'cost_list': 0.0}
     month_sub = {'requests': 0, 'cost_list': 0.0}
     month_asari = {'requests': 0, 'cost_list': 0.0}
-    asari_all = {'requests': 0, 'ok': 0, 'failed': 0, 'cost_list': 0.0}
+    asari_all = {'requests': 0, 'ok': 0, 'failed': 0, 'cost_list': 0.0,
+                 'unpriced': 0, 'no_tokens': 0}
     or_per_call = {'total_rows': 0, 'ok_rows': 0, 'priced_rows': 0, 'total_usd': 0.0}
     chats, unknown = {}, {'cost': 0.0, 'requests': 0}
     or_chats, or_unknown = {}, {'cost': 0.0, 'requests': 0}
@@ -633,6 +634,10 @@ def summarize():
                 asari_all['requests'] += 1
                 asari_all['ok' if ok else 'failed'] += 1
                 asari_all['cost_list'] += row.get('cost_list') or 0
+                if ok and not isinstance(row.get('cost_list'), (int, float)):
+                    asari_all['unpriced'] += 1
+                    if row.get('input') is None and row.get('output') is None:
+                        asari_all['no_tokens'] += 1
             # اگر ردیفِ OpenRouter قیمتِ تک‌تماس ندارد ولی در provider-attribution هست، همان‌جا پر شود
             if row.get('provider') == 'openrouter':
                 or_per_call['total_rows'] += 1
@@ -957,10 +962,13 @@ def main(argv):
             'today_cost_list': asari.get('cost_list', 0.0),
             'month_requests': stats['month_asari']['requests'],
             'month_cost_list': stats['month_asari']['cost_list'],
+            'unpriced_rows': stats['asari_all']['unpriced'],
+            'no_token_rows': stats['asari_all']['no_tokens'],
             'coverage': 'gateway_only',
             'missing_harnesses': ['dsh', 'codex'],
             'note': 'مصرفِ مسیرِ مستقیمِ DSH/Codex در این عدد نیست؛ '
-                    'فقط ردیف‌های دروازه شمرده می‌شوند.',
+                    'فقط ردیف‌های دروازه شمرده می‌شوند. ردیف‌های بی‌توکن '
+                    'با $۰ حساب می‌شوند؛ مانده سقفِ خوش‌بینانه است.',
         },
         'opencode': detail,
         'attribution': {

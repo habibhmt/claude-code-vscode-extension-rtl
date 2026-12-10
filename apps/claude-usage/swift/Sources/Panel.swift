@@ -29,7 +29,10 @@ final class UsagePanel: NSPanel {
 
     /// اگر پنجره هیچ‌جای هیچ صفحه‌ای نیست، به گوشهٔ بالا-راستِ صفحهٔ اصلی بیاور.
     func clampToScreens() {
-        guard let main = NSScreen.main else { return }
+        // `NSScreen.main` برای اپِ بی‌پنجره (LSUIElement) در لحظهٔ بالا آمدن
+        // nil است؛ با همان nil، پنلِ ذخیره‌شده بیرونِ صفحه می‌ماند و هرگز
+        // دیده نمی‌شود (سنجیده: ۱۰ دسامبر، X=-623). پس به صفحهٔ اول برمی‌گردیم.
+        guard let main = NSScreen.main ?? NSScreen.screens.first else { return }
         guard !NSScreen.screens.contains(where: { $0.visibleFrame.intersects(frame) }) else { return }
         let visible = main.visibleFrame
         setFrameOrigin(NSPoint(x: visible.maxX - frame.width - 40,
@@ -88,8 +91,12 @@ final class UsagePanelController: NSObject {
         }
     }
 
-    func show(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, calls: Calls.Feed? = nil) {
-        reload(oc: oc, or: or, calls: calls)
+    /// `asari` عمداً پیش‌فرض ندارد: با `= nil` حذفِ همین یک واژه در `App.swift`
+    /// هم کامپایل می‌شد و تب بی‌صدا خالی می‌ماند (باگِ ۱۰ دسامبر، با خرابکاریِ
+    /// عمدی اثبات شد). حالا فراموش‌کردنش خطای کامپایل است.
+    func show(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?,
+              asari: Asari.Snapshot?, calls: Calls.Feed? = nil) {
+        reload(oc: oc, or: or, asari: asari, calls: calls)
         // اولین بار: زیرِ آیکنِ نوار، گوشهٔ بالا-راست؛ بعد از آن هر جا حبیب گذاشته باشد.
         if UserDefaults.standard.object(forKey: "usage-panel.placed") == nil {
             UserDefaults.standard.set(true, forKey: "usage-panel.placed")
@@ -103,7 +110,8 @@ final class UsagePanelController: NSObject {
         panel.clampToScreens()
     }
 
-    func reload(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, calls: Calls.Feed? = nil) {
-        store.set(oc: oc, or: or, calls: calls)
+    func reload(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?,
+                asari: Asari.Snapshot?, calls: Calls.Feed? = nil) {
+        store.set(oc: oc, or: or, asari: asari, calls: calls)
     }
 }

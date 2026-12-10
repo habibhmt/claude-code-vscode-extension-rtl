@@ -8,6 +8,7 @@ import SwiftUI
 final class UsageStore: ObservableObject {
     @Published var oc: OpenCode.Snapshot?
     @Published var or: OpenRouter.Snapshot?
+    @Published var asari: Asari.Snapshot?
     @Published var ocTick: Bool
     @Published var orTick: Bool
     /// فهرستِ کاملِ فولدرها — در store است، نه `@State`: زنجیرهٔ swiftc این پروژه
@@ -27,9 +28,12 @@ final class UsageStore: ObservableObject {
         orTick = UsagePanelController.tickValue(UsagePanelController.orTickKey)
     }
 
-    func set(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, calls: Calls.Feed? = nil) {
+    /// `asari` بی‌پیش‌فرض: فراخوانیِ بی‌آن خطای کامپایل است، نه تبِ خالی.
+    func set(oc: OpenCode.Snapshot?, or: OpenRouter.Snapshot?, asari: Asari.Snapshot?,
+             calls: Calls.Feed? = nil) {
         self.oc = oc
         self.or = or
+        self.asari = asari
         if let calls { self.calls = calls }
     }
 
@@ -456,6 +460,34 @@ private struct CallsTab: View {
     }
 }
 
+// MARK: - Asari tab
+private struct AsariTab: View {
+    @ObservedObject var store: UsageStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                if let a = store.asari {
+                    MetricRow(label: "Asari credit used", used: a.usedPercent,
+                              barUsed: a.usedPercent, detail: a.creditText)
+                    T(a.todayText, 11).foregroundStyle(.secondary)
+                    T(a.monthText, 11).foregroundStyle(.secondary)
+                    T(a.coverageText, 10).foregroundStyle(.secondary)
+                    if let fresh = a.freshness {
+                        T(fresh.text, 9)
+                            .foregroundStyle(fresh.stale ? Color.orange : Color.secondary)
+                    }
+                } else {
+                    T("No Asari credit data — truth-summary.json has no asari_credit", 11)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(14)
+        }
+    }
+}
+
 // MARK: - Root
 struct UsageRootView: View {
     @ObservedObject var store: UsageStore
@@ -466,6 +498,7 @@ struct UsageRootView: View {
         TabView {
             OpenCodeTab(store: store).tabItem { Text("OpenCode") }
             OpenRouterTab(store: store).tabItem { Text("OpenRouter") }
+            AsariTab(store: store).tabItem { Text("Asari") }
             CallsTab(store: store).tabItem { Text("Calls") }
         }
         .padding(.top, 8)

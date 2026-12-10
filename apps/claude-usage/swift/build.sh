@@ -9,7 +9,7 @@ mkdir -p "$BUILD/Contents/MacOS" "$BUILD/Contents/Resources"
 
 swiftc -O -parse-as-library -o "$BUILD/Contents/MacOS/ClaudeUsage" \
   Sources/Usage.swift Sources/Transcript.swift Sources/Rules.swift Sources/Alarms.swift \
-  Sources/OpenCode.swift Sources/OpenRouter.swift Sources/Calls.swift Sources/PanelView.swift Sources/Panel.swift Sources/App.swift \
+  Sources/OpenCode.swift Sources/OpenRouter.swift Sources/Calls.swift Sources/Asari.swift Sources/PanelView.swift Sources/Panel.swift Sources/App.swift \
   -framework AppKit -framework SwiftUI -framework UserNotifications \
   -target arm64-apple-macos14.0
 

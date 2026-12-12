@@ -75,14 +75,21 @@ def main():
     finally:
         g.read_key = asl_key
     rows_asari = g.asari_catalogue()
-    sanj('کاتالوگِ asari یک ردیف دارد', len(rows_asari) == 1)
-    sar = rows_asari[0] if rows_asari else {}
+    # ۱۲ دسامبر ۲۰۲۶: تیرِ فلکس هم اعلام شد؛ دو ردیف، نه یکی.
+    sanj('کاتالوگِ asari دو ردیف دارد', len(rows_asari) == 2)
+    sar = next((r for r in rows_asari
+                if r.get('id') == 'asari/deepseek-v4.1-flash-1017'), {})
     sanj('شناسهٔ asari پیشوند دارد', sar.get('id') == 'asari/deepseek-v4.1-flash-1017')
     sanj('قیمت‌های asari همان مستند است',
          (sar.get('price_in'), sar.get('price_cache'), sar.get('price_out')) == (0.35, 0.007, 1.40))
     sanj('مشخصاتِ asari از خودِ قیمت‌ها ساخته می‌شود',
          'in $0.35/M' in (sar.get('description') or '')
          and 'max 393.2K' in (sar.get('description') or ''))
+    flex = next((r for r in rows_asari
+                 if r.get('id') == 'asari/deepseek-v4.1-flash-1017-flex'), {})
+    sanj('فلکس هست و قیمتِ ساختگی ندارد',
+         bool(flex.get('name')) and flex.get('price_in') is None
+         and flex.get('effort') == ['low', 'high', 'max'])
     spend_asari = g.asari_spend('deepseek-v4.1-flash-1017', {
         'input_tokens': 1000, 'output_tokens': 500, 'cache_read_input_tokens': 10000})
     sanj('هزینهٔ asari از توکن‌ها حساب می‌شود',

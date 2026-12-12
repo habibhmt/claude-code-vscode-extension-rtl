@@ -106,3 +106,13 @@ max_out = 393216
 tools = true
 effort = ["low", "high", "max"]
 
+# تیرِ «فلکس» همان مدلِ پایه است (root یکی است؛ پنلِ Asari، ۱۲ دسامبر ۲۰۲۶:
+# ۲ مدل). قیمتِ آن را نه مستندِ Asari و نه پنلشان اعلام نمی‌کند؛ عددِ تیرِ Flex در
+# Fireworks ($0.15/$0.003/$0.60) قراردادِ Asari نیست، پس عمداً قیمت نمی‌گذاریم تا
+# هزینهٔ فلکس «unpriced» شمرده شود، نه عددِ ساختگی. بقیهٔ داده‌ها از همان مدل است.
+[asari.models."deepseek-v4.1-flash-1017-flex"]
+name = "DeepSeek V4.1 Flash 1017 · Flex"
+context = 1048576
+max_out = 393216
+tools = true
+effort = ["low", "high", "max"]

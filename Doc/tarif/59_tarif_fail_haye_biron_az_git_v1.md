@@ -52,6 +52,13 @@
 | `~/Library/LaunchAgents/com.habib.ClaudeUsage.plist` | ویرایشِ مسیر با PlistBuddy | 2026-12-10 ۱۶:۰۵ | `ProgramArguments[0]` از `/Applications/...` به `~/Applications/...` | `com.habib.ClaudeUsage.plist.bak-2026-12-10` |
 | `@anthropic-ai/claude-code` (نصبِ npmِ سراسری در `/opt/homebrew`) | `npm install -g …@2.1.339` | 2026-12-10 ۱۵:۵۵ | هم‌ترازی با نسخهٔ فعالِ `~/.local/bin/claude` (۲٫۱٫۳۳۹)؛ قبلاً ۲٫۱٫۳۳۲ بود و با PATHِ homebrew-اول، آزمونِ لانچر را قرمز می‌کرد | — (بازنصب با npm برمی‌گردد) |
 
+| `~/.config/opencode/opencode.json` | ۱ | 2026-12-12 | مدلِ `asari/deepseek-v4.1-flash-1017-flex` کنارِ مدلِ پایه در بلوکِ asari | `opencode.json.bak-2026-12-12` |
+| `~/.dsh/profiles/desktop/cordis.patch.yml` | ۱ | 2026-12-12 | همان مدلِ فلکس در `models` ِ بلوکِ asari | `cordis.patch.yml.bak-2026-12-12` |
+| `~/.dsh/profiles/headless/cordis.patch.yml` | ۱ | 2026-12-12 | همان تغییر در پروفایلِ headless | `cordis.patch.yml.bak-2026-12-12` |
+| `~/.hermes/config.yaml` | ۱ | 2026-12-12 | کلیدِ `asari/deepseek-v4.1-flash-1017-flex` زیرِ `providers.darvaze.models` | `config.yaml.bak-2026-12-12` |
+| `~/.codex/asari-flex.config.toml` | فایلِ نو | 2026-12-12 | پروفایلِ `asari-flex` (`codex --profile asari-flex`) با همان کلیدِ Keychain | — (فایلِ نو) |
+| `~/.claude.json` (کشِ `additionalModelOptionsCache`) | خودکار | 2026-12-12 | بازنویسی با ۴۱۳ مدل؛ ردیفِ فلکسِ Asari هم آمد | `<file>.bak-picker-*` (خودکارِ `opencode_picker.py`) |
+
 ## ۴ · محدودیت‌ها
 
 | محدودیت | معنی |

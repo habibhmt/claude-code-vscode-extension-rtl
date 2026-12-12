@@ -1,11 +1,11 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
-  "gateway_rows": 416,
+  "gateway_rows": 413,
   "with_effort": 202,
   "sources": {
-    "gateway": 26,
-    "openrouter_catalog": 176,
-    "without_levels": 214,
+    "gateway": 27,
+    "openrouter_catalog": 175,
+    "without_levels": 211,
     "thinking_off": 4
   },
   "rows": {
@@ -158,6 +158,15 @@
       "source": "openrouter_catalog"
     },
     "asari/deepseek-v4.1-flash-1017": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "gateway"
+    },
+    "asari/deepseek-v4.1-flash-1017-flex": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -891,13 +900,6 @@
       ],
       "source": "openrouter_catalog"
     },
-    "openai/gpt-5-pro": {
-      "supportsEffort": true,
-      "supportedEffortLevels": [
-        "high"
-      ],
-      "source": "openrouter_catalog"
-    },
     "openai/gpt-5.1": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -1273,6 +1275,17 @@
       ],
       "source": "openrouter_catalog"
     },
+    "openai/gpt-6.3-astra": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
     "openai/gpt-oss-120b": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -1513,14 +1526,6 @@
         "max"
       ],
       "source": "gateway"
-    },
-    "tencent/hy3": {
-      "supportsEffort": true,
-      "supportedEffortLevels": [
-        "low",
-        "high"
-      ],
-      "source": "openrouter_catalog"
     },
     "tencent/hy4": {
       "supportsEffort": true,

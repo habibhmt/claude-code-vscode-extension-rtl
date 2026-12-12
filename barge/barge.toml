@@ -44,7 +44,7 @@ total = 0   # از dsh-side-panel/cost-log.js:294
 unknown = 0   # از dsh-side-panel/cost-log.js:295
 
 [darvaze]
-CATALOGUE_TTL = 3600   # از abzar/darvaze/scripts/opencode_gateway.py:106
+CATALOGUE_TTL = 3600   # از abzar/darvaze/scripts/opencode_gateway.py:112
 PREFIX = "claude-oc-"   # از abzar/darvaze/scripts/opencode_gateway.py:64
 UPSTREAM = "https://opencode.ai/inference/go"   # از abzar/darvaze/scripts/opencode_gateway.py:63
 

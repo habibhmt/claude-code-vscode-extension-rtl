@@ -101,6 +101,12 @@ MESSAGE_TIMEOUT = int(os.environ.get('OPENCODE_GATEWAY_TIMEOUT', '180'))
 # بعد از آن استریم تا ۱۸۰ ثانیه آزاد است. count_tokens دست‌نخورده می‌ماند.
 FIRST_BYTE_TIMEOUT = int(os.environ.get('OPENCODE_GATEWAY_FIRST_BYTE', '45'))
 RETRY_PAUSE = float(os.environ.get('OPENCODE_GATEWAY_RETRY_PAUSE', '1.5'))
+# صفِ هم‌زمانی (۱۲ دسامبر ۲۰۲۶): Asari با دو درخواستِ سنگینِ Claude Code سیر
+# می‌شد و ۲۴۱ خطای ۴۲۹ در ۹۰ دقیقه داد. سقف از «max_concurrent» همان بلوکِ
+# providers.toml می‌آید (عددِ ثابت در کد نداریم)؛ نبودنش ⇒ بی‌سقف، مثلِ قبل.
+QUEUE_WAIT = float(os.environ.get('OPENCODE_GATEWAY_QUEUE_WAIT', '30'))
+RETRY_429_MAX = int(os.environ.get('OPENCODE_GATEWAY_429_RETRIES', '2'))
+RETRY_429_WAIT_MAX = float(os.environ.get('OPENCODE_GATEWAY_429_WAIT_MAX', '5'))
 ALARM_STATUSES = {401, 402, 403, 429, 500, 502, 503, 504}
 OPENROUTER_URL = 'https://openrouter.ai/api/v1/models?endpoints=/api/v1/messages'
 CATALOGUE_TTL = 3600
@@ -822,6 +828,84 @@ def is_timeout(error):
     return 'timed out' in str(error)
 
 
+_SLOT_LOCK = threading.Lock()
+_SLOTS = {}
+
+
+def upstream_ceiling(provider):
+    """سقفِ درخواست‌های هم‌زمانِ یک پرووایدر از providers.toml؛ ۰ = بی‌سقف.
+
+    عدد در کد نیست: همان بلوکِ پرووایدر کلیدِ max_concurrent را دارد و پرووایدرِ
+    تازه فقط با یک خط در TOML همان رفتار را می‌گیرد (قاعدهٔ ۲۵ نوامبر).
+    """
+    v = (pishfarz_ha().get(provider) or {}).get('max_concurrent')
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return 0
+    return int(v) if v > 0 else 0
+
+
+def upstream_slot(provider):
+    """(سمفور، سقف) — سمفورِ None یعنی این پرووایدر صف ندارد.
+
+    سمفور به ازای (پرووایدر، سقف) کش می‌شود تا تغییرِ TOML سقفِ تازه بگیرد،
+    نه سمفورِ کهنه با شمارندهٔ قبلی.
+    """
+    n = upstream_ceiling(provider)
+    if n <= 0:
+        return None, 0
+    key = (provider, n)
+    with _SLOT_LOCK:
+        sem = _SLOTS.get(key)
+        if sem is None:
+            sem = threading.BoundedSemaphore(n)
+            _SLOTS[key] = sem
+    return sem, n
+
+
+def retry_after_seconds(response, default=1.0):
+    """عددِ Retry-Afterِ بالادست؛ نبود/نامعتبر ⇒ default. سقفِ منفی نداریم."""
+    try:
+        raw = (response.headers or {}).get('Retry-After')
+    except (AttributeError, TypeError):
+        raw = None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        value = default
+    return max(0.0, value)
+
+
+class _SlotResponse:
+    """پاسخِ بالادست که با بسته‌شدنش (پایانِ استریم یا خطا) جای صف آزاد می‌شود.
+
+    فقط یک پوشش است: هر صفتی به همان پاسخِ اصلی می‌رود؛ تفاوتش این است که
+    except/finallyِ سراسری لازم نیست و هیچ مسیرِ بازگشتی جای صف را جا نمی‌گذارد.
+    """
+
+    def __init__(self, response, release):
+        self._response = response
+        self._release = release
+        self._done = False
+
+    def __getattr__(self, name):
+        return getattr(self._response, name)
+
+    def __enter__(self):
+        self._response.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            return self._response.__exit__(*exc)
+        finally:
+            self.release()
+
+    def release(self):
+        if not self._done:
+            self._done = True
+            self._release()
+
+
 def open_upstream(request, timeout):
     """باز کردنِ درخواست، با یک تلاشِ مجدد اگر پیش از رسیدنِ هر بایتی شکست خورد.
 
@@ -925,9 +1009,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def reply(self, status, body, ctype='application/json'):
+    def reply(self, status, body, ctype='application/json', headers=None):
         self.send_response(status)
         self.send_header('Content-Type', ctype)
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Connection', 'close')
         self.end_headers()
@@ -1074,12 +1160,58 @@ class Handler(http.server.BaseHTTPRequestHandler):
         request = urllib.request.Request(
             target, data=json.dumps(body, ensure_ascii=False).encode(),
             headers=headers, method='POST')
+        # صفِ هم‌زمانی: پیش از باز کردنِ استریم، جای خالی می‌گیریم و تا پایانِ
+        # همان پاسخ نگه می‌داریم. صبرِ بی‌جا ⇒ ۴۲۹ِ صدادار با Retry-After،
+        # نه صفِ بی‌پایان (۱۲ دسامبر ۲۰۲۶).
+        sem, ceiling = upstream_slot(provider)
+        slot_released = [False]
+
+        def release_slot():
+            if sem is not None and not slot_released[0]:
+                slot_released[0] = True
+                sem.release()
+
+        if sem is not None and not sem.acquire(timeout=QUEUE_WAIT):
+            note({'time_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                  'provider': provider, 'work_type': work_type, 'model': sent,
+                  'requested': original_model, 'status': 429,
+                  'session_id': session_id, 'session_source': session_source,
+                  'client_harness': client_harness, 'masir_workspace': masir_workspace,
+                  'app': app, 'request_bytes': size,
+                  'duration_ms': round((time.monotonic() - started) * 1000),
+                  'attempts': 0, 'error': 'queue_wait_timeout',
+                  'end_reason': 'failed'})
+            set_status(provider, 429, 'صفِ همان پرووایدر پر بود')
+            return self.reply(429, json.dumps({'type': 'error', 'error': {
+                'type': 'rate_limit_error',
+                'message': f'صفِ {provider} تا {QUEUE_WAIT:.0f} ثانیه جای خالی نداشت؛ '
+                           f'دوباره تلاش کن.'}}, ensure_ascii=False).encode(),
+                headers={'Retry-After': '2'})
         # دو مرحله‌ای: بایتِ اول ۴۵ ثانیه، استریمِ بعد از آن ۱۸۰. count_tokens
         # دست‌نخورده می‌ماند (شرطِ ناظر-۱۳۶، ۱۵:۱۰).
         first_byte_cap = MESSAGE_TIMEOUT if count_tokens_call else FIRST_BYTE_TIMEOUT
         try:
             response, attempts = open_upstream(request, first_byte_cap)
+            if ceiling:
+                # ۴۲۹ِ بالادست: تا دو بار، با همان عددی که خودشان در Retry-After
+                # می‌دهند. پیش از این، پاسخِ ۴۲۹ بی‌درنگ به کلاینت می‌رفت و
+                # Claude Code پشتِ‌سرهم دوباره می‌زد (۲۴۱ خطا در ۹۰ دقیقه).
+                tries = 0
+                while (getattr(response, 'status', None) == 429
+                       and tries < RETRY_429_MAX):
+                    wait_s = retry_after_seconds(response, 1.0)
+                    if wait_s > RETRY_429_WAIT_MAX:
+                        break
+                    try:
+                        response.close()
+                    except OSError:
+                        pass
+                    time.sleep(wait_s)
+                    response, attempts = open_upstream(request, first_byte_cap)
+                    tries += 1
+                attempts += tries
         except (TimeoutError, OSError, urllib.error.URLError) as error:
+            release_slot()
             elapsed = round((time.monotonic() - started) * 1000)
             if is_timeout(error):
                 # `session_id` هم نوشته می‌شود: ردیفِ تایم‌اوت هم باید بداند مالِ کدام
@@ -1113,6 +1245,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'type': 'api_error',
                 'message': f'ارتباط با سرویسِ {provider} برقرار نشد (دو بار تلاش شد): '
                            f'{str(error)[:160]}'}}, ensure_ascii=False).encode())
+        if sem is not None:
+            # جای صف با بسته‌شدنِ همین پاسخ آزاد می‌شود (بی هیچ مسیرِ فراموش‌شده).
+            response = _SlotResponse(response, release_slot)
         spend = None
         asari_usage = {}
         pending = b''
@@ -1137,6 +1272,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 headers_sent = True
                 self.send_response(status)
                 self.send_header('Content-Type', response.headers.get('Content-Type', 'application/json'))
+                # Retry-Afterِ بالادست را نگه می‌داریم: کلاینت (Claude Code) با
+                # همان فاصله صبر می‌کند، نه با تلاشِ پشتِ‌سرهم (۱۲ دسامبر ۲۰۲۶).
+                ra = response.headers.get('Retry-After')
+                if ra:
+                    self.send_header('Retry-After', ra)
                 self.send_header('Connection', 'close')
                 self.end_headers()
 
@@ -1228,6 +1368,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             spend = asari_spend(sent, asari_usage)
         if spend is None and status == 200:
             spend = spend_from(whole, provider)
+        try:
+            # Asari روی ۲۰۰ هدرِ X-Serving-Request-Id می‌دهد و روی ۴۲۹ فقط
+            # X-Request-Id؛ هر دو نگه داشته می‌شود تا پشتیبانی بتواند پیگیری کند.
+            upstream_id = ((response.headers or {}).get('X-Serving-Request-Id')
+                           or (response.headers or {}).get('X-Request-Id'))
+        except AttributeError:
+            upstream_id = None
         t_end = time.monotonic()
         wait_ms = round(((first_byte or t_end) - started) * 1000)
         stream_ms = round((t_end - (first_byte or t_end)) * 1000)
@@ -1245,6 +1392,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                # «جمع = کل» واقعاً چیزی را بسنجد (خرابکاریِ اولش کور بود).
                'duration_ms': round((t_end - t0) * 1000),
                'attempts': attempts}
+        # شناسهٔ درخواستِ خودِ Asari (srv-…): پشتیبانیِ آن‌ها برای پیگیری همین را
+        # می‌خواهد؛ پیش از این ذخیره نمی‌شد (۱۲ دسامبر ۲۰۲۶).
+        if upstream_id:
+            row['upstream_request_id'] = upstream_id
         # تعریف ۴۹ حالتِ ۴: ردیفی که ۲۰۰ گرفت ولی مصرف ندارد، باید **علتِ صریح**
         # داشته باشد، نه «نامعلوم». سه فیلد، همه اندازه‌گیری‌شده — نه حدس.
         row['stream_bytes'] = len(whole)

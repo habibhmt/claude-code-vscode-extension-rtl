@@ -974,11 +974,12 @@ def main(argv):
             'month_cost_list': stats['month_asari']['cost_list'],
             'unpriced_rows': stats['asari_all']['unpriced'],
             'no_token_rows': stats['asari_all']['no_tokens'],
-            'coverage': 'gateway_only',
-            'missing_harnesses': ['dsh', 'codex'],
-            'note': 'مصرفِ مسیرِ مستقیمِ DSH/Codex در این عدد نیست؛ '
-                    'فقط ردیف‌های دروازه شمرده می‌شوند. ردیف‌های بی‌توکن '
-                    'با $۰ حساب می‌شوند؛ مانده سقفِ خوش‌بینانه است.',
+            'coverage': 'gateway+dsh_session',
+            'missing_harnesses': ['codex'],
+            'note': 'مصرفِ مستقیمِ DSH (opencode-go و asari) از لاگِ سشن‌ها با '
+                    'Doc/abzar/dsh_usage_sync.py به usage.jsonl می‌آید؛ Codexِ مستقیم '
+                    'هنوز در این عدد نیست. ردیف‌های بی‌توکن با $۰ حساب می‌شوند؛ '
+                    'مانده سقفِ خوش‌بینانه است.',
         },
         'opencode': detail,
         'attribution': {

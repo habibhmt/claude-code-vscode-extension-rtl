@@ -32,8 +32,8 @@ let credit: [String: Any] = [
     "today_cost_list": 3.910856,
     "month_requests": 1129,
     "month_cost_list": 5.897776,
-    "coverage": "gateway_only",
-    "missing_harnesses": ["dsh", "codex"],
+    "coverage": "gateway+dsh_session",
+    "missing_harnesses": ["codex"],
     "unpriced_rows": 6,
     "no_token_rows": 6,
 ]
@@ -51,8 +51,8 @@ check("مانده ۹۴٫۰۹۶۱۸۸",
 check("درصدِ مصرف ۵٫۹۰۳۸۱۲",
       abs((snap?.usedPercent ?? 0) - 5.903812) < 1e-9,
       String(describing: snap?.usedPercent))
-check("پوشش gateway_only", snap?.coverage == "gateway_only", String(describing: snap?.coverage))
-check("هارنس‌های غایب dsh/codex", snap?.missing == ["dsh", "codex"], String(describing: snap?.missing))
+check("پوشش gateway+dsh_session", snap?.coverage == "gateway+dsh_session", String(describing: snap?.coverage))
+check("هارنس‌های غایب codex", snap?.missing == ["codex"], String(describing: snap?.missing))
 check("ردیفِ بی‌توکن ۶", snap?.noTokenRows == 6, String(describing: snap?.noTokenRows))
 check("ردیفِ بی‌قیمت ۶", snap?.unpricedRows == 6, String(describing: snap?.unpricedRows))
 check("متنِ پوشش no-token دارد",
@@ -68,7 +68,7 @@ writeSummary([
     "updated": "2026-12-10T00:00:00Z",
     "asari_credit": [
         "credit_total": 100.0, "credit_used_gateway": 1.0, "credit_remaining_gateway": 99.0,
-        "coverage": "gateway_only", "missing_harnesses": [String](),
+        "coverage": "gateway+dsh_session", "missing_harnesses": [String](),
         "unpriced_rows": 3, "no_token_rows": 1,
     ],
 ])

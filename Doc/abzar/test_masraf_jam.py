@@ -186,8 +186,8 @@ def main():
               abs((ac.get('credit_remaining_gateway') or 0) - (100.0 - expected_asari)) < 1e-9,
               str(ac.get('credit_remaining_gateway')))
         check('پوشش صادق است',
-              ac.get('coverage') == 'gateway_only'
-              and ac.get('missing_harnesses') == ['dsh', 'codex']
+              ac.get('coverage') == 'gateway+dsh_session'
+              and ac.get('missing_harnesses') == ['codex']
               and 'DSH' in (ac.get('note') or ''),
               json.dumps(ac, ensure_ascii=False)[:200])
         check('ردیفِ بی‌توکن جدا شمرده شد',

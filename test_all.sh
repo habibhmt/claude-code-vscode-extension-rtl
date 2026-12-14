@@ -121,6 +121,7 @@ run "masraf jam" /opt/homebrew/bin/python3 Doc/abzar/test_masraf_jam.py
 run "manba vahid" python3 Doc/abzar/test_manba_vahid.py
 run "cost panel" node dsh-side-panel/test/cost.test.mjs
 run "dsh yaml" python3 Doc/abzar/chek_dsh_yaml.py
+run "dsh usage sync" /opt/homebrew/bin/python3 Doc/abzar/test_dsh_usage_sync.py
 run "usage menubar" bash apps/claude-usage/swift/tests/run_menubar.sh
 run "asari tab" bash apps/claude-usage/swift/tests/run_asari.sh
 

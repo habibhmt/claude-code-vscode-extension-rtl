@@ -139,4 +139,62 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
       await browser.close()
     }
   })
+
+  test('کروم: منوی انتخاب مدل در راست‌به‌چپ از لبهٔ چپِ صفحه بیرون نمی‌زند', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 985, height: 739 } })
+      // همان هندسهٔ منوی واقعیِ DSH 0.3.0 (ModelSelect.module.css): لبهٔ راست
+      // به دکمهٔ مدل anchor است و left:12px هم دارد؛ محتوا ۴۲۰px عرض می‌خواهد.
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on"><head><style>' +
+        ':root{--dsh-frame-overlay-top:12px}' +
+        'body{margin:0;width:985px;height:739px;position:relative}' +
+        '#trigger{position:absolute;left:180px;bottom:92px;width:230px;height:28px;anchor-name:--dsh-model-test;display:flex;align-items:center}' +
+        '#menu{box-sizing:border-box;position:fixed;position-anchor:--dsh-model-test;top:max(12px,var(--dsh-frame-overlay-top,12px));left:12px;right:anchor(right);bottom:calc(anchor(top) + 8px);align-self:safe end;justify-self:safe end;margin:0;display:flex;flex-direction:column;width:fit-content;height:fit-content;min-width:min(240px,calc(100vw - 24px));max-width:min(420px,calc(100vw - 24px));max-height:min(360px,calc(100dvh - 96px));overflow:hidden;padding:4px;background:#222;color:#fff}' +
+        '#long{width:420px;white-space:nowrap}' +
+        '</style></head><body><button id="trigger">DeepSeek V4.1 Flash 1214 · Asari High</button>' +
+        '<div id="menu" data-model-menu=""><div id="long">DeepSeek: DeepSeek V4.1 Flash 1214 · Featherless</div></div></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      const got = await page.evaluate(() => {
+        const r = document.getElementById('menu').getBoundingClientRect()
+        return { left: r.left, right: r.right, width: r.width, dir: getComputedStyle(document.getElementById('menu')).direction }
+      })
+      assert.ok(got.left >= 12 - 0.5, 'لبهٔ چپِ منو داخل صفحه است: ' + got.left)
+      assert.ok(got.right <= 985 - 12, 'لبهٔ راست هم داخل صفحه است: ' + got.right)
+      assert.equal(got.dir, 'rtl', 'چیدمانِ داخلِ منو راست‌به‌چپ مانده')
+    } finally {
+      await browser.close()
+    }
+  })
+
+  test('کروم: کادرِ سؤال و جوابِ ثبت‌شده بعد از پاسخ، به لبهٔ راست می‌چسبد نه وسط صفحه', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 985, height: 739 } })
+      // هندسهٔ واقعیِ QuestionReplyView.module.css در DSH 0.3.0: ردیف flex column
+      // با align-items: flex-end است (در rtl یعنی چپ) و chat-fit سقفِ ۸۲٪ به ردیف می‌دهد.
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-dsh-rtl-chatfit="on"><head><style>' +
+        'body{margin:0;width:985px;font:14px system-ui}' +
+        '#content{box-sizing:border-box;width:937px;margin:0 24px}' +
+        '[data-question-reply]{display:flex;flex-direction:column;align-items:flex-end;gap:6px}' +
+        '.bubbleWidth{max-width:min(calc(var(--dsh-chat-content-width,748px)*0.702),82%);min-width:0}' +
+        '.bubble{text-align:left;overflow-wrap:anywhere;background:#333;border-radius:16px;padding:12px 16px}' +
+        '.actions{height:28px}' +
+        '</style></head><body><div id="content" data-conversation-content><div id="qrow" class="X1_row" data-question-reply="call-1">' +
+        '<div id="bubbleWidth" class="X1_bubbleWidth"><div id="bubble" class="X1_bubble">' +
+        '<dl><dt>منظورت کدام «وسط صفحه» بودن است؟</dt><dd>افقی وسط صفحه است</dd></dl></div></div>' +
+        '<div id="actions" class="X1_actions"><span>00:02</span></div></div></div></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      const got = await page.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect()
+        const content = r('#content'), bubble = r('#bubble'), row = r('#qrow')
+        return { contentRight: content.right, bubbleRight: bubble.right, bubbleLeft: bubble.left, rowRight: row.right, rowLeft: row.left, rowAlign: getComputedStyle(document.getElementById('qrow')).alignItems }
+      })
+      assert.ok(Math.abs(got.bubbleRight - got.contentRight) <= 1, 'کادرِ سؤال و جواب باید به لبهٔ راست چسبیده باشد: ' + got.bubbleRight + ' از ' + got.contentRight)
+      assert.ok(['flex-start', 'flow-start'].includes(got.rowAlign), 'ردیف در راست‌به‌چپ به سمتِ راست تراز شده: ' + got.rowAlign)
+      assert.ok(got.bubbleLeft > got.rowLeft + 50, 'کادر وسطِ صفحه نمانده: ' + got.bubbleLeft + '…' + got.bubbleRight)
+    } finally {
+      await browser.close()
+    }
+  })
 }

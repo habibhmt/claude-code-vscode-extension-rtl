@@ -78,6 +78,10 @@ test('کنارِ هر گزینه: قیمت، کش‌نخوردنِ قرمز، ا
   const label1 = q('o1').querySelector('.mh-ml')
   assert.ok(label1, 'ردیف رندر نشد')
   assert.equal(label1.className, 'mh-ml mh-ml-block', 'ردیف دوخطی نیست')
+  // راست‌به‌چپِ صفحه نباید خط‌های انگلیسیِ نام/مشخصات را از اول ببُرد
+  assert.equal(q('o1').querySelector('.mh-ml-name').getAttribute('dir'), 'auto', 'نام جهتِ خودش را از متن نمی‌گیرد')
+  assert.equal(q('o1').querySelector('.mh-ml-spec').getAttribute('dir'), 'auto', 'مشخصات جهتِ خودش را از متن نمی‌گیرد')
+  assert.equal(q('o3').querySelector('.mh-chip').getAttribute('dir'), 'auto', 'نشانِ عوض‌کردن جهتِ خودش را از متن نمی‌گیرد')
   assert.match(q('o1').textContent, /in \$0\.1\/M · out \$0\.5\/M · cache \$0\.0025\/M/)
   // قالبِ عدد همان `_andaze` دروازه: ۱٬۰۴۸٬۵۷۶ ⇒ «1.05M» (ناظر-۱۳۶ این اختلاف را گرفت)
   assert.match(q('o1').querySelector('.mh-ml-spec').textContent, /ctx 1\.05M · max 32\.8K/)

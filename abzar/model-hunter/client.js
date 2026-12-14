@@ -432,7 +432,7 @@ window.__ModuleLoader__.load({
       const data = usePicker(sid, props.placement === 'trigger' ? 60000 : 20000)
       const item = data && data.items ? data.items[key] : null
       const name = model.name || model.id
-      if (!item || props.placement === 'menu') return h('span', { className: 'mh-ml' }, name)
+      if (!item || props.placement === 'menu') return h('span', { className: 'mh-ml', dir: 'auto' }, name)
       const missRed = item.missPct != null && item.missPct > 2
       if (props.placement === 'trigger') {
         return h('span', { className: 'mh-ml', title: 'هر پیامِ همین چت ≈ ' + money(item.warm) },
@@ -453,10 +453,13 @@ window.__ModuleLoader__.load({
       // و زیرش یک خطِ مشخصات. نشان‌های قیمت/کش/ارزان‌ترین از ردیف برداشته شد و در
       // title ماند؛ تنها هشدارِ باقی‌مانده «عوض کنی» است — خواستهٔ ۱۵ نوامبرِ حبیب.
       const spec = specOf(item, model.contextWindow)
+      // dir="auto": در صفحهٔ راست‌به‌چپ، خط‌های انگلیسیِ نام و مشخصات جهتِ خودشان
+      // را از متن می‌گیرند تا «...» از اولِ خط نبُرد (in $…/M · out $…/M)؛ نشانِ
+      // فارسیِ «عوض کنی» راست‌به‌چپ می‌ماند.
       return h('span', { className: 'mh-ml mh-ml-block', title: tip },
-        h('span', { className: 'mh-ml-name' }, name),
-        spec ? h('span', { className: 'mh-ml-spec' }, spec) : null,
-        extra != null && extra >= 0.01 ? h('span', { className: 'mh-chip ' + (extra >= 0.05 ? 'mh-red' : 'mh-amber') }, 'عوض کنی: ' + money(item.cold)) : null)
+        h('span', { className: 'mh-ml-name', dir: 'auto' }, name),
+        spec ? h('span', { className: 'mh-ml-spec', dir: 'auto' }, spec) : null,
+        extra != null && extra >= 0.01 ? h('span', { className: 'mh-chip ' + (extra >= 0.05 ? 'mh-red' : 'mh-amber'), dir: 'auto' }, 'عوض کنی: ' + money(item.cold)) : null)
     }
 
     function ModelSummary(props) {

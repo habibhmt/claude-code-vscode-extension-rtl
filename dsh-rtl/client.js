@@ -1467,6 +1467,14 @@ html[data-dsh-rtl="on"] [class*="userStack"] {
   align-items: flex-start !important;
 }
 
+/* کادرِ «سؤال و جوابِ ثبت‌شده» (QuestionReplyView.tsx): خودِ DSH روی این
+   ردیف align-items: flex-end می‌گذارد؛ در راست‌به‌چپ یعنی لبهٔ چپ و همراهِ
+   max-width: 82% ِ chat-fit کادر را افقی وسطِ صفحه می‌نشاند (عکسِ ۰۰:۰۲).
+   با flex-start ردیف به لبهٔ راست می‌چسبد، مثل پیامِ خودِ کاربر.          */
+html[data-dsh-rtl="on"] [data-question-reply] {
+  align-items: flex-start !important;
+}
+
 /* دیفِ فایل‌ها (کارتِ فایل‌های تغییرکرده و پیش‌نمایشِ شناورش): هر خط یک
    شبکهٔ چهارستونی است — شمارهٔ خطِ قبل، شمارهٔ خطِ بعد، علامت، متن. در
    راست‌به‌چپ ستون‌ها از راست چیده می‌شوند و شماره‌ها می‌افتند سمتِ راست؛
@@ -1715,6 +1723,17 @@ html[data-dsh-rtl-chatfit="on"] [data-conversation-content]:not([class*="_embedd
 /* --- نشانی‌ها ترتیبِ خواندنِ خودشان را نگه می‌دارند -------------------- */
 html[data-dsh-rtl="on"] a[href] {
   unicode-bidi: isolate;
+}
+
+/* --- منوی انتخاب مدل (DSH 0.3.0): از لبهٔ چپِ صفحه بیرون نزند ----------- *
+ * خودِ منو با position-anchor لبهٔ راستش را به دکمهٔ مدل می‌بندد و در همان
+ * حال left:12px را هم دارد. در LTR مرورگر left را برنده می‌کند، ولی با
+ * direction:rtl راست برنده می‌شود؛ منوی ۴۲۰px از لبهٔ چپِ صفحه بیرون می‌زد
+ * و متن‌ها نصفه دیده می‌شدند (عکسِ ۲۳:۴۲). مثل حالتِ LTR، left را ثابت
+ * می‌کنیم و right را auto. چیدمانِ داخلِ منو دست‌نخورده می‌ماند.        */
+html[data-dsh-rtl="on"] [data-model-menu] {
+  left: 12px !important;
+  right: auto !important;
 }
 
 /* --- ۵) صفحهٔ تنظیمات ---------------------------------------------- */

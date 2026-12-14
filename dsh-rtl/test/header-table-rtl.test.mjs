@@ -1,0 +1,142 @@
+/**
+ * آزمونِ دو به‌هم‌ریختگیِ دسامبر ۲۰۲۶ در راست‌به‌چپِ DSH:
+ *   ۱) جدولِ مارک‌داون که یک کدِ درون‌خطی داشت با قاعدهٔ قدیمیِ
+ *      «table:has(code)» چپ‌به‌راست می‌شد و ستونِ «#» می‌رفت سمتِ چپ.
+ *   ۲) عنوانِ انگلیسیِ نوارِ بالا در <nav> بود و englishBlockPass کنارش
+ *      می‌گذاشت؛ direction ارث‌بریِ rtl عنوان را از ته می‌برید. حالا هر
+ *      عنوان با dir="auto" جهتِ خودش را از محتوایش می‌گیرد.
+ *   ۳) dsh-nav عنوانِ چت را دوباره کنار عنوانِ خودِ DSH می‌گذاشت؛ ردیفِ
+ *      تکراری باید پنهان شود.
+ *
+ * لایهٔ ۱ ساختاری است (بی‌مرورگر) و لایهٔ ۲ روی کرومِ واقعی از راهِ
+ * playwright اندازه می‌گیرد. نبودِ کروم ⇒ فقط لایهٔ ۲ skip می‌شود.
+ */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
+const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+const navSource = readFileSync(new URL('../../dsh-nav/client.js', import.meta.url), 'utf8')
+const NEWLINE_BACKTICK = String.fromCharCode(10, 96)
+
+function pluginCss() {
+  const start = source.indexOf('const CSS = `')
+  assert.ok(start > 0, 'بلوکِ CSS در client.js هست')
+  const end = source.indexOf(NEWLINE_BACKTICK, start)
+  assert.ok(end > start, 'بلوکِ CSS بسته می‌شود')
+  return source.slice(start + 'const CSS = `'.length, end)
+}
+
+function stripComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '')
+}
+
+/** رشتهٔ STYLE و STYLE_COMPAT را از خودِ dsh-nav/client.js می‌خواند. */
+function navStyles() {
+  const line = navSource.split('\n').find(l => l.trim().startsWith('const STYLE = '))
+  assert.ok(line, 'STYLE در dsh-nav هست')
+  const style = new Function('return ' + line.trim().slice('const STYLE = '.length))()
+  const a = navSource.indexOf('const STYLE_COMPAT = [')
+  const b = navSource.indexOf(".join('\\n')", a)
+  assert.ok(a > 0 && b > a, 'STYLE_COMPAT در dsh-nav هست')
+  const compat = new Function('return ' + navSource.slice(a + 'const STYLE_COMPAT = '.length, b + ".join('\\n')".length))()
+  return { style, compat }
+}
+
+test('CSS: قاعدهٔ پهنِ table:has(code) رفته و بلوکِ کدِ واقعی چپ‌به‌راست می‌ماند', () => {
+  const css = stripComments(pluginCss())
+  assert.doesNotMatch(css, /table\s*:\s*has\(\s*code\s*\)/i, 'هیچ قاعده‌ای نباید جدولِ دارای کدِ درون‌خطی را عوض کند')
+  assert.doesNotMatch(css, /table[^{}]*direction\s*:\s*ltr/i, 'هیچ جدولی نباید چپ‌به‌راست شود')
+  assert.match(css, /\.md-code-block\b/, 'بلوکِ کدِ فعلیِ DSH (کلاسِ .md-code-block) هدف گرفته می‌شود')
+  assert.match(css, /html\[data-dsh-rtl-plaintext="on"\] table\s*\{[^}]*direction:\s*rtl/s, 'جدول‌ها در جهتِ صفحه می‌مانند')
+})
+
+test('کد: پاسِ جهتِ عنوان‌های نوارِ بالا به alignPass وصل است و پاک هم می‌شود', () => {
+  assert.match(source, /const HEADER_TITLE = '\[class\$="_crumb"\], \[class\$="_crumbCurrent"\], \.dsh-nav-title'/, 'فقط عنوان‌های نوارِ بالا هدف‌اند')
+  const ltr = source.slice(source.indexOf('function ltrPass()'), source.indexOf('function clearAlignPass()'))
+  assert.match(ltr, /headerDirPass\(\)/, 'ltrPass هر بار جهتِ عنوان‌ها را می‌سنجد')
+  assert.match(source.slice(source.indexOf('function headerDirPass()'), source.indexOf('function ltrPass()')),
+    /setAttribute\('dir', 'auto'\)/, 'جهت از خودِ متن گرفته می‌شود')
+  const clear = source.slice(source.indexOf('function clearAlignPass()'), source.indexOf('const ROWS = ['))
+  assert.match(clear, /\[data-dsh-rtl-auto\]/, 'خاموش‌کردنِ راست‌به‌چپ نشانه‌های auto را پاک می‌کند')
+})
+
+if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) {
+  test('کروم نیست ⇒ آزمونِ رفتاری رد شد', { skip: true }, () => {})
+} else {
+  const { chromium } = require('playwright')
+
+  test('کروم: جدولِ دارای کدِ درون‌خطی راست‌به‌راست می‌ماند و ستونِ # در راست است', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 500 } })
+      await page.setContent('<!doctype html><html lang="fa" dir="rtl" data-dsh-rtl="on" data-dsh-rtl-code="on" data-dsh-rtl-plaintext="on">' +
+        '<body><table id="t"><thead><tr><th id="h1">#</th><th id="h2">اشکال</th><th id="h3">مدرک</th></tr></thead>' +
+        '<tbody><tr><td>۱</td><td>قیمتِ مدل <code>opencode-go</code> نیست</td><td><code>priced=0</code></td></tr></tbody></table>' +
+        '<div id="block" class="md-code-block"><pre><code>const x = 1</code></pre></div></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      const info = await page.evaluate(() => {
+        const cs = s => getComputedStyle(document.querySelector(s))
+        return {
+          table: cs('#t').direction, tableText: cs('#t').textAlign,
+          codeInTable: cs('#t code').direction,
+          block: cs('#block').direction, blockCode: cs('#block code').direction,
+          h1: document.getElementById('h1').getBoundingClientRect().left,
+          h3: document.getElementById('h3').getBoundingClientRect().left,
+        }
+      })
+      assert.equal(info.table, 'rtl', 'جهتِ جدول باید از صفحه (راست‌به‌چپ) بیاید')
+      assert.ok(['start', 'right'].includes(info.tableText), 'ترازِ جدول راست است: ' + info.tableText)
+      assert.equal(info.codeInTable, 'ltr', 'کدِ درون‌خطی هنوز چپ‌به‌راست است')
+      assert.equal(info.block, 'ltr', 'بلوکِ کد چپ‌به‌راست می‌ماند')
+      assert.equal(info.blockCode, 'ltr')
+      assert.ok(info.h1 > info.h3, 'ستونِ اول (#) در جدولِ راست‌به‌چپ سمتِ راست است')
+    } finally {
+      await browser.close()
+    }
+  })
+
+  test('کروم: dir=auto عنوانِ انگلیسی را ltr و فارسی را rtl می‌کند', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 500 } })
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on"><body><nav class="kiGsTW_crumbs">' +
+        '<span class="kiGsTW_crumbSeg"><span id="en" class="kiGsTW_crumb kiGsTW_crumbCurrent" dir="auto">Remove gateway and fix model and pricing issues</span></span>' +
+        '<span class="kiGsTW_crumbSeg"><span id="fa" class="dsh-nav-title" dir="auto">راست‌چین کردن دیپ سیک</span></span>' +
+        '</nav></body></html>')
+      const got = await page.evaluate(() => ({
+        en: getComputedStyle(document.getElementById('en')).direction,
+        fa: getComputedStyle(document.getElementById('fa')).direction,
+      }))
+      assert.equal(got.en, 'ltr', 'عنوانِ انگلیسی نباید از ته بریده شود')
+      assert.equal(got.fa, 'rtl', 'عنوانِ فارسی باید راست‌به‌چپ بماند')
+    } finally {
+      await browser.close()
+    }
+  })
+
+  test('کروم: عنوانِ تکراریِ خودِ DSH وقتی dsh-nav کنارش است پنهان می‌شود', async () => {
+    const { style, compat } = navStyles()
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 1000, height: 500 } })
+      await page.setContent('<div dir="rtl">' +
+        '<span class="kiGsTW_crumbSeg" id="withNav"><span id="dup" class="kiGsTW_crumb kiGsTW_crumbCurrent">راست‌چین کردن دیپ سیک</span>' +
+        '<div data-slot="conversation.session.header.lineage" style="display:contents"><span class="dsh-nav-root"><span id="navTitle" class="dsh-nav-title">راست‌چین کردن دیپ سیک</span></span></div></span>' +
+        '<span class="kiGsTW_crumbSeg" id="alone"><span id="solo" class="kiGsTW_crumb kiGsTW_crumbCurrent">عنوانِ تنها</span></span></div>')
+      await page.addStyleTag({ content: style + '\n' + compat })
+      const got = await page.evaluate(() => ({
+        dup: getComputedStyle(document.getElementById('dup')).display,
+        navTitle: getComputedStyle(document.getElementById('navTitle')).display,
+        solo: getComputedStyle(document.getElementById('solo')).display,
+      }))
+      assert.equal(got.dup, 'none', 'عنوانِ تکراریِ خودِ اپ پنهان است')
+      assert.notEqual(got.navTitle, 'none', 'عنوانِ ردیفِ dsh-nav پیدا است')
+      assert.notEqual(got.solo, 'none', 'بدونِ dsh-nav عنوانِ خودِ اپ دست‌نخورده می‌ماند')
+    } finally {
+      await browser.close()
+    }
+  })
+}

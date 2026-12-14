@@ -1423,17 +1423,15 @@ html[data-dsh-rtl-code="on"] p:has(> code:only-child) > code {
   display: block;
 }
 
-/* جدولی که کد دارد = بلوکِ کد با ستونِ شمارهٔ خط؛ باید چپ‌به‌راست بماند،
-   وگرنه ستونِ شماره‌ها می‌رود سمتِ راست (حبیب ۱۴ نوامبر: «شماره‌های خط
-   سمتِ راست است، خراب حساب می‌شود»)                                  */
-html[data-dsh-rtl-code="on"] table:has(code),
-html[data-dsh-rtl-code="on"] table:has(code) * {
+/* بلوکِ کدِ فعلیِ DSH یک div با کلاسِ .md-code-block است، نه جدول. قبلاً
+   قاعدهٔ «table:has(code)» هر جدولِ مارک‌داونی را که یک کدِ درون‌خطی داشت
+   هم چپ‌به‌راست می‌کرد؛ در نتیجه ستونِ «#» می‌رفت سمتِ چپ (دسامبر ۲۰۲۶).
+   این‌جا فقط بلوکِ کد واقعی چپ‌به‌راست می‌ماند و جدول‌ها در جهتِ صفحه
+   (راست‌به‌چپ) می‌مانند.                                              */
+html[data-dsh-rtl-code="on"] .md-code-block,
+html[data-dsh-rtl-code="on"] .md-code-block * {
   direction: ltr !important;
   text-align: left !important;
-}
-html[data-dsh-rtl-code="on"] table:has(code) td:first-child,
-html[data-dsh-rtl-code="on"] table:has(code) th:first-child {
-  text-align: right !important;
 }
 
 /* ظرف‌های کد با نام‌های محتمل */
@@ -1513,7 +1511,7 @@ html[data-dsh-rtl-plaintext="on"] input:not([type]) {
   unicode-bidi: plaintext;
   text-align: start !important;
 }
-html[data-dsh-rtl-plaintext="on"] table:not(:has(code)) { direction: rtl; }
+html[data-dsh-rtl-plaintext="on"] table { direction: rtl; }
 html[data-dsh-rtl-plaintext="on"] ul,
 html[data-dsh-rtl-plaintext="on"] ol { padding-inline-start: 1.5em; }
 
@@ -1934,8 +1932,27 @@ html[data-dsh-rtl="on"] a[href] {
        خانهٔ جدولِ بی‌حرف (مثلاً فقط ✅) هم مثلِ سرستونش راست‌چین می‌شود. */
     const LTR_CANDIDATES = 'button, span, a, label, li, summary, [role="status"]';
     const LTR_BLOCKERS = 'button, input, textarea, select, div, p, ul, ol, table, [contenteditable]';
+
+    /* عنوان‌های مسیرِ نوارِ بالای گفتگو (پوشه / چت / ساب‌ایجنت).
+       این‌ها در <nav>‌اند و englishBlockPass عمداً به nav دست نمی‌زند. با
+       direction ارث‌بریِ rtl، عنوانِ انگلیسی از ته بریده می‌شد و «/»ها هم
+       جابه‌جا دیده می‌شدند. هر عنوان جهتِ خودش را از اولین حرفِ قوی بگیرد:
+       فارسی → راست‌به‌چپ (بریدن از چپ)، انگلیسی → چپ‌به‌راست (بریدن از راست). */
+    const HEADER_TITLE = '[class$="_crumb"], [class$="_crumbCurrent"], .dsh-nav-title';
+    function headerDirPass() {
+      const nodes = document.querySelectorAll(HEADER_TITLE);
+      for (let i = 0; i < nodes.length; i += 1) {
+        const el = nodes[i];
+        if (el.hasAttribute('dir') || el.hasAttribute('data-dsh-rtl-auto')) continue;
+        if (!/[A-Za-z\u0600-\u06FF]/.test(el.textContent || '')) continue;
+        el.setAttribute('dir', 'auto');
+        el.setAttribute('data-dsh-rtl-auto', '');
+      }
+    }
+
     function ltrPass() {
       if (!prefs.rtl) return;
+      headerDirPass();
       let touched = 0;
       const nodes = document.querySelectorAll(LTR_CANDIDATES);
       for (let i = 0; i < nodes.length && touched < 300; i += 1) {
@@ -1962,7 +1979,7 @@ html[data-dsh-rtl="on"] a[href] {
       const cells = document.querySelectorAll('td, th');
       for (let i = 0; i < cells.length && touched < 600; i += 1) {
         const el = cells[i];
-        if (el.hasAttribute('data-dsh-rtl-skip') || el.closest('table:has(code)')) continue;
+        if (el.hasAttribute('data-dsh-rtl-skip') || el.closest('.md-code-block')) continue;
         if (!hasNoLetters(el.textContent)) continue;
         if (window.getComputedStyle(el).textAlign === 'right') continue;
         el.style.setProperty('text-align', 'right', 'important');
@@ -2037,6 +2054,11 @@ html[data-dsh-rtl="on"] a[href] {
       for (let i = 0; i < ltr.length; i += 1) {
         ltr[i].removeAttribute('dir');
         ltr[i].removeAttribute('data-dsh-rtl-ltr');
+      }
+      const auto = document.querySelectorAll('[data-dsh-rtl-auto]');
+      for (let i = 0; i < auto.length; i += 1) {
+        auto[i].removeAttribute('dir');
+        auto[i].removeAttribute('data-dsh-rtl-auto');
       }
     }
 

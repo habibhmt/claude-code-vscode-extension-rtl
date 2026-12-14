@@ -598,6 +598,15 @@ window.__ModuleLoader__.load({
           : null)
     }
 
+    /* DSH 0.3.0 در سرصفحهٔ چت عنوانِ خودِ چت را پیش از جای‌خالیِ lineage هم
+       می‌نویسد. NavSegments همین عنوان را داخلِ ردیفِ «پوشه / چت / ساب‌ایجنت»
+       دارد، پس دو بار دیده می‌شد. عنوانِ تکراریِ خودِ اپ را فقط وقتی پنهان
+       کن که ردیفِ ما کنارش نشسته باشد؛ اگر افزونه نباشد چیزی عوض نمی‌شود. */
+    const STYLE_COMPAT = [
+      '[class*="_crumbSeg"]:has(.dsh-nav-root) > [class$="_crumb"],',
+      '[class*="_crumbSeg"]:has(.dsh-nav-root) > [class$="_crumbCurrent"] { display: none !important; }',
+    ].join('\n')
+
     /** استایلِ افزونه را یک بار به صفحه اضافه می‌کند؛ برگشتی هنگامِ برداشتنِ افزونه آن را پاک می‌کند. */
     function installStyles() {
       if (typeof document === 'undefined') return () => {}
@@ -605,7 +614,7 @@ window.__ModuleLoader__.load({
       document.querySelectorAll('style[data-dsh-nav-style]').forEach((old) => { if (old.parentNode) old.parentNode.removeChild(old) })
       const style = document.createElement('style')
       style.setAttribute('data-dsh-nav-style', '')
-      style.textContent = STYLE
+      style.textContent = STYLE + '\n' + STYLE_COMPAT
       document.head.appendChild(style)
       return () => { if (style.parentNode) style.parentNode.removeChild(style) }
     }

@@ -320,6 +320,14 @@ export function isOpenRouterId(id) {
 /** قیمتِ آینه‌ایِ Asari؛ منبعِ اصلی `[asari.models]` در `abzar/darvaze/providers.toml` است. */
 export const ASARI_FALLBACK = {
   'deepseek-v4.1-flash-1017': { in: 0.35, cache: 0.007, out: 1.40 },
+  'deepseek-v4.1-flash-1017-flex': { in: 0.025, cache: 0.00125, out: 0.245 },
+  'deepseek-v4.1-flash-1214': { in: 0.35, cache: 0.007, out: 1.40 },
+}
+
+/** قیمتِ Asari از روی شناسهٔ مدل (با یا بی پیشوندِ asari/)؛ null یعنی «ناشناخته»، نه صفر. */
+export function asariPriceOf(model) {
+  const key = String(model || '').replace(/^asari\//, '')
+  return ASARI_FALLBACK[key] || null
 }
 
 export function asariCost(row, tiers = ASARI_FALLBACK['deepseek-v4.1-flash-1017']) {
@@ -334,18 +342,16 @@ export function asariCost(row, tiers = ASARI_FALLBACK['deepseek-v4.1-flash-1017'
   return Number.isFinite(value) ? value : null
 }
 
-export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthropicPriceOf = () => null, asariPriceOf = () => null) {
+export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthropicPriceOf = () => null, asariPrice = asariPriceOf) {
   const pricedRows = parsed.requests.map((row) => {
     const base = { ...row, promptN: (row.input ?? 0) + (row.cached ?? 0), cachedN: row.cached ?? 0, real: null }
     // Asari شناسهٔ gen-… ندارد؛ قیمت از توکن‌های همین لاگ و جدولِ آینه‌ایِ دروازه.
     const isAsari = row.provider === 'asari'
       || (typeof row.model === 'string' && row.model.startsWith('asari/'))
     if (isAsari) {
-      // مدلِ ناشناختهٔ Asari «نامعلوم» است، نه قیمتِ مدلِ دیگر. پیش‌تر هر مدلِ
-      // ناشناخته بی‌صدا با نرخِ deepseek-v4.1-flash-1017 حساب می‌شد و اگر Asari
-      // مدلِ گران‌تری می‌آورد، هزینه تا ۱۰ برابر کم نشان داده می‌شد (سنجیده ۱۰ دسامبر).
-      const known = typeof row.model === 'string' && row.model.includes('deepseek-v4.1-flash-1017')
-      const tiers = asariPriceOf(row.model) || (known ? ASARI_FALLBACK['deepseek-v4.1-flash-1017'] : null)
+      // مدلِ ناشناختهٔ Asari «نامعلوم» است، نه قیمتِ مدلِ دیگر. جدول سه مدلِ فعلی
+      // (۱۰۱۷، فلکس، ۱۲۱۴) را دارد؛ نبودن در جدول ⇒ null، نه حدسِ نرخ.
+      const tiers = asariPrice(row.model)
       // ردیفِ بی‌توکن (استریمِ قطع‌شده) «$۰٫۰۰» نیست؛ «نامعلوم» است.
       const hasUsage = typeof row.input === 'number' || typeof row.output === 'number'
       const cost = hasUsage ? asariCost(row, tiers) : null

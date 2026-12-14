@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK, asariCost } from '../cost-log.js'
+import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK, asariCost, asariPriceOf, ASARI_FALLBACK } from '../cost-log.js'
 import { chatCost } from '../index.js'
 
 const ev = (type, time, data) => JSON.stringify({ type, time, data })
@@ -91,6 +91,37 @@ assert.equal(unknownSum.unpriceable, 1, 'unknown Asari model must be unknown, no
 // ۲٫۳) کش‌نویسی با قیمتِ ورودی حساب شود (مثلِ دروازه)
 assert.ok(Math.abs(asariCost({ input: 0, cached: 0, written: 1_000_000, output: 0 }) - 0.35) < 1e-12,
   'cache write counts at the input price')
+
+// ۲٫۴) مدل‌های تازهٔ Asari هم قیمت دارند: ۱۲۱۴ و فلکس (۱۴ دسامبر ۲۰۲۶)
+assert.deepEqual(asariPriceOf('deepseek-v4.1-flash-1214'), { in: 0.35, cache: 0.007, out: 1.40 })
+assert.deepEqual(asariPriceOf('asari/deepseek-v4.1-flash-1017-flex'), { in: 0.025, cache: 0.00125, out: 0.245 })
+assert.equal(asariPriceOf('asari/flux-9-unknown'), null)
+assert.ok(Math.abs(asariCost({ input: 1_000_000, cached: 0, output: 0 }, asariPriceOf('deepseek-v4.1-flash-1017-flex')) - 0.025) < 1e-12,
+  'flex input price')
+assert.ok(Math.abs(asariCost({ input: 0, cached: 0, output: 1_000_000 }, asariPriceOf('deepseek-v4.1-flash-1017-flex')) - 0.245) < 1e-12,
+  'flex output price')
+const fresh1214 = parseSessionLog([
+  ev('assistant/message', 4, {
+    turn: 1, step: 1, usage: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 0 },
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'asari',
+      model: 'deepseek-v4.1-flash-1214',
+      replayState: { response: { responseModel: 'deepseek-v4.1-flash-1214' } } } },
+  }),
+].join('\n'))
+const freshSum = summarizeChatCost(fresh1214, () => null)
+assert.equal(freshSum.priced, 1, '1214 is priced without a caller-supplied table')
+assert.equal(freshSum.unpriceable, 0)
+assert.ok(Math.abs(freshSum.total - 0.00105) < 1e-12, '1214: 1000 in + 500 out = $0.00105')
+// ۲٫۵) جدولِ آینه‌ای با منبعش (`[asari.models]` در providers.toml) یکی باشد — جلوی کهنه‌شدن را بگیرد.
+{
+  const toml = fs.readFileSync(new URL('../../abzar/darvaze/providers.toml', import.meta.url), 'utf8')
+  for (const [id, tiers] of Object.entries(ASARI_FALLBACK)) {
+    const block = toml.match(new RegExp('\\[asari\\.models\\."' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\]([^\\[]*)'))
+    assert.ok(block, 'providers.toml has ' + id)
+    const num = key => Number(block[1].match(new RegExp('^' + key + '\\s*=\\s*([0-9.]+)', 'm'))[1])
+    assert.deepEqual(tiers, { in: num('price_in'), cache: num('price_cache'), out: num('price_out') }, id + ' mirrors providers.toml')
+  }
+}
 
 // ۳) دفترِ قیمت: ۴۰۴ ⇒ دوباره؛ ۲۰۰ ⇒ عدد؛ کلید فقط در هدر
 const seen = []

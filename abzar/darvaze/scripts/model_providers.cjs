@@ -90,7 +90,9 @@ function view(filter, root = ROOT) {
   // همیشه روشن‌اند (تیکِ OpenRouter فقط پرووایدرهای اضافیِ همان کاتالوگ را می‌بندد).
   let gatewayRows = [];
   try {
-    const merged = JSON.parse(fs.readFileSync(GATEWAY_MERGED, 'utf8'));
+    // از root بخوان، نه ثابتِ ماژول: وگرنه تابع در پوشهٔ ساختگی آزمون هم
+    // فایلِ زندهٔ .runtime را می‌خواند و آزمون‌پذیر نیست (سنجیده ۱۰ دسامبر).
+    const merged = JSON.parse(fs.readFileSync(path.join(root, '.runtime/opencode-go/merged-models.json'), 'utf8'));
     gatewayRows = (Array.isArray(merged) ? merged : [])
       .filter(m => m && typeof m.id === 'string');
   } catch { /* بی‌فهرست: گروه با صفر ردیف می‌ماند، منو نمی‌شکند */ }

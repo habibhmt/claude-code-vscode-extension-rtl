@@ -52,7 +52,11 @@ SHOMARANDE_HA = [
      # ردیفِ ۲۰۰ِ بی‌توکن (client_gone/stream_error) «بی‌قیمت» نیست؛
      # همان را `بی_usage` می‌شمارد. این گیت فقط ردیفی را می‌گیرد که
      # توکن داشته و با وجودِ آن هزینه‌اش حساب نشده.
-     and (r.get('input') is not None or r.get('output') is not None)),
+     # فقط ردیفِ قطع‌شده (کلاینت رفت / استریم شکست) معاف است. ردیفِ ۲۰۰ با
+     # end_reason="ok" و بی‌توکن یعنی پارسِ usage شکسته و باید قرمز شود
+     # (سوراخِ سنجیده‌شده ۱۰ دسامبر ۲۰۲۶).
+     and ((r.get('input') is not None or r.get('output') is not None)
+          or (r.get('end_reason') or '') not in ('client_gone', 'stream_error'))),
 ]
 
 
@@ -154,7 +158,7 @@ def main():
     if '--json' in args:
         return 1 if kharab else 0
     if not kharab:
-        print('✅ هر چهار شمارنده در دامنهٔ حکم صفر — تعریف ۴۹ برآورده شد')
+        print(f'✅ هر {len(SHOMARANDE_HA)} شمارنده در دامنهٔ حکم صفر — تعریف ۴۹ برآورده شد')
         return 0
     print('❌ تعریف ۴۹ برآورده نشده: ' + ' · '.join(f'{n}={c}' for n, c in kharab))
     return 1

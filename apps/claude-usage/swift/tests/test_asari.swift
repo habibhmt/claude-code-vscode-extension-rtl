@@ -80,6 +80,17 @@ check("متنِ اعتبار شاملِ ۹۴ و ۱۰۰ است",
       (snap?.creditText.contains("94") ?? false) && (snap?.creditText.contains("100") ?? false),
       snap?.creditText ?? "nil")
 
+// خرابکاریِ عمدی ۲ (۱۰ دسامبر): بی‌سقف (credit_total نیست) باید خرج را نشان
+// بدهد، نه «Credit —».
+writeSummary([
+    "updated": "2026-12-10T00:00:00Z",
+    "asari_credit": ["credit_used_gateway": 6.91],
+])
+let noCap = Asari.load()
+check("بی‌سقف ⇒ خرج نمایش داده می‌شود",
+      (noCap?.creditText.contains("used") ?? false) && (noCap?.creditText.contains("6.91") ?? false),
+      noCap?.creditText ?? "nil")
+
 // خرابکاریِ عمدی: بخشِ asari_credit نباشد ⇒ nil، نه صفرِ ساختگی.
 writeSummary(["updated": "2026-12-10T00:00:00Z"])
 check("بی‌بخش ⇒ nil", Asari.load() == nil)

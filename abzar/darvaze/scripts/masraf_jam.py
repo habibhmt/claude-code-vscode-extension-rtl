@@ -636,7 +636,10 @@ def summarize():
                 asari_all['cost_list'] += row.get('cost_list') or 0
                 if ok and not isinstance(row.get('cost_list'), (int, float)):
                     asari_all['unpriced'] += 1
-                    if row.get('input') is None and row.get('output') is None:
+                    # ردیف‌های truth.jsonl کلیدِ tokens_in/tokens_out دارند، نه
+                    # input/output؛ پیش‌تر این شرط همیشه True بود و no_tokens همیشه
+                    # با unpriced برابر می‌شد (سنجیده ۱۰ دسامبر ۲۰۲۶).
+                    if row.get('tokens_in') is None and row.get('tokens_out') is None:
                         asari_all['no_tokens'] += 1
             # اگر ردیفِ OpenRouter قیمتِ تک‌تماس ندارد ولی در provider-attribution هست، همان‌جا پر شود
             if row.get('provider') == 'openrouter':
@@ -690,6 +693,14 @@ def summarize():
                 total['before_app_header'] += 1
             if tehran_month(ts) != month_prefix:
                 continue
+            # Asari سبدِ جداست: نه در ماهِ اوپن‌کد می‌آید، نه در چت‌های او
+            # (سنجیده ۱۰ دسامبر ۲۰۲۶: ردیف‌های asari در month و chats قاطی می‌شدند).
+            if row.get('provider') == 'asari':
+                month_asari['requests'] += 1
+                month_asari['cost_list'] += row.get('cost_list') or 0
+                if ok:
+                    month_asari['ok'] = month_asari.get('ok', 0) + 1
+                continue
             # چت‌ها و فولدرهای اوپن‌روتر جدا از اشتراکِ اوپن‌کد می‌مانند (دو واحدِ جدا)
             if row.get('provider') == 'openrouter':
                 if ok and row.get('model_sent'):
@@ -711,9 +722,6 @@ def summarize():
                 continue
             month['requests'] += 1
             month['cost_list'] += row.get('cost_list') or 0
-            if row.get('provider') == 'asari' and ok:
-                month_asari['requests'] += 1
-                month_asari['cost_list'] += row.get('cost_list') or 0
             # ماهِ «اشتراک» فقط ردیفِ سالمِ خودِ اوپن‌کد: نه خطاها، نه اوپن‌روتر
             # (باگِ ۲۹ نوامبر: month_requests برابرِ کلِ ردیف‌ها بود — ۲۷٬۸۹۷)
             if row.get('provider') == 'opencode' and ok:
@@ -768,6 +776,7 @@ def summarize():
         'month_sub': {'requests': month_sub['requests'],
                       'cost_list': round(month_sub['cost_list'], 6)},
         'month_asari': {'requests': month_asari['requests'],
+                        'ok': month_asari.get('ok', 0),
                         'cost_list': round(month_asari['cost_list'], 6)},
         'asari_all': {**asari_all, 'cost_list': round(asari_all['cost_list'], 6)},
         'or_per_call': or_per_call,
@@ -961,6 +970,7 @@ def main(argv):
             'today_sessions': asari.get('sessions', 0),
             'today_cost_list': asari.get('cost_list', 0.0),
             'month_requests': stats['month_asari']['requests'],
+            'month_ok': stats['month_asari'].get('ok', 0),
             'month_cost_list': stats['month_asari']['cost_list'],
             'unpriced_rows': stats['asari_all']['unpriced'],
             'no_token_rows': stats['asari_all']['no_tokens'],

@@ -76,6 +76,22 @@ const noUsage = parseSessionLog([
 const noUsageSum = summarizeChatCost(noUsage, () => null)
 assert.equal(noUsageSum.unpriceable, 1, 'Asari without tokens is unknown, not $0.00')
 
+// ۲٫۲) مدلِ ناشناختهٔ Asari ⇒ «نامعلوم»، نه قیمتِ مدلِ دیگر (۱۰ دسامبر ۲۰۲۶)
+const unknownModel = parseSessionLog([
+  ev('assistant/message', 3, {
+    turn: 1, step: 1, usage: { inputTokens: 1000, outputTokens: 1000, cacheReadTokens: 0 },
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'asari',
+      model: 'asari/flux-9-unknown',
+      replayState: { response: { responseModel: 'asari/flux-9-unknown' } } } },
+  }),
+].join('\n'))
+const unknownSum = summarizeChatCost(unknownModel, () => null)
+assert.equal(unknownSum.unpriceable, 1, 'unknown Asari model must be unknown, not another model price')
+
+// ۲٫۳) کش‌نویسی با قیمتِ ورودی حساب شود (مثلِ دروازه)
+assert.ok(Math.abs(asariCost({ input: 0, cached: 0, written: 1_000_000, output: 0 }) - 0.35) < 1e-12,
+  'cache write counts at the input price')
+
 // ۳) دفترِ قیمت: ۴۰۴ ⇒ دوباره؛ ۲۰۰ ⇒ عدد؛ کلید فقط در هدر
 const seen = []
 let ready = false

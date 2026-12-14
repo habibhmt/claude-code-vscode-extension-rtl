@@ -60,7 +60,9 @@ def supports_off(raw):
 def inherits_old_flags(row, old):
     """پرچم‌های رفتاریِ کاتالوگِ قدیمی فقط وقتی همان کاتالوگ برای این شناسه ردیف
     دارد — فارغ از نامِ پرووایدر، تا پرووایدرِ تازه هم بی تغییرِ این فایل ارث ببرد."""
-    return bool(old)
+    # پرچم‌ها مالِ مدلِ همان کاتالوگ است؛ ردیفِ OpenRouter نباید بی‌دلیل ارث ببرد
+    # (قیدِ ۱۰ دسامبر: با slim(gid) این ردیف‌ها هم ناخواسته پرچم می‌گرفتند).
+    return bool(old) and row.get('provider') != 'openrouter'
 
 
 def main():
@@ -97,7 +99,11 @@ def main():
             sources['thinking_off'] += 1
         # پرچم‌های رفتاری از کاتالوگِ قدیمی، فقط برای ردیف‌های OpenCode/Asari و فقط
         # اگر مدرکِ بالا دربارهٔ همان کلید چیزی نگفته باشد.
-        old = old_by.get(gid)
+        # کلیدهای کاتالوگِ قدیمی با `slim` ساخته می‌شوند (بی‌پیشوند/بی‌preset)؛
+        # جست‌وجو هم باید با همان کلید باشد. پیش‌تر با شناسهٔ اسلش‌دار جست‌وجو می‌شد
+        # و برای `asari/…` همیشه None برمی‌گشت ⇒ کدِ ارث‌بری مرده بود
+        # (سنجیده ۱۰ دسامبر ۲۰۲۶: ردیفِ Asari صفر پرچمِ رفتاری داشت).
+        old = old_by.get(gid) or old_by.get(slim(gid))
         if inherits_old_flags(row, old):
             for field in ('supportsAdaptiveThinking', 'supportsThinkingOff',
                           'supportsAutoMode', 'supportsFastMode'):

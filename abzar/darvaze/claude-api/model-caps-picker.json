@@ -1,10 +1,10 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
-  "gateway_rows": 413,
-  "with_effort": 202,
+  "gateway_rows": 417,
+  "with_effort": 206,
   "sources": {
-    "gateway": 27,
-    "openrouter_catalog": 175,
+    "gateway": 28,
+    "openrouter_catalog": 178,
     "without_levels": 211,
     "thinking_off": 4
   },
@@ -164,9 +164,22 @@
         "high",
         "max"
       ],
-      "source": "gateway"
+      "source": "gateway",
+      "supportsAdaptiveThinking": true,
+      "supportsThinkingOff": true,
+      "supportsAutoMode": true,
+      "supportsFastMode": false
     },
     "asari/deepseek-v4.1-flash-1017-flex": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "gateway"
+    },
+    "asari/deepseek-v4.1-flash-1214": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -324,6 +337,15 @@
       "source": "openrouter_catalog"
     },
     "deepseek/deepseek-v4.1-flash-1017:tee": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
+    "deepseek/deepseek-v4.1-flash-1214": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -1728,6 +1750,15 @@
       ],
       "source": "openrouter_catalog"
     },
+    "z-ai/glm-5.3:free": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
     "z-ai/glm-5.4": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -1955,6 +1986,15 @@
       "source": "openrouter_catalog"
     },
     "~z-ai/glm-latest": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "openrouter_catalog"
+    },
+    "~z-ai/glm-latest:free": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",

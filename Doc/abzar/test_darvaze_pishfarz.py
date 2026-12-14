@@ -75,8 +75,9 @@ def main():
     finally:
         g.read_key = asl_key
     rows_asari = g.asari_catalogue()
-    # ۱۲ دسامبر ۲۰۲۶: تیرِ فلکس هم اعلام شد؛ دو ردیف، نه یکی.
-    sanj('کاتالوگِ asari دو ردیف دارد', len(rows_asari) == 2)
+    # ۱۲ دسامبر ۲۰۲۶: تیرِ فلکس اضافه شد. ۱۴ دسامبر ۲۰۲۶: نسخهٔ ۱۲۱۴ هم آمد
+    # (نسخهٔ ۱۴ دسامبرِ خودِ دیپ‌سیک) ⇒ سه ردیف.
+    sanj('کاتالوگِ asari سه ردیف دارد', len(rows_asari) == 3)
     sar = next((r for r in rows_asari
                 if r.get('id') == 'asari/deepseek-v4.1-flash-1017'), {})
     sanj('شناسهٔ asari پیشوند دارد', sar.get('id') == 'asari/deepseek-v4.1-flash-1017')
@@ -87,9 +88,27 @@ def main():
          and 'max 393.2K' in (sar.get('description') or ''))
     flex = next((r for r in rows_asari
                  if r.get('id') == 'asari/deepseek-v4.1-flash-1017-flex'), {})
-    sanj('فلکس هست و قیمتِ ساختگی ندارد',
-         bool(flex.get('name')) and flex.get('price_in') is None
-         and flex.get('effort') == ['low', 'high', 'max'])
+    # ۱۴ دسامبر ۲۰۲۶: مستندِ Asari قیمتِ فلکس را اعلام کرد ($0.025/$0.00125/$0.245)
+    # و از همان روز از TOML پر می‌شود؛ دیگر «بی‌قیمتِ عمدی» نیست.
+    sanj('فلکس هست و قیمتِ مستند دارد',
+         bool(flex.get('name')) and flex.get('effort') == ['low', 'high', 'max']
+         and (flex.get('price_in'), flex.get('price_cache'), flex.get('price_out'))
+         == (0.025, 0.00125, 0.245))
+    # خطِ مشخصات نباید قیمتِ اعلام‌شده را گرد کند: تا ۱۴ دسامبر ۲۰۲۶ عددِ
+    # دو-اعشاری قیمتِ $0.025 را «$0.03» و $0.245 را «$0.24» نشان می‌داد.
+    sanj('خطِ مشخصات قیمتِ فلکس را گرد نمی‌کند',
+         'in $0.025/M' in (flex.get('description') or '')
+         and 'out $0.245/M' in (flex.get('description') or ''))
+    baru = next((r for r in rows_asari
+                 if r.get('id') == 'asari/deepseek-v4.1-flash-1214'), {})
+    sanj('نسخهٔ ۱۲۱۴ هست و قیمتِ ۱۰۱۷ را دارد',
+         bool(baru.get('name')) and baru.get('context') == 1048576
+         and (baru.get('price_in'), baru.get('price_out')) == (0.35, 1.40)
+         and baru.get('effort') == ['low', 'high', 'max'])
+    sanj('نام‌ها نسخه را در خود دارند (۱۴ دسامبر ۲۰۲۶)',
+         all(str(r.get('name') or '').count('· Asari') == 1
+             and any(v in str(r.get('name')) for v in ('1017', '1214'))
+             for r in rows_asari))
     spend_asari = g.asari_spend('deepseek-v4.1-flash-1017', {
         'input_tokens': 1000, 'output_tokens': 500, 'cache_read_input_tokens': 10000})
     sanj('هزینهٔ asari از توکن‌ها حساب می‌شود',

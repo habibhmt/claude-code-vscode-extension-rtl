@@ -27,7 +27,13 @@ def main():
     check('پروتکل anthropic است', asari.get('noe_asari') == 'anthropic', str(asari))
     check('آدرس api.asari.ai است',
           'api.asari.ai' in str(asari.get('base_asari') or ''), str(asari))
-    check('اعتبار ۱۰۰ دلار است', asari.get('credit_asari') == 100.0, str(asari))
+    # عدد از خودِ providers.toml خوانده می‌شود تا با N کارت هم بماند
+    # (پیش‌تر روی ۱۰۰ قفل بود و با credit_usd=200 قرمز می‌شد).
+    import tomllib as _toml
+    prov = _toml.loads((ROOT / 'abzar/darvaze/providers.toml').read_text(encoding='utf-8'))
+    want = (prov.get('asari') or {}).get('credit_usd')
+    check('اعتبار با providers.toml می‌خواند', asari.get('credit_asari') == want,
+          f'{asari.get("credit_asari")} != {want}')
     print(f'FAILED: {", ".join(failures)}' if failures else 'barge Asari OK')
     return 1 if failures else 0
 

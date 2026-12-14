@@ -59,6 +59,16 @@
 | `~/.codex/asari-flex.config.toml` | فایلِ نو | 2026-12-12 | پروفایلِ `asari-flex` (`codex --profile asari-flex`) با همان کلیدِ Keychain | — (فایلِ نو) |
 | `~/.claude.json` (کشِ `additionalModelOptionsCache`) | خودکار | 2026-12-12 | بازنویسی با ۴۱۳ مدل؛ ردیفِ فلکسِ Asari هم آمد | `<file>.bak-picker-*` (خودکارِ `opencode_picker.py`) |
 
+| `~/.config/opencode/opencode.json` | ۱ | 2026-12-14 | سه مدلِ Asari با نامِ نسخه‌دار (`… 1017 · Asari` · `… 1017 Flex · Asari` · `… 1214 · Asari`) | `opencode.json.bak-2026-12-14` |
+| `~/.config/opencode/opencode.json` | ۱ (برگرداندن) | 2026-12-14 ۲۲:۱۴ | برگرداندن به نسخهٔ قبل از تغییرِ من (حبیب ۲۲:۱۰: «اون تغییراتی که دادی رو برای اوپن کد بردار خودم اساری رو به عنوان پرووایدر اضافه کردم تووی تنظیمات»); نسخهٔ تغییرکرده در `opencode.json.bak-2026-12-14-before-revert` | `opencode.json.bak-2026-12-14` |
+| `~/.config/opencode/opencode.json` | ۱ (حذفِ بلوک‌ها) | 2026-12-14 ۲۲:۴۲ | حذفِ بلوک‌های `provider.darvaze` و `provider.asari` (هر دو روی `127.0.0.1:50990/v1`) به دستورِ حبیب «کلا این دروازه کیری رو حذفش کن» ← گزینهٔ «فقط از OpenCode»؛ `provider` الان `{}` و ۲۴ سرورِ MCP دست‌نخورده؛ دروازه برای کلود کد و هرمس روشن ماند | `opencode.json.bak-2026-12-14-before-hazf-darvaze` |
+| `~/.config/opencode/opencode.json` | ۱ (افزودنِ asariِ مستقیم) | 2026-12-14 ۲۲:۵۶ | به انتخابِ حبیب «اساری مستقیم و بدون دروازه»: بلوکِ `provider.asari` با `@ai-sdk/openai-compatible` و `baseURL: https://api.asari.ai/api/v1/serving` و سه مدل (`deepseek-v4.1-flash-1017` · `…-1017-flex` · `…-1214`)؛ کلیدِ API از Keychain داخلِ `options.apiKey` (فایل `600`، در گزارش چاپ نشد) | `opencode.json.bak-2026-12-14-before-asari-mostaghim` |
+| `~/.dsh/profiles/desktop/cordis.patch.yml` | ۱ | 2026-12-14 | همان سه مدل در بلوکِ `asari` | `cordis.patch.yml.bak-2026-12-14` |
+| `~/.dsh/profiles/headless/cordis.patch.yml` | ۱ | 2026-12-14 | همان سه مدل | `cordis.patch.yml.bak-2026-12-14` |
+| `~/.hermes/config.yaml` | ۱ | 2026-12-14 | کلیدِ `asari/deepseek-v4.1-flash-1214` زیرِ `providers.darvaze.models` | `config.yaml.bak-2026-12-14` |
+| `~/.codex/asari-1214.config.toml` | فایلِ نو | 2026-12-14 | پروفایلِ `asari-1214` (`codex --profile asari-1214`) با مدلِ `deepseek-v4.1-flash-1214` و `web_search=disabled` | — (فایلِ نو) |
+| `~/.hermes/provider_models_cache.json` | خودکار (`sync_harness_models.py`) | 2026-12-14 | فهرستِ ۴۱۷ شناسه با سه ردیفِ Asari؛ + نوتیفِ مک برای `asari/deepseek-v4.1-flash-1214` | `provider_models_cache.json.bak-20261214` |
+| `~/.claude.json` (کشِ `additionalModelOptionsCache`) | خودکار (`opencode_picker.py`) | 2026-12-14 | بازنویسی با ۴۱۷ مدل؛ سه ردیفِ Asari با نامِ نسخه‌دار | `<file>.bak-picker-*` (خودکار) |
 ## ۴ · محدودیت‌ها
 
 | محدودیت | معنی |

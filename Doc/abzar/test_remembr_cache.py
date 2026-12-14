@@ -30,7 +30,12 @@ def khandan(masir):
             r = json.loads(line)
         except ValueError:
             continue
-        if r.get('status') == 200 and isinstance(r.get('input'), int) and r['input'] > 0:
+        if (r.get('status') == 200 and isinstance(r.get('input'), int) and r['input'] > 0
+                # تماس‌های ساختگی (benchmark/probe) نباید «سردیِ کشِ ترافیکِ واقعی» را
+                # بسازند؛ ۱۰ تماسِ آخرِ بنچمارک کش ندارند و آزمون را الکی قرمز می‌کردند
+                # (سنجیده ۱۰ دسامبر ۲۰۲۶).
+                and not any(t in (r.get('client_harness') or '')
+                            for t in ('benchmark', 'probe', 'speed-cmp'))):
             out.append(r)
     return out
 

@@ -52,12 +52,20 @@ def yaftan(t, *pat):
 def asari_dar_darvaze():
     """آیا مدلِ Asari در کاتالوگِ زندهٔ دروازه هست؟ (حبیب ۹ دسامبر ۲۰۲۶:
     «عین اوپن‌گت که همه‌جا هست، اینم باید همه‌جا باشه»). فقط بله/خیر؛ نه قیمت."""
+    import time
     import urllib.request
-    try:
-        with urllib.request.urlopen('http://127.0.0.1:50990/local/models.json',
-                                    timeout=5) as r:
-            data = json.load(r)
-    except Exception:
+    # سه تلاش: یک کندیِ لحظه‌ایِ دروازه نباید «جواب نداد» را جعل کند
+    # (سنجیده ۱۰ دسامبر: یک بار جمعِ ایرادها=۱ شد و بلافاصله بعد ۰).
+    data = None
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:50990/local/models.json',
+                                        timeout=5) as r:
+                data = json.load(r)
+            break
+        except Exception:
+            time.sleep(0.5)
+    if data is None:
         return None
     rows = data.get('models') if isinstance(data, dict) else data
     return any(str(x.get('id', '')).startswith('asari/') for x in (rows or [])
@@ -89,7 +97,9 @@ def hermes_cli():
         elif key not in envt and key not in os.environ:
             bad.append(f'کلیدِ محیطی تعریف نشده: {key}')
     asari = asari_dar_darvaze() if addr and PORTE_DARVAZE in addr else None
-    if asari is False:
+    if asari is None:
+        bad.append('دروازهٔ 50990 جواب نداد؛ کاتالوگ سنجیده نشد (سبزِ کور ممنوع)')
+    elif asari is False:
         bad.append('مدلِ asari در کاتالوگِ دروازه نیست (منوی مدل‌ها ناقص)')
     return bad, {'provider': prov, 'base_url': addr, 'asari': asari}
 
@@ -123,7 +133,9 @@ def claude_code():
     if 'X-Harness' not in t:
         bad.append('سرآیندِ X-Harness نیست ⇒ دروازه ۴۰۰ می‌دهد')
     asari = asari_dar_darvaze()
-    if asari is False:
+    if asari is None:
+        bad.append('دروازهٔ 50990 جواب نداد؛ کاتالوگ سنجیده نشد (سبزِ کور ممنوع)')
+    elif asari is False:
         bad.append('مدلِ asari در کاتالوگِ دروازه نیست (منوی مدل‌ها ناقص)')
     return bad, {'base_url': addr, 'asari': asari}
 
@@ -140,19 +152,36 @@ def claude_extension():
 
 # ── ب) اپ‌هایی که از دروازه رد نمی‌شوند (باید مسیرِ پول صریح باشد) ────────────
 
+def _opencode_config_check():
+    """opencode.json: دروازه نباشد، asariِ مستقیم باشد."""
+    cfg = khandan('~/.config/opencode/opencode.json')
+    if not cfg:
+        return ['~/.config/opencode/opencode.json نیست'], {}
+    bad = []
+    darvaze = bool('"darvaze"' in cfg or PORTE_DARVAZE in cfg)
+    if darvaze:
+        bad.append('بلوکِ دروازه/darvaze دوباره در ~/.config/opencode/opencode.json هست')
+    asari = bool('"asari"' in cfg and 'api.asari.ai/api/v1/serving' in cfg)
+    if not asari:
+        bad.append('پرووایدرِ مستقیمِ asari (api.asari.ai) در ~/.config/opencode/opencode.json نیست')
+    return bad, {'darvaze_dar_config': darvaze, 'asari_mostaghim': asari}
+
+
 def opencode_cli():
     t = khandan('~/.local/bin/opencode')
     if t is None:
         return ['~/.local/bin/opencode نیست'], {}
-    cfg_t = khandan('~/.config/opencode/opencode.json')
-    asari = bool(cfg_t and '"asari"' in cfg_t and 'deepseek-v4.1-flash-1017' in cfg_t)
-    if not asari:
-        return ['پرووایدرِ asari در ~/.config/opencode/opencode.json نیست'], {'asari': False}
+    # حبیب ۱۴ دسامبر ۲۲:۴۲ و ۲۲:۵۶: دروازهٔ محلی از OpenCode برداشته شد و به‌جایش
+    # پرووایدرِ مستقیمِ asari (api.asari.ai، پروتکل OpenAI) در opencode.json نشست.
+    # این‌جا هم نبودِ دروازه و هم بودنِ asariِ مستقیم سنجیده می‌شود.
+    bad, info = _opencode_config_check()
+    if bad:
+        return bad, info
     if 'OPENROUTER_API_KEY' in t:
-        return [], {'masir_pool': 'openrouter', 'asari': True}
+        return [], {'masir_pool': 'openrouter', **info}
     if 'opencode.ai' in t:
-        return [], {'masir_pool': 'opencode.ai', 'asari': True}
-    return ['مسیرِ پولش معلوم نیست (نه OpenRouter نه opencode.ai)'], {'asari': True}
+        return [], {'masir_pool': 'opencode.ai', **info}
+    return ['مسیرِ پولش معلوم نیست (نه OpenRouter نه opencode.ai)'], info
 
 
 def opencode_desktop():
@@ -161,14 +190,12 @@ def opencode_desktop():
     c = khane('~/.config/opencode')
     if not os.path.isdir(c):
         return ['~/.config/opencode نیست'], {}
-    asari = any('"asari"' in (khandan(os.path.join(c, f)) or '')
-                for f in os.listdir(c) if os.path.isfile(os.path.join(c, f)))
-    bad = [] if asari else ['پرووایدرِ asari در ~/.config/opencode نیست']
-    if any(PORTE_DARVAZE in (khandan(os.path.join(c, f)) or '')
-           for f in os.listdir(c) if os.path.isfile(os.path.join(c, f))):
-        return bad, {'masir_pool': 'دروازهٔ ما', 'asari': asari}
-    return bad, {'masir_pool': 'مستقیم (از دروازهٔ ما رد نمی‌شود — معلوم و صریح)',
-                 'asari': asari}
+    # فقط خودِ opencode.json سنجیده می‌شود، نه بکاپ‌ها (…bak-*) یا probe:
+    # قبلاً همان بکاپ‌ها «وجودِ asari» را جعل می‌کردند (سنجیده ۱۰ دسامبر).
+    bad, info = _opencode_config_check()
+    if bad:
+        return bad, info
+    return [], {'masir_pool': 'مستقیم به Asari (api.asari.ai — بدون دروازه)', **info}
 
 
 def opencode_extension():
@@ -210,10 +237,11 @@ def dsh():
     if not info['openrouter']:
         bad.append('کلیدِ جانشینِ OpenRouter تعریف نشده')
     patch = khandan('~/.dsh/profiles/desktop/cordis.patch.yml') or ''
-    info['asari'] = 'api.asari.ai' in patch
+    # خطِ کامنت‌شده نباید «هست» را جعل کند (سنجیده ۱۰ دسامبر ۲۰۲۶).
+    info['asari'] = bool(re.search(r'^\s*[^#\n]*api\.asari\.ai', patch, re.M))
     if not info['asari']:
         bad.append('Asari در پروفایلِ desktop ِ DSH نیست')
-    info['asari_key'] = 'ASARI_API_KEY' in env
+    info['asari_key'] = bool(re.search(r'^ASARI_API_KEY=\S+', env, re.M))
     if not info['asari_key']:
         bad.append('ASARI_API_KEY در ~/.dsh/.env نیست')
     return bad, {**info, 'masir_pool': 'حسابِ دیپ‌سیک (از دروازهٔ ما رد نمی‌شود)'}
@@ -223,11 +251,11 @@ def dsh_headless():
     """پروفایلِ headless جدا از desktop است؛ نبودش با یک پیامِ «سالم» پنهان می‌شد."""
     bad, info = [], {}
     patch = khandan('~/.dsh/profiles/headless/cordis.patch.yml') or ''
-    info['asari'] = 'api.asari.ai' in patch
+    info['asari'] = bool(re.search(r'^\s*[^#\n]*api\.asari\.ai', patch, re.M))
     if not info['asari']:
         bad.append('Asari در پروفایلِ headless ِ DSH نیست')
     env = khandan('~/.dsh/.env') or ''
-    info['asari_key'] = 'ASARI_API_KEY' in env
+    info['asari_key'] = bool(re.search(r'^ASARI_API_KEY=\S+', env, re.M))
     if not info['asari_key']:
         bad.append('ASARI_API_KEY در ~/.dsh/.env نیست')
     return bad, info

@@ -32,6 +32,8 @@ def main():
     check('پرووایدرِ تازه هم بی نامِ هاردکد پرچم می‌گیرد',
           inherits_old_flags({'provider': 'prov-taze'}, old))
     check('ردیفِ بی‌مالک پرچم نمی‌گیرد', not inherits_old_flags({'provider': 'openrouter'}, None))
+    check('ردیفِ OpenRouter حتی با کاتالوگِ هم‌نام پرچم نمی‌گیرد',
+          not inherits_old_flags({'provider': 'openrouter'}, old))
 
     caps = json.loads((ROOT / 'abzar/darvaze/claude-api/model-caps-picker.json')
                       .read_text(encoding='utf-8'))
@@ -42,6 +44,11 @@ def main():
           bool(row and row.get('supportedEffortLevels') == ['low', 'high', 'max']),
           str(row))
     check('منبعش gateway است', bool(row and row.get('source') == 'gateway'))
+    # ۱۰ دسامبر: تا وقتی جست‌وجوی کاتالوگِ قدیمی با شناسهٔ اسلش‌دار بود، این
+    # پرچم‌ها هرگز نمی‌رسیدند و آزمون هم سبز می‌ماند. حالا خودِ خروجی assert می‌شود.
+    for field in ('supportsAdaptiveThinking', 'supportsThinkingOff', 'supportsAutoMode'):
+        check(f'پرچمِ {field} از کاتالوگِ قدیمی رسید',
+              bool(row and row.get(field) is True), str(row))
 
     print(f'FAILED: {", ".join(failures)}' if failures else 'caps Asari OK')
     return 1 if failures else 0

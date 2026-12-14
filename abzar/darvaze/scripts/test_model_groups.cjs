@@ -149,10 +149,10 @@ if (gatewayActive) {
   // ورودی/خروجی/کش بر میلیون، پنجرهٔ متن، سقفِ خروجی، ابزار و جنسِ ورودی
   // (حبیب ۲۶ نوامبر ۰۰:۵۶: «توضیحات مزخرف/چرت را بردار، فقط قیمت و کانتکست»).
   const arabic = /[؀-ۿ]/;
-  // تیرِ فلکسِ Asari قیمتِ اعلام‌شده ندارد (پنل و مستندات، ۱۲ دسامبر ۲۰۲۶)؛
-  // عمداً «unpriced» می‌ماند و پنل همان را نشان می‌دهد — هر ردیفِ بی‌قیمتِ
-  // دیگری همچنان قرمز است.
-  const unpricedOk = new Set(['asari/deepseek-v4.1-flash-1017-flex']);
+  // ۱۴ دسامبر ۲۰۲۶: مستندِ Asari قیمتِ فلکس را هم اعلام کرد، پس دیگر هیچ ردیفی
+  // «بی‌قیمتِ مجاز» نیست. این مجموعه عمداً خالی ماند تا قاعدهش جا بماند: هر ردیفِ
+  // بی‌قیمتِ تازه باید همین‌جا مدرک بگیرد، نه اینکه خودکار سبز شود.
+  const unpricedOk = new Set();
   for (const m of choices) {
     assert.ok(m.description, 'row without a spec line: ' + m.value);
     assert.ok(!arabic.test(m.description), 'a Persian sentence is back in the spec line: ' + m.value);

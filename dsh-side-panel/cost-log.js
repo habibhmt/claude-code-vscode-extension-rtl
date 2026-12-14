@@ -327,7 +327,10 @@ export function asariCost(row, tiers = ASARI_FALLBACK['deepseek-v4.1-flash-1017'
   const input = typeof row.input === 'number' ? row.input : 0
   const cached = typeof row.cached === 'number' ? row.cached : 0
   const output = typeof row.output === 'number' ? row.output : 0
-  const value = (input * tiers.in + cached * tiers.cache + output * tiers.out) / 1_000_000
+  // کش‌نویسی در دروازه با قیمتِ ورودی حساب می‌شود (opencode_gateway.py:asari_spend)؛
+  // پیش‌تر در پنل صفر گرفته می‌شد و عدد از تبِ مصرف کمتر درمی‌آمد.
+  const written = typeof row.written === 'number' ? row.written : 0
+  const value = ((input + written) * tiers.in + cached * tiers.cache + output * tiers.out) / 1_000_000
   return Number.isFinite(value) ? value : null
 }
 
@@ -338,7 +341,11 @@ export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthro
     const isAsari = row.provider === 'asari'
       || (typeof row.model === 'string' && row.model.startsWith('asari/'))
     if (isAsari) {
-      const tiers = asariPriceOf(row.model) || ASARI_FALLBACK['deepseek-v4.1-flash-1017']
+      // مدلِ ناشناختهٔ Asari «نامعلوم» است، نه قیمتِ مدلِ دیگر. پیش‌تر هر مدلِ
+      // ناشناخته بی‌صدا با نرخِ deepseek-v4.1-flash-1017 حساب می‌شد و اگر Asari
+      // مدلِ گران‌تری می‌آورد، هزینه تا ۱۰ برابر کم نشان داده می‌شد (سنجیده ۱۰ دسامبر).
+      const known = typeof row.model === 'string' && row.model.includes('deepseek-v4.1-flash-1017')
+      const tiers = asariPriceOf(row.model) || (known ? ASARI_FALLBACK['deepseek-v4.1-flash-1017'] : null)
       // ردیفِ بی‌توکن (استریمِ قطع‌شده) «$۰٫۰۰» نیست؛ «نامعلوم» است.
       const hasUsage = typeof row.input === 'number' || typeof row.output === 'number'
       const cost = hasUsage ? asariCost(row, tiers) : null

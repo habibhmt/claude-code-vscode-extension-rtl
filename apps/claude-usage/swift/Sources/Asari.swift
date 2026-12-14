@@ -29,7 +29,13 @@ enum Asari {
         var freshness: (text: String, stale: Bool)? { OpenCode.freshness(updated) }
 
         var creditText: String {
-            guard let left = creditRemaining, let total = creditTotal else { return "Credit —" }
+            // بی‌سقف (credit_usd برداشته شده) خرجِ واقعی نمایش داده می‌شود، نه «—»
+            // (سنجیده ۱۰ دسامبر: کاربر خرجش را هم نمی‌دید).
+            guard let total = creditTotal else {
+                if let used = creditUsed { return "Credit used " + OpenCode.ltr(OpenCode.money(used)) }
+                return "Credit —"
+            }
+            guard let left = creditRemaining else { return "Credit —" }
             return "Credit left " + OpenCode.ltr(OpenCode.money(left))
                 + " of " + OpenCode.ltr(OpenCode.money(total))
         }
@@ -70,9 +76,12 @@ enum Asari {
             creditTotal: (root["credit_total"] as? NSNumber)?.doubleValue,
             creditUsed: (root["credit_used_gateway"] as? NSNumber)?.doubleValue,
             creditRemaining: (root["credit_remaining_gateway"] as? NSNumber)?.doubleValue,
-            todayRequests: (root["today_requests"] as? NSNumber)?.intValue,
+            // «req» یعنی درخواستِ سالم؛ fallback به شمارشِ کل برای فایلِ کهنه.
+            todayRequests: (root["today_ok"] as? NSNumber)?.intValue
+                ?? (root["today_requests"] as? NSNumber)?.intValue,
             todayCost: (root["today_cost_list"] as? NSNumber)?.doubleValue,
-            monthRequests: (root["month_requests"] as? NSNumber)?.intValue,
+            monthRequests: (root["month_ok"] as? NSNumber)?.intValue
+                ?? (root["month_requests"] as? NSNumber)?.intValue,
             monthCost: (root["month_cost_list"] as? NSNumber)?.doubleValue,
             coverage: root["coverage"] as? String,
             missing: (root["missing_harnesses"] as? [String]) ?? [],

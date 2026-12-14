@@ -23,6 +23,9 @@ RISHE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 PISHFARZ_DIR = os.path.join(RISHE, 'Doc', 'tarif')
 KALAME = 'تخمین'
 NESHANE = 'نمونهٔ باطل‌شده'
+# جمله‌های صریحاً نفی‌شده تخمین نیستند؛ پیش‌تر «صفر تخمین … $0.071062» را قرمز
+# می‌کرد و زنجیره را همیشه قرمز نگه می‌داشت (سنجیده ۱۰ دسامبر ۲۰۲۶).
+NAFI = ('صفر تخمین', 'بی‌تخمین', 'بی تخمین', 'بدونِ تخمین', 'بدون تخمین')
 HELP = __doc__
 
 
@@ -36,7 +39,13 @@ def ghesmat(dir_masir):
             continue
         p = os.path.join(dir_masir, f)
         for i, line in enumerate(open(p, encoding='utf-8', errors='replace'), 1):
-            if KALAME not in line or '$' not in line:
+            if '$' not in line:
+                continue
+            # در سندهای اندازه‌گیری (۶۰) «≈ $» هم تخمین است، حتی بی کلمهٔ تخمین.
+            mizani = f.startswith('60_') and '≈' in line
+            if KALAME not in line and not mizani:
+                continue
+            if any(n in line for n in NAFI):
                 continue
             matn = line.strip().lstrip('>|*-# ').strip()
             if matn.startswith(NESHANE):

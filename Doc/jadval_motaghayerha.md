@@ -217,9 +217,9 @@
 | 211 | `MESSAGE_TIMEOUT` | sabet | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ استریم پس از رسیدنِ بایتِ اول · مثال: ⟦MESSAGE_TIMEOUT⟧ ثانیه | abzar/darvaze/scripts/opencode_gateway.py:96 | — | 00 | `FIRST_BYTE_TIMEOUT`, `RETRY_PAUSE` | ؟ |
 | 212 | `FIRST_BYTE_TIMEOUT` | sabet | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ انتظارِ بایتِ اول برای پیام‌ها؛ پس از آن استریم سقفِ بلند را می‌گیرد · مثال: ⟦FIRST_BYTE_TIMEOUT⟧ ثانیه | abzar/darvaze/scripts/opencode_gateway.py:102 | — | 00 | `MESSAGE_TIMEOUT` | ؟ |
 | 213 | `RETRY_PAUSE` | sabet | کجا: دروازه · چیه: مکثِ ثانیه‌ای پیش از تلاشِ مجددِ خطای انتقال · مثال: ⟦RETRY_PAUSE⟧ ثانیه | abzar/darvaze/scripts/opencode_gateway.py:103 | — | 00 | `MESSAGE_TIMEOUT` | ؟ |
-| 214 | `QUEUE_WAIT` | sabet | — | abzar/darvaze/scripts/opencode_gateway.py:107 | — | — | — | — |
-| 215 | `RETRY_429_MAX` | sabet | — | abzar/darvaze/scripts/opencode_gateway.py:108 | — | — | — | — |
-| 216 | `RETRY_429_WAIT_MAX` | sabet | — | abzar/darvaze/scripts/opencode_gateway.py:109 | — | — | — | — |
+| 214 | `QUEUE_WAIT` | sabet | کجا: دروازه · چیه: سقفِ ثانیه‌ای انتظار برای جای هم‌زمانی نوبت · مثال: ⟦QUEUE_WAIT⟧ ثانیه | abzar/darvaze/scripts/opencode_gateway.py:107 | — | 00 | `RETRY_429_MAX`, `RETRY_429_WAIT_MAX` | ✓ |
+| 215 | `RETRY_429_MAX` | sabet | کجا: دروازه · چیه: بیشترین تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_MAX⟧ بار | abzar/darvaze/scripts/opencode_gateway.py:108 | — | 00 | `QUEUE_WAIT`, `RETRY_429_WAIT_MAX` | ✓ |
+| 216 | `RETRY_429_WAIT_MAX` | sabet | کجا: دروازه · چیه: سقف انتظار پیش از تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_WAIT_MAX⟧ ثانیه | abzar/darvaze/scripts/opencode_gateway.py:109 | — | 00 | `QUEUE_WAIT`, `RETRY_429_MAX` | ✓ |
 | 217 | `ALARM_STATUSES` | sabet | کجا: دروازه · چیه: کدهای HTTP که وضعیتِ قرمز می‌نویسند · مثال: ۵۰۲ و ۵۰۴ هر دو در آن هستند | abzar/darvaze/scripts/opencode_gateway.py:110 | — | 00 | `STATUS` | ؟ |
 | 218 | `OPENROUTER_URL` | sabet | کجا: دروازه · چیه: آدرسی که کاتالوگِ اوپن‌روتر از آن خوانده می‌شود · مثال: ⟦OPENROUTER_URL⟧ | abzar/darvaze/scripts/opencode_gateway.py:111 | — | 00 | `OPENROUTER_CATALOGUE`, `CATALOGUE_TTL` | ؟ |
 | 219 | `CATALOGUE_TTL` | sabet | کجا: دروازه · چیه: عمرِ کشِ کاتالوگ پیش از خواندنِ دوباره · مثال: یک ساعت | abzar/darvaze/scripts/opencode_gateway.py:112 | — | 00 | `OPENROUTER_CATALOGUE` | ؟ |
@@ -229,8 +229,8 @@
 | 223 | `AUTH_HEADERS` | sabet | کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦KEY⟧ | abzar/darvaze/scripts/opencode_gateway.py:147 | — | 00 | `SERVICE`, `KEY` | ؟ |
 | 224 | `OPENER` | sabet | کجا: دروازه · چیه: بازکنندهٔ HTTP با پروکسیِ خالی؛ بدونِ آن، پروکسیِ سیستم مسیر را عوض می‌کند · مثال: ⟦OPENER⟧ | abzar/darvaze/scripts/opencode_gateway.py:150 | — | 00 | `UPSTREAM` | ؟ |
 | 225 | `LOCK` | vaziat | کجا: دروازه · چیه: قفلِ نوشتنِ فایلِ مصرف تا دو رشته هم‌زمان یک ردیف را خراب نکنند · مثال: ⟦LOCK⟧ | abzar/darvaze/scripts/opencode_gateway.py:151 | — | 00 | `USAGE`, `KNOWN_LOCK` | ؟ |
-| 226 | `KNOWN_LOCK` | vaziat | کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧ | abzar/darvaze/scripts/opencode_gateway.py:399 | — | 00 | `KNOWN`, `LOCK` | ؟ |
-| 227 | `KNOWN` | vaziat | کجا: دروازه · چیه: کشِ شناسه‌های اوپن‌کد با لحظهٔ خواندن؛ یک دقیقه معتبر است · مثال: {ids، at} | abzar/darvaze/scripts/opencode_gateway.py:400 | — | 00 | `KNOWN_LOCK`, `OPENCODE_CACHE` | ؟ |
+| 226 | `KNOWN_LOCK` | vaziat | کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧ | abzar/darvaze/scripts/opencode_gateway.py:404 | — | 00 | `KNOWN`, `LOCK` | ؟ |
+| 227 | `KNOWN` | vaziat | کجا: دروازه · چیه: کشِ شناسه‌های اوپن‌کد با لحظهٔ خواندن؛ یک دقیقه معتبر است · مثال: {ids، at} | abzar/darvaze/scripts/opencode_gateway.py:405 | — | 00 | `KNOWN_LOCK`, `OPENCODE_CACHE` | ؟ |
 | 228 | `LOCAL_OPENER` | sabet | کجا: رَپرِ VS Code · چیه: openerِ بی‌پروکسی برای درخواست‌های loopback به دروازه · مثال: ⟦LOCAL_OPENER⟧ | abzar/darvaze/scripts/vscode_opencode_wrapper.py:36 | — | 00 | — | ؟ |
 | 229 | `GATEWAY` | sabet | کجا: رَپر · چیه: مسیرِ فایلِ دروازه که رَپر در نبودش بالا می‌آورد · مثال: ⟦GATEWAY⟧ | abzar/darvaze/scripts/vscode_opencode_wrapper.py:43 | — | 00 | `PORT`, `BASE` | ؟ |
 | 230 | `BASE` | sabet | کجا: رَپر و پیکر · چیه: آدرسِ محلیِ دروازه که به کلود کد داده می‌شود · مثال: ⟦BASE⟧ | abzar/darvaze/scripts/vscode_opencode_wrapper.py:45, abzar/darvaze/scripts/opencode_picker.py:34 | — | 00 | `PORT`, `GATEWAY` | ؟ |

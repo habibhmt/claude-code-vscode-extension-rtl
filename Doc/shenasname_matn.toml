@@ -2489,20 +2489,6 @@ ba_motaghayerha = ["harness"]
 tarif = "31"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۳:۳۸ (از راهِ ناظر-۱۳۶)"
 
-[harness-cli-aside]
-yani = "کجا: ترمینال · چیه: عاملِ مرورگر از خط فرمان (`aside [options] [prompt...]`) · مثال: `aside --version` ⇒ 1.26.1115.1556"
-meghdar = "1.26.1115.1556"
-jaye = ["~/.local/bin/aside"]
-chera = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۳:۳۸: «هر شش تا»"
-ozv = "harness"
-noe = "vaziat"
-ba_motaghayerha = ["harness"]
-tarif = "31"
-tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۳:۳۸ (از راهِ ناظر-۱۳۶)"
-
-# سه ابزارِ زیر هارنس‌اند ولی خودشان مدل اجرا نمی‌کنند؛ نباید با ایجنت‌ها قاطی شوند
-# (ناظر-۱۳۶ ۲۳:۳۸: «در yani همین را بنویس»).
-
 [harness-cli-harness2]
 yani = "کجا: ترمینال · چیه: ابزاری — اجرای بنچمارک (`run_sweep --bench {jb,wb,lab}`)؛ خودش مدل اجرا نمی‌کند · مثال: بستهٔ 0.1.0 در `~/.local/share/uv/tools/harness2`"
 meghdar = "0.1.0"
@@ -2808,3 +2794,30 @@ ba_motaghayerha = ["DOKME_HA_COPILOT", "NAM_RADIF_COPILOT"]
 tarif = "04"
 tayid = "پیشنهاد — تأییدنشده"
 
+
+[QUEUE_WAIT]
+yani = "کجا: دروازه · چیه: سقفِ ثانیه‌ای انتظار برای جای هم‌زمانی نوبت · مثال: ⟦QUEUE_WAIT⟧ ثانیه"
+chera = "صف و بک‌آفِ ۴۲۹ دروازه (۱۲ دسامبر ۲۰۲۶)"
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = ['RETRY_429_MAX', 'RETRY_429_WAIT_MAX']
+tarif = "00"
+tayid = "حبیب ۱۲ دسامبر ۲۰۲۶ (صف و بک‌آف ۴۲۹)"
+
+[RETRY_429_MAX]
+yani = "کجا: دروازه · چیه: بیشترین تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_MAX⟧ بار"
+chera = "صف و بک‌آفِ ۴۲۹ دروازه (۱۲ دسامبر ۲۰۲۶)"
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = ['QUEUE_WAIT', 'RETRY_429_WAIT_MAX']
+tarif = "00"
+tayid = "حبیب ۱۲ دسامبر ۲۰۲۶ (صف و بک‌آف ۴۲۹)"
+
+[RETRY_429_WAIT_MAX]
+yani = "کجا: دروازه · چیه: سقف انتظار پیش از تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_WAIT_MAX⟧ ثانیه"
+chera = "صف و بک‌آفِ ۴۲۹ دروازه (۱۲ دسامبر ۲۰۲۶)"
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = ['QUEUE_WAIT', 'RETRY_429_MAX']
+tarif = "00"
+tayid = "حبیب ۱۲ دسامبر ۲۰۲۶ (صف و بک‌آف ۴۲۹)"

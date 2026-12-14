@@ -49,3 +49,5 @@ com.habib.zarban-tavarom209
 com.habib.zarban-variz209
 com.habib.zarban-vorud-claude
 com.habib.zarban-vpn212-hamishe
+# حبیب ۳۰ نوامبر ۲۰۲۶: «نگهبان ایمیل رو خاموش کن»
+com.habib.negahban-email-region

@@ -1,11 +1,11 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
-  "gateway_rows": 417,
+  "gateway_rows": 418,
   "with_effort": 206,
   "sources": {
     "gateway": 28,
     "openrouter_catalog": 178,
-    "without_levels": 211,
+    "without_levels": 212,
     "thinking_off": 4
   },
   "rows": {

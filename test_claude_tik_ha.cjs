@@ -15,7 +15,7 @@ const P136 = '/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude', PX = fs.realpath
 const env = { ...process.env, TIK_HA: STORE, TIK_HA_DIDE: DIDE };
 const py = (args, input) => JSON.parse(execFileSync('python3', [PY, ...args], { env, input: input === undefined ? '' : JSON.stringify(input) }).toString());
 const J = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
-fs.writeFileSync(DIDE, JSON.stringify({ abzar: ['Agent', 'Bash', 'Read', 'Workflow'], mcp: ['hafeze', 'computer_use'], afzune: ['hookify@claude-plugins-official'], eskil: ['nazer', 'watch'] }));
+fs.writeFileSync(DIDE, JSON.stringify({ abzar: ['Agent', 'Bash', 'Read', 'Workflow'], mcp: ['hafeze', 'computer_use'], afzune: ['tik-test-plugin@claude-plugins-official'], eskil: ['nazer', 'watch'] }));
 
 function pythonPart() {
   // before the first ticks a launch must not run open
@@ -47,14 +47,14 @@ function pythonPart() {
   sabt('sarasari', [{ kind: 'eskil', name: 'watch', on: false }]);
   assert.equal(py(['settings', PX]).skillOverrides, undefined, 'a folder with its own list ignores a later global tick');
   assert.deepEqual(py(['settings', '/tmp']).skillOverrides, { watch: 'off' }, 'a folder without a list takes it');
-  sabt('chat', [{ kind: 'mcp', name: 'computer_use', on: true }, { kind: 'afzune', name: 'hookify@claude-plugins-official', on: false }], { chat: 'kanal-abc123' });
+  sabt('chat', [{ kind: 'mcp', name: 'computer_use', on: true }, { kind: 'afzune', name: 'tik-test-plugin@claude-plugins-official', on: false }], { chat: 'kanal-abc123' });
   const sc = py(['settings', PX, '--chat', 'kanal-abc123']);
   assert.equal(sc.deniedMcpServers, undefined, 'the chat\'s own tick beats its folder');
-  assert.deepEqual(sc.enabledPlugins, { 'hookify@claude-plugins-official': false }, 'plugin off ⇒ enabledPlugins false');
+  assert.deepEqual(sc.enabledPlugins, { 'tik-test-plugin@claude-plugins-official': false }, 'plugin off ⇒ enabledPlugins false');
   assert.deepEqual(py(['settings', PX]).deniedMcpServers, [{ serverName: 'computer_use' }], 'other chats of the folder keep the folder\'s list');
   const SID = '0a157388-1111-2222-3333-444455556666';
   assert.equal(py(['chat-be-sid', 'kanal-abc123', SID]).ok, true);
-  assert.deepEqual(py(['settings', PX, '--resume-args', '--resume', SID]).enabledPlugins, { 'hookify@claude-plugins-official': false }, 'from its first message the ticks follow the chat\'s id, --resume too');
+  assert.deepEqual(py(['settings', PX, '--resume-args', '--resume', SID]).enabledPlugins, { 'tik-test-plugin@claude-plugins-official': false }, 'from its first message the ticks follow the chat\'s id, --resume too');
   // the list
   const f = py(['fehrest', PX, '--chat', SID]);
   assert.equal(f.ghalam.mcp.find((r) => r.n === 'computer_use').sath, 'chat', 'each tick says where it came from');
@@ -241,12 +241,12 @@ async function enginePart() {
   const b = a.tools.filter((t) => !t.startsWith('mcp__')).sort();
   assert.ok(!b.includes('Agent') && !b.includes('Task') && !b.includes('Workflow') && !b.includes('CronCreate') && b.includes('Bash') && b.length <= 11, '136: only its list: ' + b.join(','));
   // the folder PX (computer_use on again, hafeze off) plus the chat's own ticks by name, as the host passes them
-  py(['sabt'], { sath: 'chat', cwd: PX, chat: 'kanal-eng123', taghir: [{ kind: 'eskil', name: 'nazer', on: false }, { kind: 'afzune', name: 'hookify@claude-plugins-official', on: false }] });
+  py(['sabt'], { sath: 'chat', cwd: PX, chat: 'kanal-eng123', taghir: [{ kind: 'eskil', name: 'nazer', on: false }, { kind: 'afzune', name: 'tik-test-plugin@claude-plugins-official', on: false }] });
   const c = await init(PX, { __crtl_tik_chat: 'kanal-eng123' });
   const m = c.mcp_servers.filter((x) => x.source === 'user').map((x) => x.name);
   assert.ok(!m.includes('hafeze') && m.includes('computer_use'), 'folder MCP ticks: ' + m.join(','));
   assert.ok(!c.skills.includes('nazer'), 'the chat\'s skill tick');
-  assert.ok(!c.plugins.some((x) => x.name === 'hookify'), 'the chat\'s plugin tick');
+  assert.ok(!c.plugins.some((x) => x.name === 'tik-test-plugin'), 'the chat\'s plugin tick');
   assert.ok(!c.tools.includes('Agent') && !c.tools.includes('Workflow'), 'the folder\'s first ticks');
   return 'engine ok';
 }

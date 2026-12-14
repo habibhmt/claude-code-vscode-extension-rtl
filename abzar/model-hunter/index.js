@@ -412,11 +412,17 @@ function opencodeRow(ctx) {
   if (!editor || typeof editor.configuration !== 'function') return null
   let rows = []
   try { rows = editor.configuration() } catch { return null }
-  const row = rows.find((r) => Boolean({ ...(r.inherited || {}), ...(r.override || {}) }?.providers?.opencode))
+  // بعد از برداشتنِ دروازه از DSH، مسیرِ بومی `opencode-go` است (بی modelsِ درون‌خطی).
+  const pick = (r) => ({ ...(r.inherited || {}), ...(r.override || {}) })?.providers || {}
+  const row = rows.find((r) => pick(r)['opencode-go'] || pick(r).opencode)
   if (!row) return null
   const merged = { ...(row.inherited || {}), ...(row.override || {}) }
-  const models = merged.providers.opencode.models
-  return { editor, row, models: Array.isArray(models) ? models : [] }
+  const profile = merged.providers['opencode-go'] || merged.providers.opencode || {}
+  let models = Array.isArray(profile.models) ? profile.models : []
+  // کاتالوگِ نصب‌شده مدل‌ها را خودش می‌دهد و در پروفایل `models` نیست؛ از کاتالوگِ
+  // مدل‌های دروازه (که price/spec هم دارد) کاملش می‌کنیم.
+  if (!models.length) models = Object.keys(gatewayOf()).map((id) => ({ id }))
+  return { editor, row, models }
 }
 
 /** مشخصاتِ خودِ دروازه، به تفکیکِ شناسهٔ مدل — همان فایلی که `/v1/models`ِ ۵۰۹۹۰ از آن

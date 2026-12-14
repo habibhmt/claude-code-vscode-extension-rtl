@@ -237,8 +237,15 @@ export function pickerItems({ openrouter = [], opencode = [], gateway = {}, rows
   // مدل‌های اوپن کد: قیمت و خطِ مشخصات از فایلِ خودِ دروازه (`merged-models.json`)، نه
   // محاسبهٔ دوم — همان منبعی که منوی کلود کدِ VS Code از آن می‌خواند. مدلی که در آن فایل
   // نباشد، در منو نمی‌آید؛ عددِ ساختگی ممنوع. (`provider`ِ دروازه = بخشِ سرویس، نه route.)
-  for (const e of opencode) {
-    const id = e && e.id
+  // مدل‌های OpenCode Go: بعد از برداشتنِ دروازه از DSH، نامِ پرووایدر `opencode-go`
+  // است (پیش‌تر `opencode`). هر دو کلید را می‌سازیم تا چت‌های قدیمی و کاتالوگِ بومی
+  // هردو قیمت/مشخصات را ببینند؛ فهرست را هم از کاتالوگِ دروازه کامل می‌کنیم چون
+  // پرووایدرِ بومی `models`ِ درون‌خطی ندارد.
+  const ocIds = new Set([
+    ...(Array.isArray(opencode) ? opencode : []).map((e) => e && e.id).filter(Boolean),
+    ...Object.keys(gateway || {}),
+  ])
+  for (const id of ocIds) {
     const g = gateway && id ? gateway[id] : null
     if (!g) continue
     const price = {
@@ -248,7 +255,7 @@ export function pickerItems({ openrouter = [], opencode = [], gateway = {}, rows
       miss: priorMiss,
     }
     const c = messageCost(price, tokens, out)
-    items['opencode|' + id] = {
+    const item = {
       model: id, provider: 'OpenCode Go',
       in1m: num(g.price_in), cache1m: g.price_cache == null ? null : num(g.price_cache), out1m: num(g.price_out),
       maxOut: num(g.max_out) || null,
@@ -258,6 +265,8 @@ export function pickerItems({ openrouter = [], opencode = [], gateway = {}, rows
       missPct: null, missSamples: 0, fallbacks: 0,
       warm: round6(c.warm), cold: round6(c.cold),
     }
+    items['opencode|' + id] = item
+    items['opencode-go|' + id] = item
   }
   // مدل‌های Anthropic با کلیدِ عادی‌شده (claude-opus-5-5)؛ کلاینت با همین anthropicKey پیدا می‌کند.
   for (const m of anthropic || []) {

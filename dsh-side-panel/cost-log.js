@@ -326,8 +326,66 @@ export const ASARI_FALLBACK = {
 
 /** قیمتِ Asari از روی شناسهٔ مدل (با یا بی پیشوندِ asari/)؛ null یعنی «ناشناخته»، نه صفر. */
 export function asariPriceOf(model) {
+  refreshAsariPrices()
   const key = String(model || '').replace(/^asari\//, '')
   return ASARI_FALLBACK[key] || null
+}
+
+/** خواندنِ `[asari.models."id"]` از خودِ providers.toml تا جدولِ کپی کهنه نشود. */
+export function asariPricesFromToml(text) {
+  const out = {}
+  let cur = null
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const head = line.match(/^\s*\[asari\.models\."([^"]+)"\]\s*$/)
+    if (head) { cur = head[1]; continue }
+    if (/^\s*\[/.test(line)) { cur = null; continue }
+    if (!cur) continue
+    const kv = line.match(/^\s*(price_in|price_cache|price_out)\s*=\s*([0-9.eE+-]+)/)
+    if (!kv) continue
+    const key = kv[1] === 'price_in' ? 'in' : kv[1] === 'price_cache' ? 'cache' : 'out'
+    if (!out[cur]) out[cur] = {}
+    out[cur][key] = Number(kv[2])
+  }
+  return out
+}
+
+const ASARI_PROVIDERS_TOML = new URL('../abzar/darvaze/providers.toml', import.meta.url)
+let asariTomlStamp = -1
+function refreshAsariPrices() {
+  try {
+    const st = fs.statSync(ASARI_PROVIDERS_TOML)
+    if (st.mtimeMs === asariTomlStamp) return
+    asariTomlStamp = st.mtimeMs
+    const parsed = asariPricesFromToml(fs.readFileSync(ASARI_PROVIDERS_TOML, 'utf8'))
+    for (const [id, t] of Object.entries(parsed)) {
+      if (Number.isFinite(t.in) && Number.isFinite(t.cache) && Number.isFinite(t.out)) ASARI_FALLBACK[id] = t
+    }
+  } catch { /* بی فایل ⇒ همان جدولِ آینه‌ای می‌ماند */ }
+}
+
+/**
+ * قیمتِ OpenCode Go از کاتالوگِ خودش (همان `merged-models.json` که دروازه از
+ * `/v1/models` می‌ساخت). کلیدش شناسهٔ مدل است؛ قیمت‌ها دلار بر میلیون توکن.
+ * مدلی که در کاتالوگ نیست ⇒ null («نامعلوم»)، نه حدسِ نرخ.
+ */
+const OPENCODE_GO_MODELS = new URL('../abzar/darvaze/.runtime/opencode-go/merged-models.json', import.meta.url)
+let opencodeGoCache = { mtime: -1, table: {} }
+export function opencodeGoPriceOf(model) {
+  let mtime = 0
+  try { mtime = fs.statSync(OPENCODE_GO_MODELS).mtimeMs } catch { return null }
+  if (mtime !== opencodeGoCache.mtime) {
+    try {
+      const rows = JSON.parse(fs.readFileSync(OPENCODE_GO_MODELS, 'utf8'))
+      const table = {}
+      for (const r of Array.isArray(rows) ? rows : []) {
+        if (r && r.provider === 'opencode' && typeof r.id === 'string') {
+          table[r.id] = { in: Number(r.price_in), cache: Number(r.price_cache), out: Number(r.price_out) }
+        }
+      }
+      opencodeGoCache = { mtime, table }
+    } catch { return null }
+  }
+  return opencodeGoCache.table[model] || null
 }
 
 export function asariCost(row, tiers = ASARI_FALLBACK['deepseek-v4.1-flash-1017']) {
@@ -353,6 +411,13 @@ export function summarizeChatCost(parsed, priceOf, detailOf = () => null, anthro
       // (۱۰۱۷، فلکس، ۱۲۱۴) را دارد؛ نبودن در جدول ⇒ null، نه حدسِ نرخ.
       const tiers = asariPrice(row.model)
       // ردیفِ بی‌توکن (استریمِ قطع‌شده) «$۰٫۰۰» نیست؛ «نامعلوم» است.
+      const hasUsage = typeof row.input === 'number' || typeof row.output === 'number'
+      const cost = hasUsage ? asariCost(row, tiers) : null
+      return { ...base, cost, pending: false, unpriceable: cost === null, estimated: cost !== null }
+    }
+    // OpenCode Go مستقیم (بی دروازه) هم gen-… ندارد؛ مثلِ Asari از روی توکن و کاتالوگِ خودش حساب می‌شود.
+    if (row.provider === 'opencode-go') {
+      const tiers = opencodeGoPriceOf(row.model)
       const hasUsage = typeof row.input === 'number' || typeof row.output === 'number'
       const cost = hasUsage ? asariCost(row, tiers) : null
       return { ...base, cost, pending: false, unpriceable: cost === null, estimated: cost !== null }

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK, asariCost, asariPriceOf, ASARI_FALLBACK } from '../cost-log.js'
+import { parseSessionLog, summarizeChatCost, createPriceBook, createLogCache, findSessionLog, shortModel, flagWaste, summarizeWaste, parseAnthropicPricing, anthropicCost, anthropicModelKey, createAnthropicPrices, ANTHROPIC_FALLBACK, asariCost, asariPriceOf, ASARI_FALLBACK, opencodeGoPriceOf } from '../cost-log.js'
 import { chatCost } from '../index.js'
 
 const ev = (type, time, data) => JSON.stringify({ type, time, data })
@@ -122,6 +122,32 @@ assert.ok(Math.abs(freshSum.total - 0.00105) < 1e-12, '1214: 1000 in + 500 out =
     assert.deepEqual(tiers, { in: num('price_in'), cache: num('price_cache'), out: num('price_out') }, id + ' mirrors providers.toml')
   }
 }
+
+// ۲٫۶) OpenCode Go مستقیم (بی دروازه): قیمت از کاتالوگ خودش، نه «نامعلوم»
+const ocParsed = parseSessionLog([
+  ev('assistant/message', 5, {
+    turn: 1, step: 1, usage: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 0 },
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'opencode-go',
+      model: 'deepseek-v4.1-flash',
+      replayState: { response: { responseModel: 'deepseek-v4.1-flash', responseId: 'gw-123' } } } },
+  }),
+].join('\n'))
+const ocTiers = opencodeGoPriceOf('deepseek-v4.1-flash')
+assert.deepEqual(ocTiers, { in: 0.15, cache: 0.003, out: 0.6 })
+const ocSum = summarizeChatCost(ocParsed, () => null)
+assert.equal(ocSum.priced, 1, 'opencode-go row is priced')
+assert.equal(ocSum.unpriceable, 0)
+assert.ok(Math.abs(ocSum.total - 0.00045) < 1e-12, 'opencode-go: 1000 in + 500 out = $0.00045')
+assert.equal(opencodeGoPriceOf('no-such-model'), null, 'unknown opencode-go model is unknown, not guessed')
+const ocUnknown = parseSessionLog([
+  ev('assistant/message', 6, {
+    turn: 1, step: 1, usage: { inputTokens: 1000, outputTokens: 500, cacheReadTokens: 0 },
+    message: { role: 'assistant', content: [], source: { kind: 'model', provider: 'opencode-go',
+      model: 'no-such-model',
+      replayState: { response: { responseModel: 'no-such-model', responseId: 'gw-124' } } } },
+  }),
+].join('\n'))
+assert.equal(summarizeChatCost(ocUnknown, () => null).unpriceable, 1)
 
 // ۳) دفترِ قیمت: ۴۰۴ ⇒ دوباره؛ ۲۰۰ ⇒ عدد؛ کلید فقط در هدر
 const seen = []

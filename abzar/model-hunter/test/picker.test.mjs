@@ -120,3 +120,18 @@ test('اوپن کد: هر مدلِ بلوک item دارد، قیمت و خطِ �
   assert.match(one.spec, /ctx 1M · max 128K/)
   assert.ok(items['opencode|deepseek-v4-pro'].warm > 0, 'هزینهٔ پیام حساب نشد')
 })
+
+test('OpenCode Go (بعد از برداشتن دروازه از DSH): کلید opencode-go از کاتالوگ ساخته می‌شود', () => {
+  const gateway = {
+    'deepseek-v4.1-flash': {
+      id: 'deepseek-v4.1-flash', provider: 'opencode', price_in: 0.15, price_out: 0.6, price_cache: 0.003,
+      max_out: 384000, tools: true, description: 'in $0.15/M · out $0.6/M · cache $0.003/M · ctx 1M · max 384K · tools',
+    },
+  }
+  // در پروفایل جدید `models` درون‌خطی نیست ⇒ opencode خالی می‌رسد؛ باید از gateway بسازد.
+  const { items } = pickerItems({ opencode: [], gateway })
+  assert.ok(items['opencode-go|deepseek-v4.1-flash'], 'کلید opencode-go ساخته نشد')
+  assert.equal(items['opencode-go|deepseek-v4.1-flash'].in1m, 0.15)
+  assert.ok(items['opencode-go|deepseek-v4.1-flash'].warm > 0)
+  assert.match(items['opencode-go|deepseek-v4.1-flash'].spec, /cache \$0\.003\/M/)
+})

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T22:56:13+00:00",
+ "generated": "2026-12-14T23:20:11+00:00",
  "sources": {
   "messages": "https://openrouter.ai/api/v1/models?endpoints=/api/v1/messages",
   "all": "https://openrouter.ai/api/v1/models",
@@ -1158,8 +1158,8 @@
    "provider": "deepseek",
    "family": "deepseek-v4.1-flash-1214",
    "context": 1048576,
-   "prompt": 0.15,
-   "completion": 0.6,
+   "prompt": 0.1,
+   "completion": 0.4,
    "free": false,
    "tier": "paid",
    "stealth": false,
@@ -6677,8 +6677,8 @@
    "provider": "~deepseek",
    "family": "deepseek-flash-latest",
    "context": 1048576,
-   "prompt": 0.15,
-   "completion": 0.6,
+   "prompt": 0.1,
+   "completion": 0.4,
    "free": false,
    "tier": "paid",
    "stealth": false,

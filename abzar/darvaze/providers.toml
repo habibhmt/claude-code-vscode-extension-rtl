@@ -144,3 +144,15 @@ context = 1048576
 max_out = 393216
 tools = true
 effort = ["low", "high", "max"]
+
+# ۱۵ دسامبر ۲۰۲۶ — مدلِ تازهٔ Asari (۱۴ دسامبر): نسخهٔ ۱۲۱۴ روی ظرفیتِ فلکس.
+# قیمت از docs.asari.ai/models، دیده‌شده ۱۵ دسامبر: 0.05 / 0.0025 / 0.49.
+[asari.models."deepseek-v4.1-flash-1214-flex"]
+name = "DeepSeek V4.1 Flash 1214 Flex · Asari"
+price_in = 0.05
+price_cache = 0.0025
+price_out = 0.49
+context = 1048576
+max_out = 393216
+tools = true
+effort = ["low", "high", "max"]

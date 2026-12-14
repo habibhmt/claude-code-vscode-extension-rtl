@@ -34,8 +34,8 @@ assert.equal(stealth.on, false, 'stealth is off until asked for');
 // Asari from the gateway's third lane must be visible in the providers tab.
 const asari = view.groups.find(g => g.key === 'asari');
 assert.ok(asari, 'Asari is missing from the provider list');
-// ۱۴ دسامبر ۲۰۲۶: نسخهٔ ۱۲۱۴ هم اضافه شد ⇒ سه ردیف.
-assert.equal(asari.count, 3);
+// ۱۵ دسامبر ۲۰۲۶: فلکسِ ۱۲۱۴ هم از سرویس آمد ⇒ چهار ردیف.
+assert.equal(asari.count, 4);
 assert.equal(asari.on, true, 'gateway rows are always on');
 assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1017'),
   'Asari is missing from the picker');
@@ -43,6 +43,8 @@ assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1017-f
   'Asari flex is missing from the picker');
 assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1214'),
   'Asari 1214 is missing from the picker');
+assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1214-flex'),
+  'Asari 1214 flex is missing from the picker');
 
 /* ---------- the file ---------- */
 

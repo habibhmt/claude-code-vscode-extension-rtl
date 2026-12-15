@@ -730,7 +730,7 @@ async function tarjome_javab($, tj) {
     const r = await tarjome_ba_sonnet($, [{ text: await vazhe_name($), cache: true }, { text: prompt_tarjome_javab(tj.matn) }], 8000)
     if (!r.isAnswered) return
     await benevis_kharj($, 'tarjome_javab', 'fork', r)  // ترجمه از ۱۵ نوامبر با فورکِ چت است، نه سونِت
-    await sabt_tarjome($, tj, String(r.text || '').trim(), 'sonnet')
+    await sabt_tarjome($, tj, String(r.text || '').trim(), 'fork')  // مسیرِ واقعی از ۱۵ نوامبر فورکِ چت است
   } catch {}
 }
 let tarjome_kadr_dar_kar = false

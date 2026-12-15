@@ -23,7 +23,7 @@ const CMD_MAX_MS = 7200000;
 
 // ---------------------------------------------------------------- شل
 
-const OUTCOME_CMDS = /\b(grep|rg|egrep|fgrep|find|diff|test|\[|git diff|git grep)\b[\s\S]*$/;
+const OUTCOME_CMDS = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:git\s+(?:diff|grep)|grep|rg|egrep|fgrep|find|diff|test|\[)(?:\s|$)/;
 
 class ShellError extends Error {
   constructor(out) {

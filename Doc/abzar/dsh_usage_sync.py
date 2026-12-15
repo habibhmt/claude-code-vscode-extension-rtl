@@ -74,6 +74,8 @@ def cost_of(provider, model, usage, oc_prices, asari_prices):
     tiers = (oc_prices.get(model) if provider == 'opencode-go' else asari_prices.get(model))
     if not tiers:
         return None
+    if not all(isinstance(tiers.get(k), (int, float)) for k in ('in', 'cache', 'out')):
+        return None  # قیمتِ ناقص/ناشناخته ⇒ null صدادار، نه KeyError
     inp = _num(usage.get('inputTokens'), None)
     out = _num(usage.get('outputTokens'), None)
     if inp is None and out is None:

@@ -147,12 +147,12 @@ function toggleWindow() {
   refresh();
 }
 
-let refreshing = false;
+let refreshing = false, refreshPending = false;
 
 // api=false: فقط از فایل‌های محلی و همان limitsِ قبلی ساخته شود (برای watcherِ فایل‌ها،
 // تا هر تغییرِ چت باعث تماس با API و خواندنِ Keychain نشود). هم‌زمانی هم قفل دارد.
 async function refresh({ api = true } = {}) {
-  if (refreshing) return;
+  if (refreshing) { if (api) refreshPending = true; return }  // درخواستِ تازه (مثل عوض‌کردن sort) گم نشود
   if (!api && !limits) return;
   refreshing = true;
   try {
@@ -182,7 +182,10 @@ async function refresh({ api = true } = {}) {
       critical: worst >= 90,
     }));
   } catch {}
-  } finally { refreshing = false; }
+  } finally {
+    refreshing = false;
+    if (refreshPending) { refreshPending = false; setTimeout(() => refresh(), 0) }
+  }
 }
 
 // «جواب آماده شد» — fires when a session's last message flips to a finished turn.

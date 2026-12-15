@@ -83,14 +83,15 @@ function readTail(file, bytes) {
 
 const cache = new Map(); // file -> { mtimeMs, data }
 
-// خواندنِ کلِ رونوشت به‌صورت تکه‌تکه (۱MiB) و خط‌به‌خط، بی آن‌که کلِ فایل در RAM بیاید؛
-// قبلاً فقط ۳MiB آخر خوانده می‌شد و در چت‌های بزرگ نام/فولدر/جمعِ هزینه اشتباه می‌شد (بازبینی Gemini).
-function forEachLine(file, cb) {
-  const fd = fs.openSync(file, 'r');
+// خواندنِ کلِ رونوشت به‌صورت غیرهم‌زمان و تکه‌تکه (۱MiB) تا UI Electron روی فایل‌های سنگین فریز نکند.
+async function forEachLine(file, cb) {
+  const fh = await fs.promises.open(file, 'r');
   try {
     const CH = 1 << 20, buf = Buffer.alloc(CH);
-    let rest = Buffer.alloc(0), n;
-    while ((n = fs.readSync(fd, buf, 0, CH, null)) > 0) {
+    let rest = Buffer.alloc(0);
+    for (;;) {
+      const { bytesRead: n } = await fh.read(buf, 0, CH, null);
+      if (!n) break;
       const data = rest.length ? Buffer.concat([rest, buf.subarray(0, n)]) : Buffer.from(buf.subarray(0, n));
       let start = 0;
       for (let i = 0; i < data.length; i++) {
@@ -102,11 +103,11 @@ function forEachLine(file, cb) {
       rest = Buffer.from(data.subarray(start));
     }
     if (rest.length) cb(rest.toString('utf8'));
-  } finally { fs.closeSync(fd); }
+  } finally { await fh.close(); }
 }
 
-function scanFile(file, now) {
-  const st = fs.statSync(file);
+async function scanFile(file, now) {
+  const st = await fs.promises.stat(file);
   const hit = cache.get(file);
   if (hit && hit.mtimeMs === st.mtimeMs) return hit.data;
 
@@ -121,7 +122,7 @@ function scanFile(file, now) {
   // با message.id یکی می‌شود و آخرین نسخه ملاک است (بازبینی Gemini).
   const byMsg = new Map();
   let lineNo = 0;
-  forEachLine(file, (line) => {
+  await forEachLine(file, (line) => {
     lineNo++;
     if (!line) return;
     let e; try { e = JSON.parse(line); } catch { return; }
@@ -154,19 +155,19 @@ function scanFile(file, now) {
   return d;
 }
 
-function listSessions(limits, now = Date.now(), sort = 'recent', limit = 40) {
+async function listSessions(limits, now = Date.now(), sort = 'recent', limit = 40) {
   const out = [];
   let dirs = [];
-  try { dirs = fs.readdirSync(PROJECTS); } catch { return out; }
+  try { dirs = await fs.promises.readdir(PROJECTS); } catch { return out; }
   for (const dir of dirs) {
     const full = path.join(PROJECTS, dir);
     let files = [];
-    try { files = fs.readdirSync(full).filter(f => f.endsWith('.jsonl')); } catch { continue; }
+    try { files = (await fs.promises.readdir(full)).filter(f => f.endsWith('.jsonl')); } catch { continue; }
     for (const f of files) {
       const file = path.join(full, f);
-      let st; try { st = fs.statSync(file); } catch { continue; }
+      let st; try { st = await fs.promises.stat(file); } catch { continue; }
       if (now - st.mtimeMs > 7 * 86400e3) continue;
-      let d; try { d = scanFile(file, now); } catch { continue; }
+      let d; try { d = await scanFile(file, now); } catch { continue; }
       if (!d.w7 && now - st.mtimeMs > 3600e3) continue;
       out.push({ ...d, id: f.replace('.jsonl', ''), file });
     }

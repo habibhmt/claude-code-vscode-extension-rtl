@@ -9,13 +9,16 @@
 import fcntl
 import json
 import os
+import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
+_RUBY_BIN = shutil.which('ruby') or '/usr/bin/ruby'
 _RUBY = (
-    "require 'yaml'; require 'json'; d=YAML.load_file(ARGV[0]); "
+    "require 'yaml'; require 'json'; d=YAML.safe_load(File.read(ARGV[0]), aliases: true); "
     "abort('not-list') unless d.is_a?(Array); "
+    "llm=d.find { |e| e.is_a?(Hash) && e['id']=='llm-pi-ai' }; "
+    "abort('llm-pi-ai config/providers missing') unless llm.is_a?(Hash) && llm['config'].is_a?(Hash) && llm['config']['providers'].is_a?(Hash); "
     "puts JSON.generate(d.map { |e| e.is_a?(Hash) ? e['id'] : nil })"
 )
 
@@ -37,7 +40,7 @@ def atomic_edit(path, transform, require_ids=('llm-pi-ai',)):
             os.fsync(fh.fileno())
         try:
             os.chmod(tmp, st.st_mode & 0o7777)       # مجوز امنِ فایل (0600) را نگه دار
-            r = subprocess.run(['/opt/homebrew/bin/ruby', '-e', _RUBY, str(tmp)],
+            r = subprocess.run([_RUBY_BIN, '-e', _RUBY, str(tmp)],
                                capture_output=True, text=True)
             if r.returncode != 0:
                 raise ValueError('YAML نامعتبر: ' + r.stderr.strip()[:500])

@@ -26,6 +26,14 @@ def main():
             assert 'llm-pi-ai' in str(err)
         assert p.read_text() == GOOD, 'file changed after rejected edit'
 
+        # خرابکاری: بلوک llm-pi-ai هست ولی config.providers ندارد
+        try:
+            m.atomic_edit(p, lambda _: "- id: llm-pi-ai\n  config: {}\n- id: other\n  config: {}\n")
+            raise AssertionError('llm-pi-ai without providers was accepted')
+        except ValueError as err:
+            assert 'providers' in str(err)
+        assert p.read_text() == GOOD
+
         # خرابکاری: YAML بد
         try:
             m.atomic_edit(p, lambda _: GOOD + '  bad: [\n')

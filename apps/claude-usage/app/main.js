@@ -162,7 +162,7 @@ async function refresh({ api = true } = {}) {
   }
   let sessions = [];
   let allSessions = [];
-  try { allSessions = listSessions(limits, Date.now(), state.sort || 'recent', Infinity); sessions = allSessions.slice(0, 40); } catch (e) {}
+  try { allSessions = await listSessions(limits, Date.now(), state.sort || 'recent', Infinity); sessions = allSessions.slice(0, 40); } catch (e) {}
   // اعلانِ «جواب آماده» باید همهٔ چت‌ها را ببیند، نه فقط ۴۰ تای اولِ مرتب‌شده (بازبینی Gemini)
   notifyFinished(allSessions);
   const payload = {

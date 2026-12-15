@@ -1124,7 +1124,7 @@ window.__ModuleLoader__.load({
               c.noId > 0 && h('div', { style: CSS.hint },
                 faNum(c.noId) + ' جوابِ OpenRouter شناسهٔ gen-… نداشت (قطع یا خطا شده)؛ قیمتش را نمی‌شود پرسید.'),
               c.estimated > 0 && h('div', { style: CSS.hint },
-                faNum(c.estimated) + ' رفت‌وبرگشت تخمینی است (Anthropic یا Asari). هزینهٔ تک‌تکِ جواب را نمی‌دهند؛ عددش حساب شده: توکن‌های همان جواب در لاگ (ورودی، خواندن و نوشتنِ کش، خروجی) × قیمتِ همان مدل در جدولِ رسمیِ Anthropic یا جدولِ Asari' +
+                faNum(c.estimated) + ' رفت‌وبرگشت برآوردی است (Anthropic یا Asari). هزینهٔ تک‌تکِ جواب را نمی‌دهند؛ عددش محاسبه شده: توکن‌های همان جواب در لاگ (ورودی، خواندن و نوشتنِ کش، خروجی) × قیمتِ همان مدل در جدولِ رسمیِ Anthropic یا جدولِ Asari' +
                 (c.anthropicSource === 'anthropic' ? ' (قیمتِ Anthropic تازه از سایتِ Anthropic).' : ' (قیمتِ Anthropic نسخهٔ ذخیره‌شده).')),
               c.priced - (c.estimated || 0) > 0 && h('div', { style: CSS.hint }, c.pending > 0
                 ? 'عددِ OpenRouter از خودِ OpenRouter است؛ وقتی «در راه»ها صفر شد، جمع نهایی و دقیق است.'
@@ -1309,7 +1309,7 @@ window.__ModuleLoader__.load({
       const label = c.priced > 0 ? faMoney(c.total) + (c.pending > 0 ? '…' : '') : 'قیمت ندارد'
       const tip = [
         c.priced > 0
-          ? 'خرجِ خودِ این چت: ' + faMoney(c.total) + (c.estimated > 0 ? ' (تخمینی: توکن × قیمتِ همان مدل)' : ' از OpenRouter')
+          ? 'خرجِ خودِ این چت: ' + faMoney(c.total) + (c.estimated > 0 ? ' (برآوردی: توکن × قیمتِ همان مدل)' : ' از OpenRouter')
             + (c.pending > 0 ? ' (ناقص: قیمتِ ' + faNum(c.pending) + ' جواب هنوز در راه است)' : '')
           : 'قیمتِ مدلِ این چت را نداریم (نه OpenRouter، نه در جدولِ Anthropic)',
         subs.length > 0

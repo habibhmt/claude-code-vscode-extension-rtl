@@ -23,7 +23,7 @@ const CMD_MAX_MS = 7200000;
 
 // ---------------------------------------------------------------- شل
 
-const OUTCOME_CMDS = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:git\s+(?:diff|grep)|grep|rg|egrep|fgrep|find|diff|test|\[)(?:\s|$)/;
+const OUTCOME_CMDS = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:git\s+(?:diff|grep)|grep|rg|egrep|fgrep|diff|test|\[)(?:\s|$)/;
 const HAS_CHAIN = /[;&|\n`]|\$\(/;  // دستورِ مرکب: echo/ls بعدش خطای واقعی را نبلعد
 
 class ShellError extends Error {
@@ -114,7 +114,7 @@ function runCommand({ command, cwd, env, timeout, nothrow }) {
         truncated,
         whole: !truncated,
       });
-      // exit 1 از grep/find/diff/test یعنی «پیدا نشد»، نه خطا — مثلِ خودِ Code Mode
+      // exit 1 از grep/diff/test یعنی «پیدا نشد/تفاوت»، نه خطا — مثلِ خودِ Code Mode؛ find همیشه برای خطا کدِ غیرِصفر می‌دهد
       const isOutcome = code === 1 && OUTCOME_CMDS.test(command) && !HAS_CHAIN.test(command);
       if (code !== 0 && !nothrow && !isOutcome) resolvePromise(Promise.reject(new ShellError(out)));
       else resolvePromise(out);
@@ -353,7 +353,7 @@ const TOOL = {
     "and return only what matters. Better than many separate calls when the output would be long and you need a summary.\n\n" +
     "Globals inside the snippet:\n" +
     "- `$` shell: `await $`cmd`.text()`, `.lines()`, `.json()`; chain `.nothrow()`, `.cwd(dir)`, `.env(vars)`, `.timeout(ms)`; " +
-    "or `$(cmd, ms)`. A non-zero exit throws, except exit 1 from grep/rg/diff/find/test which is an outcome.\n" +
+    "or `$(cmd, ms)`. A non-zero exit throws, except exit 1 from grep/rg/diff/test which is an outcome (find errors always throw).\n" +
     "- `read(path)` · `write(path, data)` (returns bytes) · `edit(path, old, next, {all, soft})` or `edit(path, [[old,next],…])`\n" +
     "- `file(path)` → `.text()` `.lines()` `.json()` `.exists()` `.slice(offset, limit)`\n" +
     "- `glob(pattern)` · `grep(pattern, path)` · `sleep(ms)` · `preview(value, n)` · `log(...)` · `console.tail(n)` · `atob`/`btoa`\n" +

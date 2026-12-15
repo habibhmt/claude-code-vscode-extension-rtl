@@ -82,6 +82,10 @@ def main():
     if '--help' in args or '-h' in args:
         print(HELP)
         return 0
+    for flag in ('--rows','--az','--baseline','--gate'):
+        if flag in args and args.index(flag) + 1 >= len(args):
+            print('❌ بعد از %s مقدار لازم است' % flag)
+            return 2
     masir = args[args.index('--rows') + 1] if '--rows' in args else USAGE
     if not os.path.exists(masir):
         print('❌ فایلِ مصرف نیست:', masir)

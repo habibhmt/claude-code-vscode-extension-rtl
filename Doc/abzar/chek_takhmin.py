@@ -59,6 +59,8 @@ def main():
     if '--help' in args or '-h' in args:
         print(HELP)
         return 0
+    if '--dir' in args and args.index('--dir') + 1 >= len(args):
+        print('❌ بعد از --dir مسیر لازم است'); return 2
     dir_masir = args[args.index('--dir') + 1] if '--dir' in args else PISHFARZ_DIR
     bad = ghesmat(dir_masir)
     if bad is None:

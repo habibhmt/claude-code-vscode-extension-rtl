@@ -81,6 +81,8 @@ def check(path):
 
 def main():
     args = sys.argv[1:]
+    if '--file' in args and args.index('--file') + 1 >= len(args):
+        print('❌ بعد از --file مسیر لازم است'); return 2
     files = [args[args.index('--file') + 1]] if '--file' in args else DEFAULTS
     files = [f if os.path.isabs(f) else os.path.join(ROOT, f) for f in files]
     total = 0

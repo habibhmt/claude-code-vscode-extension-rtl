@@ -48,6 +48,8 @@ def main():
     if '--help' in args or '-h' in args:
         print(HELP)
         return 0
+    if '--rows' in args and args.index('--rows') + 1 >= len(args):
+        print('❌ بعد از --rows مسیر لازم است'); return 2
     masir = args[args.index('--rows') + 1] if '--rows' in args else USAGE
     if not os.path.exists(masir):
         print('❌ فایلِ مصرف نیست:', masir)

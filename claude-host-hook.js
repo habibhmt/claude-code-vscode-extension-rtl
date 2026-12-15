@@ -1120,7 +1120,9 @@
       var lines = [];
       // the same hook's injected text, written within 10 s of its message
       var matn_ha = [];
-      khat_ha_ye_hook_dar_file(f).forEach(function (l) {
+      // یک بار خواندنِ فایل (چندصد مگابایت) کافی است؛ قبلاً دو بار پشتِ‌سرِهم sync خوانده می‌شد (بازبینی Gemini)
+      var hook_lines = khat_ha_ye_hook_dar_file(f);
+      hook_lines.forEach(function (l) {
         var o; try { o = JSON.parse(l); } catch (e) { return; }
         if (o.attachment && o.attachment.type === 'hook_additional_context') matn_ha.push({ t: Date.parse(o.timestamp) || 0, n: o.attachment.hookName || o.attachment.hookEvent });
       });
@@ -1128,7 +1130,7 @@
         var t = Date.parse(o.timestamp) || 0, n = a.hookName || a.hookEvent;
         return matn_ha.some(function (x) { return x.n === n && Math.abs(x.t - t) <= 10000; });
       }
-      khat_ha_ye_hook_dar_file(f).forEach(function (l) {
+      hook_lines.forEach(function (l) {
         var o; try { o = JSON.parse(l); } catch (e) { return; }
         var a = o.attachment;
         if (!a || !gorooh_hook[a.type] || o.isSidechain) return;

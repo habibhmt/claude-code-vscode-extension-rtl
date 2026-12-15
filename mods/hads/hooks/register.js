@@ -729,7 +729,7 @@ async function tarjome_javab($, tj) {
   try {
     const r = await tarjome_ba_sonnet($, [{ text: await vazhe_name($), cache: true }, { text: prompt_tarjome_javab(tj.matn) }], 8000)
     if (!r.isAnswered) return
-    await benevis_kharj($, 'tarjome_javab', 'sonnet', r)
+    await benevis_kharj($, 'tarjome_javab', 'fork', r)  # ترجمه از ۱۵ نوامبر با فورکِ چت است، نه سونِت
     await sabt_tarjome($, tj, String(r.text || '').trim(), 'sonnet')
   } catch {}
 }
@@ -748,7 +748,7 @@ async function tarjome_kadr($) {
     if (!matn.trim()) return await begu('kadr_khali', 'کادر خالی است؛ اول متن را بنویس')
     const zamine = payam_ha_ye_akhar(await $.session.messages()).filter((m) => m.text).map((m) => (m.role === 'user' ? 'حبیب: ' : 'ایجنت: ') + String(m.text).replace(system_reminder_regex, '').trim().slice(0, 2000)).join('\n')
     const r = await tarjome_ba_sonnet($, [{ text: prompt_tarjome_kadr(matn, zamine) }], 2000)
-    if (r.isAnswered) await benevis_kharj($, 'tarjome_kadr', 'sonnet', r)
+    if (r.isAnswered) await benevis_kharj($, 'tarjome_kadr', 'fork', r)
     const t = r.isAnswered ? String(r.text || '').trim() : ''
     if (!t) return await begu('bi_javab:' + (r.reason || ''), 'ترجمه نیامد: ' + (r.reason || 'جواب خالی'))
     // typed on meanwhile: his newer text is never overwritten
@@ -1684,7 +1684,8 @@ async function ejra_ba_shart($, ev, p) {
   if (JSON.stringify(f.val.goruh).includes('chat_bozorg')) try { ev.tokens = (await $.session.usage()).context.tokens || 0 } catch {}
   const bayad = (k) => !!p[k] && dar_shart(f.val.goruh[k], { ...ev, akharin: ak[k] || 0 })
   const zadam = (k) => { ak[k] = ev.t }
-  if (bayad('do_jomle')) { zadam('do_jomle'); await begu_do_jomle($, ev.what || '', false, p.do_jomle_fork && (await chat_kuchak($)), f.az.do_jomle !== 'pishfarz') }
+  // fallbackِ model.complete حذف شده؛ پس mid-work هم باید fork باشد وگرنه «دو جمله» بی‌صدا هیچ کاری نمی‌کند (بازبینی Gemini)
+  if (bayad('do_jomle')) { zadam('do_jomle'); await begu_do_jomle($, ev.what || '', false, true, f.az.do_jomle !== 'pishfarz') }
   const vasat = bakhsh_fork_vasat.filter(bayad)
   if (vasat.length && !fork_vasat_dar_kar && !akhar_javab_dar_kar) {
     vasat.forEach(zadam); fork_vasat_dar_kar = true

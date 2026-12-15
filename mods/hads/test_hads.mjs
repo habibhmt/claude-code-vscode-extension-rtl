@@ -153,8 +153,6 @@ await H['turn.complete']($, {}, next); await flush()
 out.error = guessLabels(await render()).length; assert.equal(out.error, 15)
 // «دو جمله» after tools: at most one call per GAP, and only when this chat is on
 $.guessModel = slow; $.nowModel = async (o) => { calls.now.push(o); return { isAnswered: true, text: $.nowReply } }
-// Since 15 Nov (Habib 13 Nov: no Claude Haiku) mid-work «دو جمله» only rides the chat's fork: the tick +do_jomle_fork must be on.
-flags['/h/.claude/hads-on/A'] = 'on +do_jomle_fork'
 $.msgs = [{ role: 'user', text: 'دکمه بساز' }]; $.sid = 'A'; calls.now.length = 0; $.t = 1e9
 const tool = (e = {}) => H['tool.call']($, { tool: 'Bash', command: 'ls', ...e }, async () => ({ result: 'ok' }))
 // each one finished before the next: only the time brake can hold them back
@@ -575,7 +573,7 @@ const q1 = cnt(); out.endAgainOff = [q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]
 out.usageAppend = usages.length > 0 && !Object.keys(flags).some((k) => k.endsWith('.usage.jsonl')); assert.equal(out.usageAppend, true)
 $.ui.resolve = realResolve
 // the end of an exchange: one warm fork sums up this turn's «دو جمله» (done / not done), shown and logged
-$.sid = 'S'; await H['command.run']($, { args: 'on' }); flags['/h/.claude/hads-on/S'] = 'on +do_jomle_fork'; await H['prompt.submit']($, { text: 'کار کن' }, next)
+$.sid = 'S'; await H['command.run']($, { args: 'on' }); await H['prompt.submit']($, { text: 'کار کن' }, next)
 $.nowReply = 'ایجنت فایل را خواند. منتظر نیست.'; $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
 $.nowReply = 'ایجنت تست را اجرا کرد. تست سبز شد.'; $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
 $.model.fork = wrapFork(async (o) => { calls.fork.push(o); return /جمع‌بندی/.test(o.prompt)

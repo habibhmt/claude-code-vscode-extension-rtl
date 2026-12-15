@@ -461,14 +461,6 @@ export function khandan_javab_fork(raw) {
   }
 }
 
-// $ per million tokens written to the cache (5 min, 1 h), for the cold «بپرس» warning
-const gheymat_cache_neveshtan_usd = { 'opus-5-5': [5, 8], 'sonnet-5-5': [2.5, 4], 'haiku-5-5': [0.125, 0.2] }
-export function kharj_cache_sard(model, tokens) {
-  const k = Object.keys(gheymat_cache_neveshtan_usd).find((x) => String(model).includes(x))
-  if (!k) return null
-  return gheymat_cache_neveshtan_usd[k].map((p) => (tokens * p) / 1e6)
-}
-
 // «قبلی‌ها»: every «دو جمله» with its time, this chat only (~/.claude/hads-log/<id>.do_jomle_ghablia.jsonl,
 // the last had_ghablia_tedad); newest first on screen
 export const had_ghablia_tedad = 50
@@ -1370,16 +1362,14 @@ async function porsesh_kon($, q) {
   const external = await rah_external($)
   const cold = !external && (cache_sard_shod || (cache_sard_bad_az_ms !== null && idle > cache_sard_bad_az_ms))
   if ((cold || idle < 0) && !(javab_porsesh?.cold && javab_porsesh.q === q && javab_porsesh.for === id)) {
-    let tokens = 0, model = ''
+    let tokens = 0
     try { tokens = (await $.session.usage()).context.tokens || 0 } catch {}
-    try { model = await $.session.model() } catch {}
     if (tokens > 0) {
-      const range = external ? null : kharj_cache_sard(model, tokens)
-      const [a, b] = range || []
-      const cost = range ? '$' + a.toFixed(2) + ' تا $' + b.toFixed(2) + ' (' + Math.round(tokens / 1000) + 'k توکن)' : 'نامعلوم'
+      // مبلغِ تخمینی از جدولِ قیمت حذف شد (سیاستِ «فقط قیمتِ رسید»): هزینه فقط پس از پاسخ و از usageِ واقعی معلوم می‌شود.
+      const tok = Math.round(tokens / 1000)
       javab_porsesh = { q, for: id, cold: true,
-        text: (cold ? 'کشِ چت سرد است (' + Math.round(idle / 60000) + ' دقیقه بی‌کار' + (cache_sard_shod ? '، به گفتهٔ خودِ Claude Code' : '') + '): این سؤال حدودِ ' + cost + ' خرج دارد.'
-          : 'نمی‌دانم کشِ چت گرم است یا نه؛ اگر سرد باشد این سؤال حدودِ ' + cost + ' خرج دارد.') + ' برای پرسیدن «باشه، بپرس» یا دوباره Enter را بزن.' }
+        text: (cold ? 'کشِ چت سرد است (' + Math.round(idle / 60000) + ' دقیقه بی‌کار' + (cache_sard_shod ? '، به گفتهٔ خودِ Claude Code' : '') + '): '
+          : 'نمی‌دانم کشِ چت گرم است یا نه؛ اگر سرد باشد ') + 'این سؤال ' + (tok > 0 ? 'روی حدوداً ' + tok + 'k توکن ' : '') + 'هزینه دارد؛ مبلغش فقط پس از پاسخ و از رسیدِ سرویس معلوم می‌شود. برای پرسیدن «باشه، بپرس» یا دوباره Enter را بزن.' }
       $.ui.invalidate('ui.render')
       return
     }

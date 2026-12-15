@@ -343,7 +343,7 @@ out.nowSelectable = find(rSel, 'hads-now')?.t === 'Text' && !JSON.stringify(rSel
 await H['classic.SessionStart']($, { seconds_since_last_response: 600, prompt_cache_likely_expired: true }, next)
 $.t += mod.cache_sard_ms + 1; $.ctx = 200000; const f0 = calls.fork.length
 await row(await render()).children.find((c) => c.t === 'Input').onSubmit('سرد؟'); await flush()
-out.coldWarn = calls.fork.length === f0 && ansText(await render()).some((x) => /\$1\.00 تا \$1\.60/.test(x)); assert.equal(out.coldWarn, true)
+out.coldWarn = calls.fork.length === f0 && ansText(await render()).some((x) => /مبلغش فقط پس از پاسخ/.test(x) && !/\$/.test(x)); assert.equal(out.coldWarn, true)
 await row(await render()).children.find((c) => c.t === 'Input').onSubmit('سرد؟'); await flush()
 out.coldSecond = calls.fork.length - f0; assert.equal(out.coldSecond, 1); $.ctx = 1000
 $.ui.resolve = realResolve
@@ -355,8 +355,8 @@ const F = {}; fresh.register((ev, a, b) => { F[ev] = b || a; return { catch() {}
 const askVia = async (q) => { const r = await F['ui.render']($, { component: 'AbovePrompt' }, async () => 'engine'); await row(r).children.find((c) => c.t === 'Input').onSubmit(q); await flush(); return ansText(await F['ui.render']($, { component: 'AbovePrompt' }, async () => 'engine')) }
 $.ui.resolve = () => withInput; $.ctx = 411000; $.forkReply = { isAnswered: true, text: 'جوابِ گرم.', usage: {} }
 await F['turn.complete']($, { agentId: 'sub' }, next)
-// nothing known at all: no false «cold», an honest «I don't know» with the price
-out.unknownHonest = (await askVia('ناشناس')).some((x) => /نمی‌دانم کشِ چت گرم است یا نه/.test(x) && /\$2\.06 تا \$3\.29/.test(x)); assert.equal(out.unknownHonest, true)
+// nothing known at all: no false «cold», an honest «I don't know» without any invented price
+out.unknownHonest = (await askVia('ناشناس')).some((x) => /نمی‌دانم کشِ چت گرم است یا نه/.test(x) && /مبلغش فقط پس از پاسخ/.test(x) && !/\$/.test(x)); assert.equal(out.unknownHonest, true)
 // resumed 2 minutes after the last answer, cache warm: asked at once, no warning
 await F['classic.SessionStart']($, { seconds_since_last_response: 120, prompt_cache_likely_expired: false }, next)
 let f1 = calls.fork.length; out.resumeWarm = (await askVia('گرم؟')).includes('جوابِ گرم.') && calls.fork.length === f1 + 1; assert.equal(out.resumeWarm, true)

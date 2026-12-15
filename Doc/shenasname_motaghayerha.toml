@@ -492,18 +492,6 @@ tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ 
 khanandeha = ["khandan_nakarde_anjam", "masir_nakarde_anjam"]
 jaye = ["mods/hads/hooks/register.js:423"]
 
-[gheymat_cache_neveshtan_usd]
-yani = "دلار برای هر میلیون توکنِ نوشتنِ کش (پنج‌دقیقه‌ای و یک‌ساعته)، برای هشدارِ «پرسش» با کشِ سرد"
-meghdar = ""
-chera = "حبیب «بپرس»"
-noe = "sabet"
-ozv = "hads"
-ba_motaghayerha = []
-tarif = "12"
-tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
-khanandeha = ["khandan_javab_fork", "kharj_cache_sard"]
-jaye = ["mods/hads/hooks/register.js:465"]
-
 [had_ghablia_tedad]
 yani = "کجا: «قبلی‌ها» · چیه: چند «دو جمله»ٔ قبلی نگه داشته و نشان داده شود · مثال: 50 تای آخر"
 meghdar = "50"
@@ -513,8 +501,8 @@ ozv = "hads"
 ba_motaghayerha = []
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
-khanandeha = ["benevis_do_jomle", "kharj_cache_sard"]
-jaye = ["mods/hads/hooks/register.js:474"]
+khanandeha = ["benevis_do_jomle", "khandan_javab_fork"]
+jaye = ["mods/hads/hooks/register.js:466"]
 
 [do_jomle_akhar_dar_daftar]
 yani = "آخرین «دو جمله» که در دفتر نوشته شد، برای هر چت (یک پروسه چند چت می‌تواند داشته باشد)"
@@ -526,7 +514,7 @@ ba_motaghayerha = []
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["benevis_do_jomle", "w"]
-jaye = ["mods/hads/hooks/register.js:506"]
+jaye = ["mods/hads/hooks/register.js:498"]
 
 [hads_zade_shode]
 yani = "حدس‌هایی که در کادرِ نوشتن گذاشته شدند، تا با Enter معلوم شود کدام رفت"
@@ -538,7 +526,7 @@ ba_motaghayerha = []
 tarif = "01"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["register", "w"]
-jaye = ["mods/hads/hooks/register.js:508"]
+jaye = ["mods/hads/hooks/register.js:500"]
 
 [do_jomle_ha_ye_nobat]
 yani = "همهٔ «دو جمله»‌های نوبتِ در جریان، برای جمع‌بندیِ آخرِ جواب"
@@ -550,7 +538,7 @@ ba_motaghayerha = ["had_kamtarin_do_jomle_jambandi"]
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["amade_jambandi", "benevis_do_jomle", "register", "w"]
-jaye = ["mods/hads/hooks/register.js:511"]
+jaye = ["mods/hads/hooks/register.js:503"]
 
 [mah_miladi]
 yani = "اسمِ کوتاهِ ماه‌های میلادی، مثلِ تاریخ‌نویسیِ حبیب («۲۴ اکت ۱۸:۵۷»)"
@@ -562,7 +550,7 @@ ba_motaghayerha = ["mah_shamsi"]
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["benevis_do_jomle", "two"]
-jaye = ["mods/hads/hooks/register.js:523"]
+jaye = ["mods/hads/hooks/register.js:515"]
 
 [mah_shamsi]
 yani = "اسمِ ماه‌های شمسی برای تاریخِ خطِ هوک‌ها (در مود و در وصلهٔ میزبان، دو جا)"
@@ -574,7 +562,7 @@ ba_motaghayerha = ["mah_miladi"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["two", "zaman_shamsi"]
-jaye = ["mods/hads/hooks/register.js:535", "claude-host-hook.js:1011"]
+jaye = ["mods/hads/hooks/register.js:527", "claude-host-hook.js:1011"]
 
 [had_do_jomle_harf]
 yani = "کجا: «دو جمله» · چیه: بیشترین حرف · مثال: بلندتر از 300 حرف با … کوتاه می‌شود"
@@ -586,7 +574,7 @@ ba_motaghayerha = []
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["kutah_be_do_jomle", "two", "zaman_shamsi"]
-jaye = ["mods/hads/hooks/register.js:555"]
+jaye = ["mods/hads/hooks/register.js:547"]
 
 [had_tamas_riz]
 yani = "کجا: حالتِ بزرگِ جدولِ «تماس‌ها» · چیه: چند تماسِ آخر ریز به ریز · مثال: 300 تای آخر"
@@ -598,7 +586,7 @@ ba_motaghayerha = []
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["rah_external", "sefr"]
-jaye = ["mods/hads/hooks/register.js:590"]
+jaye = ["mods/hads/hooks/register.js:582"]
 
 [neshane_amar]
 yani = "نشانهٔ اولِ خطِ پنهانی که دادهٔ جدولِ «تماس‌ها» را به صفحه می‌برد"
@@ -610,7 +598,7 @@ ba_motaghayerha = ["NESHANE_AMAR"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["khat_amar_terminal", "matn_amar", "rah_external", "register"]
-jaye = ["mods/hads/hooks/register.js:591"]
+jaye = ["mods/hads/hooks/register.js:583"]
 
 [amar_cache]
 yani = "دادهٔ جدولِ «تماس‌ها» که چند ثانیه نگه داشته می‌شود تا هر رسمِ کادر فایل را دوباره نخواند"
@@ -622,7 +610,7 @@ ba_motaghayerha = ["neshane_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["benevis_kharj", "matn_amar", "rah_external"]
-jaye = ["mods/hads/hooks/register.js:592"]
+jaye = ["mods/hads/hooks/register.js:584"]
 
 [had_kamtarin_do_jomle_jambandi]
 yani = "کجا: آخرِ جواب · چیه: با کمتر از این «دو جمله» در نوبت جمع‌بندی ساخته نمی‌شود · مثال: 1"
@@ -634,7 +622,7 @@ ba_motaghayerha = ["do_jomle_ha_ye_nobat"]
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["akhar_javab", "amade_jambandi"]
-jaye = ["mods/hads/hooks/register.js:822"]
+jaye = ["mods/hads/hooks/register.js:814"]
 
 [abzar_ha_ye_nobat]
 yani = "ابزارهایی که در نوبتِ در جریان صدا زده شدند"
@@ -646,7 +634,7 @@ ba_motaghayerha = []
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["akhar_javab", "amade_jambandi", "register"]
-jaye = ["mods/hads/hooks/register.js:824"]
+jaye = ["mods/hads/hooks/register.js:816"]
 
 [khaste_habib_nobat]
 yani = "پیامِ خودِ حبیب که نوبت را شروع کرد"
@@ -658,7 +646,7 @@ ba_motaghayerha = []
 tarif = "14"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["akhar_javab", "amade_jambandi", "register"]
-jaye = ["mods/hads/hooks/register.js:826"]
+jaye = ["mods/hads/hooks/register.js:818"]
 
 [khodkar_ferestade_har_chat]
 yani = "«خودکار»ها و «نکرده»‌هایی که به چت فرستاده شدند، با شمارِ هر کار"
@@ -670,7 +658,7 @@ ba_motaghayerha = ["had_ferestadan_kar"]
 tarif = "15"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 03:39)"
 khanandeha = ["khandan_khodkar_ferestade", "masir_khodkar_ferestade"]
-jaye = ["mods/hads/hooks/register.js:1133"]
+jaye = ["mods/hads/hooks/register.js:1125"]
 
 [baraye_ferestadan_har_chat]
 yani = "«خودکار»هایی که در صفِ فرستادن به چت‌اند"
@@ -682,7 +670,7 @@ ba_motaghayerha = ["khodkar_ferestade_har_chat"]
 tarif = "15"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 03:39)"
 khanandeha = ["baraye_ferestadan", "ferestadan_khodkar", "masir_khodkar_ferestade"]
-jaye = ["mods/hads/hooks/register.js:1134"]
+jaye = ["mods/hads/hooks/register.js:1126"]
 
 [had_ferestadan_kar]
 yani = "کجا: «خودکار» · چیه: یک کار چند بار به چت برود؛ بارِ آخر با درخواستِ کمک از حبیب، بعدش دیگر نه · مثال: 3 بار"
@@ -694,7 +682,7 @@ ba_motaghayerha = ["matn_bar_sevom"]
 tarif = "15"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 07:52)"
 khanandeha = ["dar_list", "ferestadan_khodkar", "shomar"]
-jaye = ["mods/hads/hooks/register.js:1151"]
+jaye = ["mods/hads/hooks/register.js:1143"]
 
 [matn_bar_sevom]
 yani = "متنی که بارِ آخرِ فرستادنِ یک کار اضافه می‌شود: «اول به زبانِ ساده به حبیب توضیح بده و کمک بخواه»"
@@ -706,7 +694,7 @@ ba_motaghayerha = ["had_ferestadan_kar"]
 tarif = "15"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 07:52)"
 khanandeha = ["dar_list", "matn_ferestadan_khodkar"]
-jaye = ["mods/hads/hooks/register.js:1152"]
+jaye = ["mods/hads/hooks/register.js:1144"]
 
 [matn_porsesh_montazer]
 yani = "پیامِ کادر وقتی «پرسش» باید تا جوابِ بعدی صبر کند"
@@ -718,7 +706,7 @@ ba_motaghayerha = ["porsesh_montazer"]
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["hads_ba_fork", "porsesh_kon"]
-jaye = ["mods/hads/hooks/register.js:1326"]
+jaye = ["mods/hads/hooks/register.js:1318"]
 
 [matn_dalil_bi_javab]
 yani = "دلیلِ ساده‌ای که کادر وقتی fork جواب نداد نشان می‌دهد"
@@ -730,7 +718,7 @@ ba_motaghayerha = []
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["hads_ba_fork", "porsesh_kon"]
-jaye = ["mods/hads/hooks/register.js:1327"]
+jaye = ["mods/hads/hooks/register.js:1319"]
 
 [had_harf_dokme_prompt]
 yani = "کجا: دکمه‌های پرومپتِ «پرسش» · چیه: بیشترین حرفِ روی دکمه · مثال: بلندتر از 18 حرف با …"
@@ -742,7 +730,7 @@ ba_motaghayerha = ["prompt_ha"]
 tarif = "18"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 05:48)"
 khanandeha = ["register", "zakhire_prompt_ha"]
-jaye = ["mods/hads/hooks/register.js:1345"]
+jaye = ["mods/hads/hooks/register.js:1337"]
 
 [bakhsh_ha]
 yani = "بخش‌های کادرِ حدس و اسمِ فارسیِ هر کدام (تیک‌ها)"
@@ -754,7 +742,7 @@ ba_motaghayerha = ["esm_bakhsh", "kalame_khamush"]
 tarif = "16"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["dade_shenavar", "khandan_file_chat_kham", "khandan_tartib", "masir_file_chat", "radif_fekr", "register", "virayeshgar"]
-jaye = ["mods/hads/hooks/register.js:1436"]
+jaye = ["mods/hads/hooks/register.js:1426"]
 
 [esm_bakhsh]
 yani = "همان، به شکلِ جدولِ اسم ⇐ واژه"
@@ -766,7 +754,7 @@ ba_motaghayerha = ["bakhsh_ha"]
 tarif = "16"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:25)"
 khanandeha = ["masir_file_chat", "register"]
-jaye = ["mods/hads/hooks/register.js:1439"]
+jaye = ["mods/hads/hooks/register.js:1429"]
 
 [dayere_ha]
 yani = "دایره‌های سرچِ حافظه: همین چت، همین پروژه، همهٔ پروژه‌ها"
@@ -778,7 +766,7 @@ ba_motaghayerha = ["esm_dayere", "dayere_har_chat"]
 tarif = "17"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:38)"
 khanandeha = ["hafeze_dayere", "masir_file_chat", "register", "taghir_dayere"]
-jaye = ["mods/hads/hooks/register.js:1444"]
+jaye = ["mods/hads/hooks/register.js:1434"]
 
 [esm_dayere]
 yani = "اسمِ فارسیِ هر دایره"
@@ -790,7 +778,7 @@ ba_motaghayerha = ["dayere_ha"]
 tarif = "17"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:38)"
 khanandeha = ["masir_file_chat", "register"]
-jaye = ["mods/hads/hooks/register.js:1445"]
+jaye = ["mods/hads/hooks/register.js:1435"]
 
 [dayere_har_chat]
 yani = "دایرهٔ سرچِ حافظه برای هر چت"
@@ -802,7 +790,7 @@ ba_motaghayerha = ["dayere_ha"]
 tarif = "17"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:38)"
 khanandeha = ["khandan_dayere", "masir_hafeze_dayere", "register", "taghir_dayere"]
-jaye = ["mods/hads/hooks/register.js:1448"]
+jaye = ["mods/hads/hooks/register.js:1438"]
 
 [akharin_zakhire]
 yani = "آخرین وضعی که برای هر چت در فایل نوشته شد (حدس‌ها، نکرده‌ها …)، برای برگرداندن بعد از ریلود"
@@ -814,7 +802,7 @@ ba_motaghayerha = ["akharin_bargashte"]
 tarif = "16"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:25)"
 khanandeha = ["tasvir_akharin", "zakhire_akharin"]
-jaye = ["mods/hads/hooks/register.js:1487"]
+jaye = ["mods/hads/hooks/register.js:1477"]
 
 [akharin_bargashte]
 yani = "چت‌هایی که وضعشان بعد از ریلود یک بار برگردانده شد"
@@ -826,7 +814,7 @@ ba_motaghayerha = ["akharin_zakhire"]
 tarif = "16"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-25 18:25)"
 khanandeha = ["bargardandan_akharin", "zakhire_akharin"]
-jaye = ["mods/hads/hooks/register.js:1494"]
+jaye = ["mods/hads/hooks/register.js:1484"]
 
 [kalame_khamush]
 yani = "کلمهٔ هر بخشِ خاموش در فایلِ چت (مثلِ -hads)؛ کامل نوشته شده تا با grep پیدا شود"
@@ -838,7 +826,7 @@ ba_motaghayerha = ["bakhsh_ha", "kalame_tanzim"]
 tarif = "10"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["kalame_ha_ye_file", "khandan_file_chat_kham", "taghir_tartib"]
-jaye = ["mods/hads/hooks/register.js:1538"]
+jaye = ["mods/hads/hooks/register.js:1528"]
 
 [kalame_tanzim]
 yani = "کلمه‌های دیگرِ فایلِ چت: حالتِ کادر و تنظیم‌ها"
@@ -850,7 +838,7 @@ ba_motaghayerha = ["kalame_khamush"]
 tarif = "13"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["kalame_ha_ye_file", "khandan_file_chat_kham", "taghir_tartib"]
-jaye = ["mods/hads/hooks/register.js:1539"]
+jaye = ["mods/hads/hooks/register.js:1529"]
 
 [ghablia_baz]
 yani = "«قبلی‌ها» باز است"
@@ -862,7 +850,7 @@ ba_motaghayerha = ["had_ghablia_tedad"]
 tarif = "12"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "register"]
-jaye = ["mods/hads/hooks/register.js:1571"]
+jaye = ["mods/hads/hooks/register.js:1561"]
 
 [had_hook_transcript_khat]
 yani = "کجا: «هوک‌ها» · چیه: چند خطِ آخرِ فایلِ چت برای پیدا کردنِ هوک‌ها خوانده شود · مثال: 400 خط"
@@ -874,7 +862,7 @@ ba_motaghayerha = ["had_hook_transcript_byte"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "khandan_hook_az_transcript"]
-jaye = ["mods/hads/hooks/register.js:1579"]
+jaye = ["mods/hads/hooks/register.js:1569"]
 
 [had_hook_transcript_byte]
 yani = "همان، به بایت: بیش از این از تهِ فایل خوانده نمی‌شود"
@@ -886,7 +874,7 @@ ba_motaghayerha = ["had_hook_transcript_khat"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "khandan_hook_az_transcript"]
-jaye = ["mods/hads/hooks/register.js:1580"]
+jaye = ["mods/hads/hooks/register.js:1570"]
 
 [hook_transcript_grep]
 yani = "الگوی خط‌های هوک در فایلِ چت"
@@ -898,7 +886,7 @@ ba_motaghayerha = []
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "khandan_hook_az_transcript"]
-jaye = ["mods/hads/hooks/register.js:1581"]
+jaye = ["mods/hads/hooks/register.js:1571"]
 
 [had_hook_kuchak_harf]
 yani = "کجا: «هوک‌ها» · چیه: بیشترین حرفِ هر خطِ کوچک · مثال: 100 حرف"
@@ -910,7 +898,7 @@ ba_motaghayerha = ["had_hook_kuchak_radif"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "register"]
-jaye = ["mods/hads/hooks/register.js:1583"]
+jaye = ["mods/hads/hooks/register.js:1573"]
 
 [masir_transcript]
 yani = "مسیرِ فایلِ چتِ همین چت"
@@ -922,7 +910,7 @@ ba_motaghayerha = []
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "masir_file_transcript", "register"]
-jaye = ["mods/hads/hooks/register.js:1584"]
+jaye = ["mods/hads/hooks/register.js:1574"]
 
 [hook_ha]
 yani = "هوک‌هایی که برای کادر خوانده شد، و چتش"
@@ -934,7 +922,7 @@ ba_motaghayerha = []
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "khandan_hook_az_transcript", "register"]
-jaye = ["mods/hads/hooks/register.js:1586"]
+jaye = ["mods/hads/hooks/register.js:1576"]
 
 [zaman_khandan_hook]
 yani = "ساعتِ آخرین خواندنِ هوک‌ها"
@@ -946,7 +934,7 @@ ba_motaghayerha = []
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["jam_kardan", "khandan_hook_az_transcript", "register"]
-jaye = ["mods/hads/hooks/register.js:1587"]
+jaye = ["mods/hads/hooks/register.js:1577"]
 
 [had_hook_kuchak_radif]
 yani = "کجا: «هوک‌ها» · چیه: چند هوکِ آخر در حالتِ کوچک · مثال: 6 ردیف"
@@ -958,7 +946,7 @@ ba_motaghayerha = ["had_hook_bozorg_radif"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["khandan_hook_ha", "register"]
-jaye = ["mods/hads/hooks/register.js:1624"]
+jaye = ["mods/hads/hooks/register.js:1614"]
 
 [had_hook_bozorg_radif]
 yani = "همان در حالتِ بزرگ"
@@ -970,7 +958,7 @@ ba_motaghayerha = ["had_hook_bozorg_harf"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["khandan_hook_ha", "register"]
-jaye = ["mods/hads/hooks/register.js:1625"]
+jaye = ["mods/hads/hooks/register.js:1615"]
 
 [had_hook_bozorg_harf]
 yani = "بیشترین حرفِ هر هوک در حالتِ بزرگ"
@@ -982,7 +970,7 @@ ba_motaghayerha = ["had_hook_bozorg_radif"]
 tarif = "11"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["khandan_hook_ha", "register"]
-jaye = ["mods/hads/hooks/register.js:1626"]
+jaye = ["mods/hads/hooks/register.js:1616"]
 
 [ERRORS]
 yani = "خطاهای خودِ اسکریپتِ صفحه، برای دکمهٔ «تست» ِ پنل"
@@ -1354,7 +1342,7 @@ ba_motaghayerha = ["matn_yadavari_zaban"]
 tarif = "01"
 tayid = "حدس — حبیب بخش را خواست، عدد را نگفت"
 khanandeha = ["begu_do_jomle", "englisi_ast"]
-jaye = ["mods/hads/hooks/register.js:677"]
+jaye = ["mods/hads/hooks/register.js:669"]
 
 [matn_yadavari_zaban]
 yani = "متنی که «زبان» بعد از جوابِ انگلیسی به چت می‌فرستد تا مدل فارسی حرف بزند"
@@ -1366,7 +1354,7 @@ ba_motaghayerha = ["had_tedad_kamtarin_zaban_harf", "zaban_yadavari_shod"]
 tarif = "01"
 tayid = "حدس — متن را حبیب ندیده"
 khanandeha = ["begu_do_jomle", "chek_zaban"]
-jaye = ["mods/hads/hooks/register.js:678"]
+jaye = ["mods/hads/hooks/register.js:670"]
 
 [zaban_yadavari_shod]
 yani = "برای هر چت: آیا همین الان یادآوریِ زبان فرستاده شد؛ اگر بله، جوابِ بعدی دوباره یادآوری نمی‌گیرد (حلقه نشود)"
@@ -1378,7 +1366,7 @@ ba_motaghayerha = ["matn_yadavari_zaban"]
 tarif = "01"
 tayid = "حدس"
 khanandeha = ["chek_zaban", "khandan"]
-jaye = ["mods/hads/hooks/register.js:764"]
+jaye = ["mods/hads/hooks/register.js:756"]
 
 [matn_se_daste]
 yani = "تکهٔ پرامپتِ «خودکار»: هر «منتظرِ شما / خودت وارد شو / کد را بفرست» ِ ایجنت در سه دسته سنجیده می‌شود: (الف) خودش، (ب) راه از ۲۰۳، (ج) فقط کارِ حبیب"
@@ -1402,7 +1390,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["englisi_ast", "prompt_tarjome_javab", "prompt_tarjome_kadr"]
-jaye = ["mods/hads/hooks/register.js:694"]
+jaye = ["mods/hads/hooks/register.js:686"]
 
 [ghaede_tarjome]
 yani = "قاعدهٔ ترجمهٔ جواب: قالب‌بندی و کد و فرمان دست‌نخورده، چیزی کم یا زیاد نشود"
@@ -1414,7 +1402,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["englisi_ast", "prompt_tarjome_javab"]
-jaye = ["mods/hads/hooks/register.js:696"]
+jaye = ["mods/hads/hooks/register.js:688"]
 
 [had_tedad_tarjome_radif]
 yani = "چند ترجمهٔ آخر در فایلِ tarjome.jsonl هر چت می‌ماند: 200"
@@ -1426,7 +1414,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["sabt_tarjome", "tarjome_ba_sonnet"]
-jaye = ["mods/hads/hooks/register.js:704"]
+jaye = ["mods/hads/hooks/register.js:696"]
 
 [tarjome_kadr_dar_kar]
 yani = "دکمهٔ «ترجمه به انگلیسی» در راه است؛ زدنِ دوباره کاری نمی‌کند"
@@ -1438,7 +1426,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["begu", "khandan", "register", "tarjome_javab"]
-jaye = ["mods/hads/hooks/register.js:736"]
+jaye = ["mods/hads/hooks/register.js:728"]
 
 [tarjome_ha]
 yani = "ترجمه‌های همین چت، به کلیدِ اولِ متنِ جواب"
@@ -1678,7 +1666,7 @@ ba_motaghayerha = []
 tarif = "تعریف ۲۳، بخشِ v4"
 tayid = "حبیب ۳ نوامبر: «بزن همه رو»"
 khanandeha = ["boland_ast_naghl", "matn_ravand_dar_chat"]
-jaye = ["mods/hads/hooks/register.js:1164"]
+jaye = ["mods/hads/hooks/register.js:1156"]
 
 [matn_vazhe_nasanjide]
 yani = "کجا: پرامپتِ «خودکار» · چیه: کلمه‌هایی مثلِ «نسنجیدم» و «حدسم» را در جوابِ ایجنت می‌گردد و با نگاه به معنی، برای آنچه باز است خودکار می‌سازد"
@@ -3610,7 +3598,7 @@ ba_motaghayerha = ["bakhsh_fasele", "esm_dayere_fasele"]
 tarif = "19"
 tayid = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷ و ۲۱:۰۹ («بزن»)"
 khanandeha = ["adghame_fasele", "gam", "khandan_fekr", "sabt_fasele", "taghir"]
-jaye = ["mods/hads/hooks/register.js:876"]
+jaye = ["mods/hads/hooks/register.js:868"]
 
 [bakhsh_fasele]
 yani = "کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧"
@@ -3622,7 +3610,7 @@ ba_motaghayerha = ["had_fasele", "bakhsh_fork_vasat"]
 tarif = "19"
 tayid = "حبیب ۸ نوامبر ۲۰۲۶ ۲۰:۰۷"
 khanandeha = ["adghame_fasele", "khandan_fekr", "khandan_file_chat", "p_akhar_nobat", "sabt", "sabt_fasele", "taghir", "tik_zadan"]
-jaye = ["mods/hads/hooks/register.js:874"]
+jaye = ["mods/hads/hooks/register.js:866"]
 
 [bakhsh_fork_vasat]
 yani = "کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧"
@@ -3634,7 +3622,7 @@ ba_motaghayerha = ["bakhsh_fasele"]
 tarif = "19"
 tayid = "حبیب ۲۵ اکتبر ۲۰۲۶ ۱۶:۵۲"
 khanandeha = ["khandan_fekr", "tedad_fork_nobat", "tedad_fork_shart", "zadam"]
-jaye = ["mods/hads/hooks/register.js:875"]
+jaye = ["mods/hads/hooks/register.js:867"]
 
 [kharj_hads_yek_fork_dolar]
 yani = "کجا: هوکِ حدس · چیه: هزینهٔ یک فورکِ حدس؛ null یعنی قیمتِ آینده را با مدلِ دیگری حدس نزن · مثال: ⟦kharj_hads_yek_fork_dolar⟧"
@@ -3646,7 +3634,7 @@ ba_motaghayerha = ["had_fasele"]
 tarif = "19"
 tayid = "حبیب ۲۵ نوامبر ۲۰۲۶ («حدس کنسل شد»)"
 khanandeha = ["khandan_fekr"]
-jaye = ["mods/hads/hooks/register.js:878"]
+jaye = ["mods/hads/hooks/register.js:870"]
 
 [DOKME_HA_COPILOT]
 yani = "کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧"

@@ -57,47 +57,46 @@
 | `ghaede_cron` | قاعده‌های «کرون‌جاب» در دستورِ fork | ☑ ghaede_cron: `mods/hads/hooks/register.js:237` |
 | `had_kamtarin_harf_sanad` | کجا: سندِ «نکرده» · چیه: متنِ سند کوتاه‌تر از این چک حساب نمی‌شود · مثال: کمتر از 8 حرف | ☑ had_kamtarin_harf_sanad: `mods/hads/hooks/register.js:262` |
 | `nakarde_anjam_har_chat` | «نکرده»‌هایی که حبیب در هر چت خودش «✓ انجام شد» زد | ☑ nakarde_anjam_har_chat: `mods/hads/hooks/register.js:423` |
-| `gheymat_cache_neveshtan_usd` | دلار برای هر میلیون توکنِ نوشتنِ کش (پنج‌دقیقه‌ای و یک‌ساعته)، برای هشدارِ «پرسش» با کشِ سرد | ☑ gheymat_cache_neveshtan_usd: `mods/hads/hooks/register.js:465` |
-| `had_ghablia_tedad` | کجا: «قبلی‌ها» · چیه: چند «دو جمله»ٔ قبلی نگه داشته و نشان داده شود · مثال: 50 تای آخر | ☑ had_ghablia_tedad: `mods/hads/hooks/register.js:474` |
-| `do_jomle_akhar_dar_daftar` | آخرین «دو جمله» که در دفتر نوشته شد، برای هر چت (یک پروسه چند چت می‌تواند داشته باشد) | ☑ do_jomle_akhar_dar_daftar: `mods/hads/hooks/register.js:506` |
-| `hads_zade_shode` | حدس‌هایی که در کادرِ نوشتن گذاشته شدند، تا با Enter معلوم شود کدام رفت | ☑ hads_zade_shode: `mods/hads/hooks/register.js:508` |
-| `do_jomle_ha_ye_nobat` | همهٔ «دو جمله»‌های نوبتِ در جریان، برای جمع‌بندیِ آخرِ جواب | ☑ do_jomle_ha_ye_nobat: `mods/hads/hooks/register.js:511` |
-| `mah_miladi` | اسمِ کوتاهِ ماه‌های میلادی، مثلِ تاریخ‌نویسیِ حبیب («۲۴ اکت ۱۸:۵۷») | ☑ mah_miladi: `mods/hads/hooks/register.js:523` |
-| `mah_shamsi` | اسمِ ماه‌های شمسی برای تاریخِ خطِ هوک‌ها (در مود و در وصلهٔ میزبان، دو جا) | ☑ mah_shamsi: `mods/hads/hooks/register.js:535`؛ `claude-host-hook.js:1011` |
-| `had_do_jomle_harf` | کجا: «دو جمله» · چیه: بیشترین حرف · مثال: بلندتر از 300 حرف با … کوتاه می‌شود | ☑ had_do_jomle_harf: `mods/hads/hooks/register.js:555` |
-| `had_tamas_riz` | کجا: حالتِ بزرگِ جدولِ «تماس‌ها» · چیه: چند تماسِ آخر ریز به ریز · مثال: 300 تای آخر | ☑ had_tamas_riz: `mods/hads/hooks/register.js:590` |
-| `neshane_amar` | نشانهٔ اولِ خطِ پنهانی که دادهٔ جدولِ «تماس‌ها» را به صفحه می‌برد | ☑ neshane_amar: `mods/hads/hooks/register.js:591` |
-| `amar_cache` | دادهٔ جدولِ «تماس‌ها» که چند ثانیه نگه داشته می‌شود تا هر رسمِ کادر فایل را دوباره نخواند | ☑ amar_cache: `mods/hads/hooks/register.js:592` |
-| `had_kamtarin_do_jomle_jambandi` | کجا: آخرِ جواب · چیه: با کمتر از این «دو جمله» در نوبت جمع‌بندی ساخته نمی‌شود · مثال: 1 | ☑ had_kamtarin_do_jomle_jambandi: `mods/hads/hooks/register.js:822` |
-| `abzar_ha_ye_nobat` | ابزارهایی که در نوبتِ در جریان صدا زده شدند | ☑ abzar_ha_ye_nobat: `mods/hads/hooks/register.js:824` |
-| `khaste_habib_nobat` | پیامِ خودِ حبیب که نوبت را شروع کرد | ☑ khaste_habib_nobat: `mods/hads/hooks/register.js:826` |
-| `khodkar_ferestade_har_chat` | «خودکار»ها و «نکرده»‌هایی که به چت فرستاده شدند، با شمارِ هر کار | ☑ khodkar_ferestade_har_chat: `mods/hads/hooks/register.js:1133` |
-| `baraye_ferestadan_har_chat` | «خودکار»هایی که در صفِ فرستادن به چت‌اند | ☑ baraye_ferestadan_har_chat: `mods/hads/hooks/register.js:1134` |
-| `had_ferestadan_kar` | کجا: «خودکار» · چیه: یک کار چند بار به چت برود؛ بارِ آخر با درخواستِ کمک از حبیب، بعدش دیگر نه · مثال: 3 بار | ☑ had_ferestadan_kar: `mods/hads/hooks/register.js:1151` |
-| `matn_bar_sevom` | متنی که بارِ آخرِ فرستادنِ یک کار اضافه می‌شود: «اول به زبانِ ساده به حبیب توضیح بده و کمک بخواه» | ☑ matn_bar_sevom: `mods/hads/hooks/register.js:1152` |
-| `matn_porsesh_montazer` | پیامِ کادر وقتی «پرسش» باید تا جوابِ بعدی صبر کند | ☑ matn_porsesh_montazer: `mods/hads/hooks/register.js:1326` |
-| `matn_dalil_bi_javab` | دلیلِ ساده‌ای که کادر وقتی fork جواب نداد نشان می‌دهد | ☑ matn_dalil_bi_javab: `mods/hads/hooks/register.js:1327` |
-| `had_harf_dokme_prompt` | کجا: دکمه‌های پرومپتِ «پرسش» · چیه: بیشترین حرفِ روی دکمه · مثال: بلندتر از 18 حرف با … | ☑ had_harf_dokme_prompt: `mods/hads/hooks/register.js:1345` |
-| `bakhsh_ha` | بخش‌های کادرِ حدس و اسمِ فارسیِ هر کدام (تیک‌ها) | ☑ bakhsh_ha: `mods/hads/hooks/register.js:1436` |
-| `esm_bakhsh` | همان، به شکلِ جدولِ اسم ⇐ واژه | ☑ esm_bakhsh: `mods/hads/hooks/register.js:1439` |
-| `dayere_ha` | دایره‌های سرچِ حافظه: همین چت، همین پروژه، همهٔ پروژه‌ها | ☑ dayere_ha: `mods/hads/hooks/register.js:1444` |
-| `esm_dayere` | اسمِ فارسیِ هر دایره | ☑ esm_dayere: `mods/hads/hooks/register.js:1445` |
-| `dayere_har_chat` | دایرهٔ سرچِ حافظه برای هر چت | ☑ dayere_har_chat: `mods/hads/hooks/register.js:1448` |
-| `akharin_zakhire` | آخرین وضعی که برای هر چت در فایل نوشته شد (حدس‌ها، نکرده‌ها …)، برای برگرداندن بعد از ریلود | ☑ akharin_zakhire: `mods/hads/hooks/register.js:1487` |
-| `akharin_bargashte` | چت‌هایی که وضعشان بعد از ریلود یک بار برگردانده شد | ☑ akharin_bargashte: `mods/hads/hooks/register.js:1494` |
-| `kalame_khamush` | کلمهٔ هر بخشِ خاموش در فایلِ چت (مثلِ -hads)؛ کامل نوشته شده تا با grep پیدا شود | ☑ kalame_khamush: `mods/hads/hooks/register.js:1538` |
-| `kalame_tanzim` | کلمه‌های دیگرِ فایلِ چت: حالتِ کادر و تنظیم‌ها | ☑ kalame_tanzim: `mods/hads/hooks/register.js:1539` |
-| `ghablia_baz` | «قبلی‌ها» باز است | ☑ ghablia_baz: `mods/hads/hooks/register.js:1571` |
-| `had_hook_transcript_khat` | کجا: «هوک‌ها» · چیه: چند خطِ آخرِ فایلِ چت برای پیدا کردنِ هوک‌ها خوانده شود · مثال: 400 خط | ☑ had_hook_transcript_khat: `mods/hads/hooks/register.js:1579` |
-| `had_hook_transcript_byte` | همان، به بایت: بیش از این از تهِ فایل خوانده نمی‌شود | ☑ had_hook_transcript_byte: `mods/hads/hooks/register.js:1580` |
-| `hook_transcript_grep` | الگوی خط‌های هوک در فایلِ چت | ☑ hook_transcript_grep: `mods/hads/hooks/register.js:1581` |
-| `had_hook_kuchak_harf` | کجا: «هوک‌ها» · چیه: بیشترین حرفِ هر خطِ کوچک · مثال: 100 حرف | ☑ had_hook_kuchak_harf: `mods/hads/hooks/register.js:1583` |
-| `masir_transcript` | مسیرِ فایلِ چتِ همین چت | ☑ masir_transcript: `mods/hads/hooks/register.js:1584` |
-| `hook_ha` | هوک‌هایی که برای کادر خوانده شد، و چتش | ☑ hook_ha: `mods/hads/hooks/register.js:1586` |
-| `zaman_khandan_hook` | ساعتِ آخرین خواندنِ هوک‌ها | ☑ zaman_khandan_hook: `mods/hads/hooks/register.js:1587` |
-| `had_hook_kuchak_radif` | کجا: «هوک‌ها» · چیه: چند هوکِ آخر در حالتِ کوچک · مثال: 6 ردیف | ☑ had_hook_kuchak_radif: `mods/hads/hooks/register.js:1624` |
-| `had_hook_bozorg_radif` | همان در حالتِ بزرگ | ☑ had_hook_bozorg_radif: `mods/hads/hooks/register.js:1625` |
-| `had_hook_bozorg_harf` | بیشترین حرفِ هر هوک در حالتِ بزرگ | ☑ had_hook_bozorg_harf: `mods/hads/hooks/register.js:1626` |
+| `had_ghablia_tedad` | کجا: «قبلی‌ها» · چیه: چند «دو جمله»ٔ قبلی نگه داشته و نشان داده شود · مثال: 50 تای آخر | ☑ had_ghablia_tedad: `mods/hads/hooks/register.js:466` |
+| `do_jomle_akhar_dar_daftar` | آخرین «دو جمله» که در دفتر نوشته شد، برای هر چت (یک پروسه چند چت می‌تواند داشته باشد) | ☑ do_jomle_akhar_dar_daftar: `mods/hads/hooks/register.js:498` |
+| `hads_zade_shode` | حدس‌هایی که در کادرِ نوشتن گذاشته شدند، تا با Enter معلوم شود کدام رفت | ☑ hads_zade_shode: `mods/hads/hooks/register.js:500` |
+| `do_jomle_ha_ye_nobat` | همهٔ «دو جمله»‌های نوبتِ در جریان، برای جمع‌بندیِ آخرِ جواب | ☑ do_jomle_ha_ye_nobat: `mods/hads/hooks/register.js:503` |
+| `mah_miladi` | اسمِ کوتاهِ ماه‌های میلادی، مثلِ تاریخ‌نویسیِ حبیب («۲۴ اکت ۱۸:۵۷») | ☑ mah_miladi: `mods/hads/hooks/register.js:515` |
+| `mah_shamsi` | اسمِ ماه‌های شمسی برای تاریخِ خطِ هوک‌ها (در مود و در وصلهٔ میزبان، دو جا) | ☑ mah_shamsi: `mods/hads/hooks/register.js:527`؛ `claude-host-hook.js:1011` |
+| `had_do_jomle_harf` | کجا: «دو جمله» · چیه: بیشترین حرف · مثال: بلندتر از 300 حرف با … کوتاه می‌شود | ☑ had_do_jomle_harf: `mods/hads/hooks/register.js:547` |
+| `had_tamas_riz` | کجا: حالتِ بزرگِ جدولِ «تماس‌ها» · چیه: چند تماسِ آخر ریز به ریز · مثال: 300 تای آخر | ☑ had_tamas_riz: `mods/hads/hooks/register.js:582` |
+| `neshane_amar` | نشانهٔ اولِ خطِ پنهانی که دادهٔ جدولِ «تماس‌ها» را به صفحه می‌برد | ☑ neshane_amar: `mods/hads/hooks/register.js:583` |
+| `amar_cache` | دادهٔ جدولِ «تماس‌ها» که چند ثانیه نگه داشته می‌شود تا هر رسمِ کادر فایل را دوباره نخواند | ☑ amar_cache: `mods/hads/hooks/register.js:584` |
+| `had_kamtarin_do_jomle_jambandi` | کجا: آخرِ جواب · چیه: با کمتر از این «دو جمله» در نوبت جمع‌بندی ساخته نمی‌شود · مثال: 1 | ☑ had_kamtarin_do_jomle_jambandi: `mods/hads/hooks/register.js:814` |
+| `abzar_ha_ye_nobat` | ابزارهایی که در نوبتِ در جریان صدا زده شدند | ☑ abzar_ha_ye_nobat: `mods/hads/hooks/register.js:816` |
+| `khaste_habib_nobat` | پیامِ خودِ حبیب که نوبت را شروع کرد | ☑ khaste_habib_nobat: `mods/hads/hooks/register.js:818` |
+| `khodkar_ferestade_har_chat` | «خودکار»ها و «نکرده»‌هایی که به چت فرستاده شدند، با شمارِ هر کار | ☑ khodkar_ferestade_har_chat: `mods/hads/hooks/register.js:1125` |
+| `baraye_ferestadan_har_chat` | «خودکار»هایی که در صفِ فرستادن به چت‌اند | ☑ baraye_ferestadan_har_chat: `mods/hads/hooks/register.js:1126` |
+| `had_ferestadan_kar` | کجا: «خودکار» · چیه: یک کار چند بار به چت برود؛ بارِ آخر با درخواستِ کمک از حبیب، بعدش دیگر نه · مثال: 3 بار | ☑ had_ferestadan_kar: `mods/hads/hooks/register.js:1143` |
+| `matn_bar_sevom` | متنی که بارِ آخرِ فرستادنِ یک کار اضافه می‌شود: «اول به زبانِ ساده به حبیب توضیح بده و کمک بخواه» | ☑ matn_bar_sevom: `mods/hads/hooks/register.js:1144` |
+| `matn_porsesh_montazer` | پیامِ کادر وقتی «پرسش» باید تا جوابِ بعدی صبر کند | ☑ matn_porsesh_montazer: `mods/hads/hooks/register.js:1318` |
+| `matn_dalil_bi_javab` | دلیلِ ساده‌ای که کادر وقتی fork جواب نداد نشان می‌دهد | ☑ matn_dalil_bi_javab: `mods/hads/hooks/register.js:1319` |
+| `had_harf_dokme_prompt` | کجا: دکمه‌های پرومپتِ «پرسش» · چیه: بیشترین حرفِ روی دکمه · مثال: بلندتر از 18 حرف با … | ☑ had_harf_dokme_prompt: `mods/hads/hooks/register.js:1337` |
+| `bakhsh_ha` | بخش‌های کادرِ حدس و اسمِ فارسیِ هر کدام (تیک‌ها) | ☑ bakhsh_ha: `mods/hads/hooks/register.js:1426` |
+| `esm_bakhsh` | همان، به شکلِ جدولِ اسم ⇐ واژه | ☑ esm_bakhsh: `mods/hads/hooks/register.js:1429` |
+| `dayere_ha` | دایره‌های سرچِ حافظه: همین چت، همین پروژه، همهٔ پروژه‌ها | ☑ dayere_ha: `mods/hads/hooks/register.js:1434` |
+| `esm_dayere` | اسمِ فارسیِ هر دایره | ☑ esm_dayere: `mods/hads/hooks/register.js:1435` |
+| `dayere_har_chat` | دایرهٔ سرچِ حافظه برای هر چت | ☑ dayere_har_chat: `mods/hads/hooks/register.js:1438` |
+| `akharin_zakhire` | آخرین وضعی که برای هر چت در فایل نوشته شد (حدس‌ها، نکرده‌ها …)، برای برگرداندن بعد از ریلود | ☑ akharin_zakhire: `mods/hads/hooks/register.js:1477` |
+| `akharin_bargashte` | چت‌هایی که وضعشان بعد از ریلود یک بار برگردانده شد | ☑ akharin_bargashte: `mods/hads/hooks/register.js:1484` |
+| `kalame_khamush` | کلمهٔ هر بخشِ خاموش در فایلِ چت (مثلِ -hads)؛ کامل نوشته شده تا با grep پیدا شود | ☑ kalame_khamush: `mods/hads/hooks/register.js:1528` |
+| `kalame_tanzim` | کلمه‌های دیگرِ فایلِ چت: حالتِ کادر و تنظیم‌ها | ☑ kalame_tanzim: `mods/hads/hooks/register.js:1529` |
+| `ghablia_baz` | «قبلی‌ها» باز است | ☑ ghablia_baz: `mods/hads/hooks/register.js:1561` |
+| `had_hook_transcript_khat` | کجا: «هوک‌ها» · چیه: چند خطِ آخرِ فایلِ چت برای پیدا کردنِ هوک‌ها خوانده شود · مثال: 400 خط | ☑ had_hook_transcript_khat: `mods/hads/hooks/register.js:1569` |
+| `had_hook_transcript_byte` | همان، به بایت: بیش از این از تهِ فایل خوانده نمی‌شود | ☑ had_hook_transcript_byte: `mods/hads/hooks/register.js:1570` |
+| `hook_transcript_grep` | الگوی خط‌های هوک در فایلِ چت | ☑ hook_transcript_grep: `mods/hads/hooks/register.js:1571` |
+| `had_hook_kuchak_harf` | کجا: «هوک‌ها» · چیه: بیشترین حرفِ هر خطِ کوچک · مثال: 100 حرف | ☑ had_hook_kuchak_harf: `mods/hads/hooks/register.js:1573` |
+| `masir_transcript` | مسیرِ فایلِ چتِ همین چت | ☑ masir_transcript: `mods/hads/hooks/register.js:1574` |
+| `hook_ha` | هوک‌هایی که برای کادر خوانده شد، و چتش | ☑ hook_ha: `mods/hads/hooks/register.js:1576` |
+| `zaman_khandan_hook` | ساعتِ آخرین خواندنِ هوک‌ها | ☑ zaman_khandan_hook: `mods/hads/hooks/register.js:1577` |
+| `had_hook_kuchak_radif` | کجا: «هوک‌ها» · چیه: چند هوکِ آخر در حالتِ کوچک · مثال: 6 ردیف | ☑ had_hook_kuchak_radif: `mods/hads/hooks/register.js:1614` |
+| `had_hook_bozorg_radif` | همان در حالتِ بزرگ | ☑ had_hook_bozorg_radif: `mods/hads/hooks/register.js:1615` |
+| `had_hook_bozorg_harf` | بیشترین حرفِ هر هوک در حالتِ بزرگ | ☑ had_hook_bozorg_harf: `mods/hads/hooks/register.js:1616` |
 | `ERRORS` | خطاهای خودِ اسکریپتِ صفحه، برای دکمهٔ «تست» ِ پنل | ☑ ERRORS: `claude-ui-buttons.js:22` |
 | `SESSION` | چتِ این برگه: شناسه، اسم، تیتر (بعد از /clear یا resume عوض می‌شود) | ☑ SESSION: `claude-ui-buttons.js:37`؛ `abzar/darvaze/scripts/opencode_gateway.py:77` |
 | `DEFAULT_COMMANDS` | دکمه‌های پیش‌فرضِ نوارِ بالا | ☑ DEFAULT_COMMANDS: `claude-ui-buttons.js:145` |
@@ -128,14 +127,14 @@
 | `timer` | زمان‌سنجِ همان گشتن | ☑ timer: `claude-ui-buttons.js:4199` |
 | `gorooh_hook` | نوع‌های پیامِ هوک که بعد از ریلود از فایلِ چت دوباره به صفحه داده می‌شوند | ☑ gorooh_hook: `claude-host-hook.js:1081` |
 | `neshane_hook` | بایت‌های نشانِ خطِ هوک در فایلِ چت؛ فایل تکه‌تکه گشته می‌شود، نه یک‌جا | ☑ neshane_hook: `claude-host-hook.js:1094` |
-| `had_tedad_kamtarin_zaban_harf` | کجا: آخرِ جواب، بخشِ «زبان» · چیه: جوابِ کوتاه‌تر از این تعداد حرف (فارسی + لاتین، بی کد و لینک) سنجیده نمی‌شود · مثال: 40 | ☑ had_tedad_kamtarin_zaban_harf: `mods/hads/hooks/register.js:677` |
-| `matn_yadavari_zaban` | متنی که «زبان» بعد از جوابِ انگلیسی به چت می‌فرستد تا مدل فارسی حرف بزند | ☑ matn_yadavari_zaban: `mods/hads/hooks/register.js:678` |
-| `zaban_yadavari_shod` | برای هر چت: آیا همین الان یادآوریِ زبان فرستاده شد؛ اگر بله، جوابِ بعدی دوباره یادآوری نمی‌گیرد (حلقه نشود) | ☑ zaban_yadavari_shod: `mods/hads/hooks/register.js:764` |
+| `had_tedad_kamtarin_zaban_harf` | کجا: آخرِ جواب، بخشِ «زبان» · چیه: جوابِ کوتاه‌تر از این تعداد حرف (فارسی + لاتین، بی کد و لینک) سنجیده نمی‌شود · مثال: 40 | ☑ had_tedad_kamtarin_zaban_harf: `mods/hads/hooks/register.js:669` |
+| `matn_yadavari_zaban` | متنی که «زبان» بعد از جوابِ انگلیسی به چت می‌فرستد تا مدل فارسی حرف بزند | ☑ matn_yadavari_zaban: `mods/hads/hooks/register.js:670` |
+| `zaban_yadavari_shod` | برای هر چت: آیا همین الان یادآوریِ زبان فرستاده شد؛ اگر بله، جوابِ بعدی دوباره یادآوری نمی‌گیرد (حلقه نشود) | ☑ zaban_yadavari_shod: `mods/hads/hooks/register.js:756` |
 | `matn_se_daste` | تکهٔ پرامپتِ «خودکار»: هر «منتظرِ شما / خودت وارد شو / کد را بفرست» ِ ایجنت در سه دسته سنجیده می‌شود: (الف) خودش، (ب) راه از ۲۰۳، (ج) فقط کارِ حبیب | ☑ matn_se_daste: `mods/hads/hooks/register.js:220` |
-| `prompt_az_hads` | سرِ هر پرومپتِ ترجمه: این پیام از مود است نه از حبیب، و ابزاری صدا نزن | ☑ prompt_az_hads: `mods/hads/hooks/register.js:694` |
-| `ghaede_tarjome` | قاعدهٔ ترجمهٔ جواب: قالب‌بندی و کد و فرمان دست‌نخورده، چیزی کم یا زیاد نشود | ☑ ghaede_tarjome: `mods/hads/hooks/register.js:696` |
-| `had_tedad_tarjome_radif` | چند ترجمهٔ آخر در فایلِ tarjome.jsonl هر چت می‌ماند: 200 | ☑ had_tedad_tarjome_radif: `mods/hads/hooks/register.js:704` |
-| `tarjome_kadr_dar_kar` | دکمهٔ «ترجمه به انگلیسی» در راه است؛ زدنِ دوباره کاری نمی‌کند | ☑ tarjome_kadr_dar_kar: `mods/hads/hooks/register.js:736` |
+| `prompt_az_hads` | سرِ هر پرومپتِ ترجمه: این پیام از مود است نه از حبیب، و ابزاری صدا نزن | ☑ prompt_az_hads: `mods/hads/hooks/register.js:686` |
+| `ghaede_tarjome` | قاعدهٔ ترجمهٔ جواب: قالب‌بندی و کد و فرمان دست‌نخورده، چیزی کم یا زیاد نشود | ☑ ghaede_tarjome: `mods/hads/hooks/register.js:688` |
+| `had_tedad_tarjome_radif` | چند ترجمهٔ آخر در فایلِ tarjome.jsonl هر چت می‌ماند: 200 | ☑ had_tedad_tarjome_radif: `mods/hads/hooks/register.js:696` |
+| `tarjome_kadr_dar_kar` | دکمهٔ «ترجمه به انگلیسی» در راه است؛ زدنِ دوباره کاری نمی‌کند | ☑ tarjome_kadr_dar_kar: `mods/hads/hooks/register.js:728` |
 | `tarjome_ha` | ترجمه‌های همین چت، به کلیدِ اولِ متنِ جواب | ☑ tarjome_ha: `claude-ui-buttons.js:3910` |
 | `tarjome_mt` | زمانِ آخرین نسخهٔ فایلِ ترجمه که رسید؛ میزبان فقط اگر عوض شده بفرستد | ☑ tarjome_mt: `claude-ui-buttons.js:3910` |
 | `tarjome_sid` | ترجمه‌ها مالِ کدام چت‌اند؛ چت که عوض شد از نو گرفته می‌شوند | ☑ tarjome_sid: `claude-ui-buttons.js:3910` |
@@ -155,7 +154,7 @@
 | `had_payam_zakhire_harf` | سقفِ جمعِ حرفِ پیام‌های نگه‌داشته‌شده، زیرِ محدودیتِ فایل: 1500000 | ☑ had_payam_zakhire_harf: `mods/hads/hooks/register.js:316` |
 | `payam_zakhire_har_chat` | حرف‌های نگه‌داشته‌شدهٔ حبیب برای هر چت، در حافظهٔ برنامه | ☑ payam_zakhire_har_chat: `mods/hads/hooks/register.js:323` |
 | `saf_payam_har_chat` | نوشتن‌های پشتِ سرِ همِ فایلِ حرف‌های حبیب برای هر چت، تا روی هم نیفتند | ☑ saf_payam_har_chat: `mods/hads/hooks/register.js:324` |
-| `had_kelid_ravand_kamtarin_harf` | نقلِ کوتاه‌تر از 20 حرف به‌تنهایی روندِ تازه را نمی‌بندد؛ این مرز را ایجنت انتخاب کرده و از داده نیامده | ☑ had_kelid_ravand_kamtarin_harf: `mods/hads/hooks/register.js:1164` |
+| `had_kelid_ravand_kamtarin_harf` | نقلِ کوتاه‌تر از 20 حرف به‌تنهایی روندِ تازه را نمی‌بندد؛ این مرز را ایجنت انتخاب کرده و از داده نیامده | ☑ had_kelid_ravand_kamtarin_harf: `mods/hads/hooks/register.js:1156` |
 | `matn_vazhe_nasanjide` | کجا: پرامپتِ «خودکار» · چیه: کلمه‌هایی مثلِ «نسنجیدم» و «حدسم» را در جوابِ ایجنت می‌گردد و با نگاه به معنی، برای آنچه باز است خودکار می‌سازد | ☑ matn_vazhe_nasanjide: `mods/hads/hooks/register.js:216` |
 | `TZ` | کجا: تبِ تنظیمات کلود · چیه: وضعیتِ تب بیرون از پنل، تا با ساختنِ دوبارهٔ پنل گم نشود: کدام تب باز است، آخرین جوابِ میزبان، ردیف‌ها | ☑ TZ: `claude-ui-buttons.js:39` |
 | `SOAL_SABR_MS` | کجا: پنجرهٔ سؤال · چیه: کلیک روی متنِ یک جواب این‌قدر صبر می‌کند تا اگر کلیکِ دوم آمد، جواب زده نشود و فقط کلمه انتخاب شود · مثال: 250 میلی‌ثانیه | ☑ SOAL_SABR_MS: `claude-ui-buttons.js:1757` |
@@ -316,10 +315,10 @@
 | `UA_OPENCODE` | کجا: دروازه · چیه: نامِ کلاینتی که به اوپن کد فرستاده می‌شود · مثال: ⟦UA_OPENCODE⟧ | ☑ UA_OPENCODE: `abzar/darvaze/scripts/opencode_gateway.py:147` |
 | `APP_BUNDLES` | کجا: رپرِ کلود کد · چیه: نقشهٔ شناسهٔ باندلِ مک به نامِ اپ تا هر تماس بگوید از کدام اپ آمده · مثال: ⟦APP_BUNDLES⟧ | ☑ APP_BUNDLES: `abzar/darvaze/scripts/vscode_opencode_wrapper.py:100` |
 | `had_faseleh_kohnagi_s` | کجا: اپِ ClaudeUsage · چیه: چند ثانیه بی‌نوشتن یعنی عدد کهنه است (نویسنده هر ۳۰ ثانیه می‌نویسد) · مثال: 120 | ☑ had_faseleh_kohnagi_s: `apps/claude-usage/swift/Sources/OpenCode.swift:57` |
-| `had_fasele` | کجا: هوکِ حدس (mods/hads/hooks/register.js) · چیه: هر چند تماسِ ابزار یک‌بار بخش‌های حدس اجرا شوند · مثال: 50 · صفر = فقط آخرِ نوبت | ☑ had_fasele: `mods/hads/hooks/register.js:876` |
-| `bakhsh_fasele` | کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧ | ☑ bakhsh_fasele: `mods/hads/hooks/register.js:874` |
-| `bakhsh_fork_vasat` | کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧ | ☑ bakhsh_fork_vasat: `mods/hads/hooks/register.js:875` |
-| `kharj_hads_yek_fork_dolar` | کجا: هوکِ حدس · چیه: هزینهٔ یک فورکِ حدس؛ null یعنی قیمتِ آینده را با مدلِ دیگری حدس نزن · مثال: ⟦kharj_hads_yek_fork_dolar⟧ | ☑ kharj_hads_yek_fork_dolar: `mods/hads/hooks/register.js:878` |
+| `had_fasele` | کجا: هوکِ حدس (mods/hads/hooks/register.js) · چیه: هر چند تماسِ ابزار یک‌بار بخش‌های حدس اجرا شوند · مثال: 50 · صفر = فقط آخرِ نوبت | ☑ had_fasele: `mods/hads/hooks/register.js:868` |
+| `bakhsh_fasele` | کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧ | ☑ bakhsh_fasele: `mods/hads/hooks/register.js:866` |
+| `bakhsh_fork_vasat` | کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧ | ☑ bakhsh_fork_vasat: `mods/hads/hooks/register.js:867` |
+| `kharj_hads_yek_fork_dolar` | کجا: هوکِ حدس · چیه: هزینهٔ یک فورکِ حدس؛ null یعنی قیمتِ آینده را با مدلِ دیگری حدس نزن · مثال: ⟦kharj_hads_yek_fork_dolar⟧ | ☑ kharj_hads_yek_fork_dolar: `mods/hads/hooks/register.js:870` |
 | `DOKME_HA_COPILOT` | کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧ | ☑ DOKME_HA_COPILOT: `copilot-rtl.js:5` |
 | `NAM_RADIF_COPILOT` | کجا: نوار دکمه‌های کپایلوت · چیه: نام کلاس همان ردیف تا دوبار ساخته نشود · مثال: crtl-copilot-top | ☑ NAM_RADIF_COPILOT: `copilot-rtl.js:103` |
 | `NAM_GHALEB_CHAT` | کجا: صفحه وی‌اس‌کد · چیه: انتخابگر پنل چت؛ بیرون از این پنل راست‌چین و دکمه نمی‌نشیند · مثال: .chat-widget | ☑ NAM_GHALEB_CHAT: `copilot-rtl.js:104` |

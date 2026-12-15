@@ -58,6 +58,9 @@ enum OpenCode {
     static func age(_ iso: String?, now: Date = Date()) -> TimeInterval? {
         guard let iso, !iso.isEmpty else { return nil }
         let f = ISO8601DateFormatter()
+        // بعضی نویسنده‌ها ثانیه را با اعشار می‌نویسند (…T12:00:00.123Z)؛ اول با اعشار، بعد بی اعشار
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: iso) { return now.timeIntervalSince(d) }
         f.formatOptions = [.withInternetDateTime]
         guard let d = f.date(from: iso) else { return nil }
         return now.timeIntervalSince(d)
@@ -198,8 +201,10 @@ enum OpenCode {
             return OpenCode.Snapshot(models: old.models, rolling: old.rolling, weekly: old.weekly,
                                      monthly: old.monthly, unpriced: unpriced,
                                      unpricedFrom: unpricedFrom, unpricedTo: unpricedTo,
-                                     chats: chats, folders: folders, fetchedAt: old.fetchedAt,
-                                     updated: old.updated,
+                                     chats: chats, folders: folders, fetchedAt: self.fetchedAt ?? old.fetchedAt,
+                                     // تازگی از خودِ همین فایل خوانده می‌شود؛ نگه‌داشتنِ updatedِ قبلی با خطای گذرای دروازه
+                                     // بعد از ۱۲۰ ثانیه برچسبِ دروغِ «writer not running» می‌زد (بازبینی Gemini)
+                                     updated: self.updated ?? old.updated,
                                      gatewayError: gatewayError ?? old.gatewayError,
                                      unknownLabel: unknownLabel, unknownCost: unknownCost,
                                      unknownRequests: unknownRequests)
@@ -248,8 +253,13 @@ enum OpenCode {
         }
     }
 
-    static let statusPath = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("1-MY-WORK/136th-day-fix-rtl-claude/abzar/darvaze/.runtime/opencode-go/status.json")
+    static var statusPath: URL {
+        if let custom = ProcessInfo.processInfo.environment["CLAUDE_USAGE_DIR"], !custom.isEmpty {
+            return URL(fileURLWithPath: custom).appendingPathComponent("status.json")
+        }
+        return FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("1-MY-WORK/136th-day-fix-rtl-claude/abzar/darvaze/.runtime/opencode-go/status.json")
+    }
 
     static func loadStatus() -> Symptom? {
         guard let data = try? Data(contentsOf: statusPath),

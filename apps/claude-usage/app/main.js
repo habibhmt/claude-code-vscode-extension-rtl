@@ -147,12 +147,24 @@ function toggleWindow() {
   refresh();
 }
 
-async function refresh() {
-  try { limits = await fetchLimits(); lastError = null; }
-  catch (e) { lastError = { message: String(e.message || e), at: Date.now() }; }
+let refreshing = false;
+
+// api=false: فقط از فایل‌های محلی و همان limitsِ قبلی ساخته شود (برای watcherِ فایل‌ها،
+// تا هر تغییرِ چت باعث تماس با API و خواندنِ Keychain نشود). هم‌زمانی هم قفل دارد.
+async function refresh({ api = true } = {}) {
+  if (refreshing) return;
+  if (!api && !limits) return;
+  refreshing = true;
+  try {
+  if (api) {
+    try { limits = await fetchLimits(); lastError = null; }
+    catch (e) { lastError = { message: String(e.message || e), at: Date.now() }; }
+  }
   let sessions = [];
-  try { sessions = listSessions(limits, Date.now(), state.sort || 'recent'); } catch (e) {}
-  notifyFinished(sessions);
+  let allSessions = [];
+  try { allSessions = listSessions(limits, Date.now(), state.sort || 'recent', Infinity); sessions = allSessions.slice(0, 40); } catch (e) {}
+  // اعلانِ «جواب آماده» باید همهٔ چت‌ها را ببیند، نه فقط ۴۰ تای اولِ مرتب‌شده (بازبینی Gemini)
+  notifyFinished(allSessions);
   const payload = {
     rows: limits.rows, sessions, at: Date.now(),
     sort: state.sort || 'recent',
@@ -170,6 +182,7 @@ async function refresh() {
       critical: worst >= 90,
     }));
   } catch {}
+  } finally { refreshing = false; }
 }
 
 // «جواب آماده شد» — fires when a session's last message flips to a finished turn.
@@ -217,7 +230,8 @@ function watchProjects() {
   try {
     fs.watch(PROJECTS, { recursive: true }, () => {
       clearTimeout(debounce);
-      debounce = setTimeout(refresh, 800); // fires on every prompt/answer written
+      // فقط بازخوانیِ محلی؛ تماسِ API هر ۶۰ ثانیه یا با تازه‌سازیِ دستی انجام می‌شود
+      debounce = setTimeout(() => refresh({ api: false }), 800);
     });
   } catch (e) {}
 }
@@ -229,7 +243,8 @@ function diag(tag, obj) {
 }
 
 // one copy only: a login item plus a manual launch must not fight over the tray
-if (!app.requestSingleInstanceLock()) app.quit();
+// نمونهٔ دوم نباید whenReady را اجرا کند و فایلِ وضعیت را بازنویسی کند (بازبینی Gemini)
+if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 app.on('second-instance', () => { if (win) { positionUnderTray(); win.showInactive(); } });
 
 app.whenReady().then(() => {

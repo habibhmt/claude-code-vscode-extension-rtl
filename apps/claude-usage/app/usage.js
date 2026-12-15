@@ -101,6 +101,7 @@ function scanFile(file, now) {
     let e; try { e = JSON.parse(line); } catch { continue; }
     if (e.cwd) d.cwd = e.cwd;
     if (e.type === 'ai-title' && e.aiTitle) d.title = e.aiTitle;
+    if (e.type === 'custom-title' && e.customTitle) d.title = e.customTitle; // نامِ دستیِ کاربر بر ai-title مقدم است
     if (e.type !== 'assistant') continue;
     const msg = e.message || {};
     const u = msg.usage; if (!u) continue;
@@ -122,7 +123,7 @@ function scanFile(file, now) {
   return d;
 }
 
-function listSessions(limits, now = Date.now(), sort = 'recent') {
+function listSessions(limits, now = Date.now(), sort = 'recent', limit = 40) {
   const out = [];
   let dirs = [];
   try { dirs = fs.readdirSync(PROJECTS); } catch { return out; }
@@ -161,7 +162,7 @@ function listSessions(limits, now = Date.now(), sort = 'recent') {
   };
   const key = keys[sort] || keys.recent;
   out.sort((a, b) => key(b) - key(a));
-  return out.slice(0, 40);
+  return Number.isFinite(limit) ? out.slice(0, limit) : out;
 }
 
 module.exports = { fetchLimits, listSessions, PROJECTS };

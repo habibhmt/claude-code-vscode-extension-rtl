@@ -603,8 +603,7 @@ window.__ModuleLoader__.load({
        دارد، پس دو بار دیده می‌شد. عنوانِ تکراریِ خودِ اپ را فقط وقتی پنهان
        کن که ردیفِ ما کنارش نشسته باشد؛ اگر افزونه نباشد چیزی عوض نمی‌شود. */
     const STYLE_COMPAT = [
-      '[class*="_crumbSeg"]:has(.dsh-nav-root) > [class$="_crumb"],',
-      '[class*="_crumbSeg"]:has(.dsh-nav-root) > [class$="_crumbCurrent"] { display: none !important; }',
+      '[class*="_crumbSeg"]:has(.dsh-nav-root) > [class*="_crumb"] { display: none !important; }',
     ].join('\n')
 
     /** استایلِ افزونه را یک بار به صفحه اضافه می‌کند؛ برگشتی هنگامِ برداشتنِ افزونه آن را پاک می‌کند. */

@@ -73,8 +73,12 @@ test('کد: پاسِ جهتِ عنوان‌های نوارِ بالا به align
 
 test('CSS: منوهای portal مشترک در RTL با anchor راست/چپ آینه می‌شوند', () => {
   assert.match(source, /\[data-anchor-side="bottom"\]\[data-anchor-align="start"\][^{]*\{[^}]*right:\s*max\(12px,\s*anchor\(right\)\)/s, 'align=start در RTL به لبهٔ راست دکمه می‌چسبد')
-  assert.match(source, /\[data-anchor-align="end"\]\[data-anchor-side\][^{]*\{[^}]*left:\s*max\(12px,\s*anchor\(left\)\)/s, 'align=end به لبهٔ چپ دکمه می‌چسبد')
-  assert.match(source, /\[data-anchor-side="right"\]\[data-anchor-align="start"\][^{]*\{[^}]*right:\s*max\(12px,\s*calc\(anchor\(left\) - 4px\)\)/s, 'زیرمنو در RTL به سمت چپ باز می‌شود')
+  assert.match(source, /\[data-anchor-align="end"\]\[data-anchor-side="bottom"\][^{]*\{[^}]*left:\s*max\(12px,\s*anchor\(left\)\)/s, 'align=end فقط برای منوی عمودی به لبهٔ چپ دکمه می‌چسبد')
+  assert.match(source, /\[data-anchor-align="end"\]\[data-anchor-side="top"\][^{]*\{[^}]*left:\s*max\(12px,\s*anchor\(left\)\)/s, 'align=end در حالتِ بالا هم اعمال می‌شود')
+  assert.match(source, /\[data-anchor-side="right"\][^{]*\{[^}]*right:\s*max\(12px,\s*calc\(anchor\(left\) \+ 4px\)\)/s, 'زیرمنوی right در RTL با ۴px فاصله به سمت چپ باز می‌شود')
+  assert.match(source, /\[data-anchor-side="left"\][^{]*\{[^}]*left:\s*max\(12px,\s*calc\(anchor\(right\) \+ 4px\)\)/s, 'زیرمنوی left قرینه است')
+  assert.match(source, /\[data-read\] \[class\*="_gutter"\]/, 'شمارهٔ خطِ ReadBlock هم چپ‌به‌راست می‌شود')
+  assert.match(source, /\.shiki,/, 'بلوکِ شیکی هم پوشش دارد')
   // نباید !important بگذاریم وگرنه @position-tryهای خود DSH نمی‌توانند منو را داخل صفحه نگه دارند
   const block = source.slice(source.indexOf('[data-anchor-side="bottom"][data-anchor-align="start"]'), source.indexOf('/* --- ۵) صفحهٔ تنظیمات'))
   assert.doesNotMatch(block, /!important/, 'قواعد منوی مشترک بدون !important هستند')

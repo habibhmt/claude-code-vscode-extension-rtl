@@ -1461,6 +1461,17 @@ html[data-dsh-rtl-code="on"] :not(pre) > code {
   direction: ltr !important;
 }
 
+/* بلوکِ کدِ شیکی و خروجیِ ابزار ReadBlock: خط و ستونِ شمارهٔ خط چپ‌به‌راست.
+   ردِ کلاس‌های قدیمیِ _lineNumber_ در DSH 0.3.0 به _gutter تغییر کرده. */
+html[data-dsh-rtl-code="on"] .shiki,
+html[data-dsh-rtl-code="on"] .shiki *,
+html[data-dsh-rtl-code="on"] [data-read] [class*="_line"],
+html[data-dsh-rtl-code="on"] [data-read] [class*="_gutter"],
+html[data-dsh-rtl-code="on"] [data-read] [class*="_content"] {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
 /* پاراگرافی که تنها محتوایش کد است = بلوکِ کد؛ تمام‌عرض و چپ‌به‌راست */
 html[data-dsh-rtl-code="on"] p:has(> code:only-child),
 html[data-dsh-rtl-code="on"] p:has(> code:only-child) > code,
@@ -1781,7 +1792,7 @@ html[data-dsh-rtl="on"] [data-model-menu] {
 }
 
 /* --- منوهای مشترکِ DSH (Menu.tsx در حالت portal) ----------------------- *
- * این منوها `data-anchor-side` و `data-anchor-align` دارند و با CSS Anchor
+ * این منوها 'data-anchor-side' و 'data-anchor-align' دارند و با CSS Anchor
  * Positioning جای خود را پیدا می‌کنند. DSH آن‌ها را با left/right فیزیکی و
  * justify-self:start (که در RTL به راستِ صفحه می‌پرد) نوشته؛ نتیجه: منوی
  * یک منو زیر دکمه‌اش باز نمی‌شد و «می‌رفت آن‌طرف» (عکس‌های ۰۲:۲۱ حبیب).
@@ -1797,15 +1808,25 @@ html[data-dsh-rtl="on"] [data-anchor-side="top"][data-anchor-align="start"] {
   right: max(12px, anchor(right));
   justify-self: start;
 }
-html[data-dsh-rtl="on"] [data-anchor-align="end"][data-anchor-side] {
+html[data-dsh-rtl="on"] [data-anchor-align="end"][data-anchor-side="bottom"],
+html[data-dsh-rtl="on"] [data-anchor-align="end"][data-anchor-side="top"] {
   right: 12px;
   left: max(12px, anchor(left));
   justify-self: end;
 }
-html[data-dsh-rtl="on"] [data-anchor-side="right"][data-anchor-align="start"] {
+/* زیرمنوی side=right در RTL به سمت چپ باز می‌شود: لبهٔ راستش ۴px از لبهٔ چپ
+   دکمه فاصله بگیرد. در خاصیتِ right، anchor(left) از لبهٔ راست سنجیده می‌شود؛
+   پس +۴ یعنی ۴px سمتِ چپِ دکمه (با -۴ روی دکمه می‌افتاد). */
+html[data-dsh-rtl="on"] [data-anchor-side="right"] {
   left: 12px;
-  right: max(12px, calc(anchor(left) - 4px));
+  right: max(12px, calc(anchor(left) + 4px));
   justify-self: start;
+}
+/* قرینه: زیرمنوی side=left در RTL به سمت راست باز می‌شود. */
+html[data-dsh-rtl="on"] [data-anchor-side="left"] {
+  right: 12px;
+  left: max(12px, calc(anchor(right) + 4px));
+  justify-self: end;
 }
 
 /* --- ۵) صفحهٔ تنظیمات ---------------------------------------------- */

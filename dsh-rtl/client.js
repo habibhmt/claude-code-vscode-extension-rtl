@@ -1780,6 +1780,34 @@ html[data-dsh-rtl="on"] [data-model-menu] {
   justify-self: safe end !important;
 }
 
+/* --- منوهای مشترکِ DSH (Menu.tsx در حالت portal) ----------------------- *
+ * این منوها `data-anchor-side` و `data-anchor-align` دارند و با CSS Anchor
+ * Positioning جای خود را پیدا می‌کنند. DSH آن‌ها را با left/right فیزیکی و
+ * justify-self:start (که در RTL به راستِ صفحه می‌پرد) نوشته؛ نتیجه: منوی
+ * یک منو زیر دکمه‌اش باز نمی‌شد و «می‌رفت آن‌طرف» (عکس‌های ۰۲:۲۱ حبیب).
+ * این‌جا مثلِ آینهٔ LTR عمل می‌کنیم: align=start ⇒ لبهٔ راستِ منو به لبهٔ
+ * راستِ دکمه؛ align=end ⇒ لبهٔ چپ به لبهٔ چپ دکمه؛ side=right ⇒ بازشدن به
+ * سمتِ چپِ دکمه. عمداً !important نگذاشتیم و Specificity را از قاعدهٔ اصلی
+ * بالاتر بردیم تا @position-tryهای خودِ DSH (وقتی منو از صفحه بیرون می‌زند)
+ * همچنان کار کنند. این سه قاعده در کروم با Menu.module.css واقعی در عرض ۹۸۵
+ * و دکمه در x=۵۰/۴۵۰/۸۵۰ آزموده شدند: همه داخل صفحه و سرِ جای درست.        */
+html[data-dsh-rtl="on"] [data-anchor-side="bottom"][data-anchor-align="start"],
+html[data-dsh-rtl="on"] [data-anchor-side="top"][data-anchor-align="start"] {
+  left: 12px;
+  right: max(12px, anchor(right));
+  justify-self: start;
+}
+html[data-dsh-rtl="on"] [data-anchor-align="end"][data-anchor-side] {
+  right: 12px;
+  left: max(12px, anchor(left));
+  justify-self: end;
+}
+html[data-dsh-rtl="on"] [data-anchor-side="right"][data-anchor-align="start"] {
+  left: 12px;
+  right: max(12px, calc(anchor(left) - 4px));
+  justify-self: start;
+}
+
 /* --- ۵) صفحهٔ تنظیمات ---------------------------------------------- */
 .dsh-rtl-page {
   direction: rtl;

@@ -71,6 +71,15 @@ test('کد: پاسِ جهتِ عنوان‌های نوارِ بالا به align
   assert.match(clear, /\[data-dsh-rtl-auto\]/, 'خاموش‌کردنِ راست‌به‌چپ نشانه‌های auto را پاک می‌کند')
 })
 
+test('CSS: منوهای portal مشترک در RTL با anchor راست/چپ آینه می‌شوند', () => {
+  assert.match(source, /\[data-anchor-side="bottom"\]\[data-anchor-align="start"\][^{]*\{[^}]*right:\s*max\(12px,\s*anchor\(right\)\)/s, 'align=start در RTL به لبهٔ راست دکمه می‌چسبد')
+  assert.match(source, /\[data-anchor-align="end"\]\[data-anchor-side\][^{]*\{[^}]*left:\s*max\(12px,\s*anchor\(left\)\)/s, 'align=end به لبهٔ چپ دکمه می‌چسبد')
+  assert.match(source, /\[data-anchor-side="right"\]\[data-anchor-align="start"\][^{]*\{[^}]*right:\s*max\(12px,\s*calc\(anchor\(left\) - 4px\)\)/s, 'زیرمنو در RTL به سمت چپ باز می‌شود')
+  // نباید !important بگذاریم وگرنه @position-tryهای خود DSH نمی‌توانند منو را داخل صفحه نگه دارند
+  const block = source.slice(source.indexOf('[data-anchor-side="bottom"][data-anchor-align="start"]'), source.indexOf('/* --- ۵) صفحهٔ تنظیمات'))
+  assert.doesNotMatch(block, /!important/, 'قواعد منوی مشترک بدون !important هستند')
+})
+
 if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) {
   test('کروم نیست ⇒ آزمونِ رفتاری رد شد', { skip: true }, () => {})
 } else {

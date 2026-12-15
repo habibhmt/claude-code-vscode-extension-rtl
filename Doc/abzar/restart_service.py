@@ -109,7 +109,11 @@ def main():
         return 0
     label = label_service_gateway
     if '--label' in args:
-        label = args[args.index('--label') + 1]
+        li = args.index('--label')
+        if li + 1 >= len(args) or not args[li + 1].strip() or args[li + 1].startswith('--'):
+            print('❌ بعد از --label نامِ سرویس لازم است', file=sys.stderr)
+            return 2
+        label = args[li + 1]
     live = '--live' in args
 
     steps = [f'launchctl {s} gui/{os.getuid()} …' for s in ravesh_restart.split()]

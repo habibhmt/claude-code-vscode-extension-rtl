@@ -83,7 +83,11 @@ def main():
         return 0
     dry = '--from-dir' in sys.argv
     if dry:
-        d = sys.argv[sys.argv.index('--from-dir') + 1]
+        di = sys.argv.index('--from-dir')
+        if di + 1 >= len(sys.argv) or not sys.argv[di + 1].strip():
+            print('❌ --from-dir: مسیرِ پوشه لازم است', file=sys.stderr)
+            return 2
+        d = sys.argv[di + 1]
         lst = open(os.path.join(d, 'list.txt'), encoding='utf-8').read() if os.path.exists(os.path.join(d, 'list.txt')) else ''
         dis = open(os.path.join(d, 'disabled.txt'), encoding='utf-8').read() if os.path.exists(os.path.join(d, 'disabled.txt')) else ''
     else:

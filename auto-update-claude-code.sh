@@ -255,9 +255,11 @@ update_cli() {
                 say "CLI (native): behind (${now:-none} -> $LATEST)"
             else
                 say "CLI (native): updating ${now:-none} -> $LATEST"
+                before="$now"
                 "$bin" update >/dev/null 2>&1 || true
                 now="$("$bin" --version 2>/dev/null | awk '{print $1}')"
-                if [ "$now" = "$LATEST" ]; then say "CLI (native): now on $LATEST"; else say "CLI (native): FAILED, still on ${now:-none}"; rc=1; fi
+                # موفقیت = نسخهٔ CLI جلو رفت؛ نه برابر شدن با نسخهٔ Open VSX (CLI ممکن است زودتر منتشر شود)
+                if [ -n "$now" ] && newer_than "$now" "$before"; then say "CLI (native): now on $now"; else say "CLI (native): FAILED, still on ${now:-none}"; rc=1; fi
             fi
         else
             say "CLI (native): already on ${now:-?}"
@@ -275,9 +277,10 @@ update_cli() {
     if ! newer_than "$LATEST" "$now"; then say "CLI (npm): already on ${now:-?}"; return 0; fi
     if [ "$DRY_RUN" = true ]; then say "CLI (npm): behind (${now:-none} -> $LATEST)"; return 0; fi
     say "CLI (npm): updating ${now:-none} -> $LATEST"
+    before="$now"
     PATH="$npm_dir:$PATH" "$npm_dir/npm" install -g "@anthropic-ai/claude-code@$LATEST" >/dev/null 2>&1 || true
     now="$(PATH="$npm_dir:$PATH" "$npm_cli" --version 2>/dev/null | awk '{print $1}')"
-    if [ "$now" = "$LATEST" ]; then say "CLI (npm): now on $LATEST"; else say "CLI (npm): FAILED, still on ${now:-none}"; fi
+    if [ -n "$now" ] && newer_than "$now" "$before"; then say "CLI (npm): now on $now"; else say "CLI (npm): FAILED, still on ${now:-none}"; rc=1; fi
 }
 update_cli
 

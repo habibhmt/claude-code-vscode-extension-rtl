@@ -1519,11 +1519,11 @@ tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 
 [AUTH_HEADERS]
-yani = "کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦KEY⟧"
+yani = "کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦GATEWAY_AUTH_KEY⟧"
 chera = "کلید فقط در حافظه، هرگز در فایل"
 ozv = "darvaze"
 noe = "sabet"
-ba_motaghayerha = ["SERVICE", "KEY"]
+ba_motaghayerha = ["SERVICE", "GATEWAY_AUTH_KEY"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 
@@ -2812,3 +2812,30 @@ noe = "sabet"
 ba_motaghayerha = ['QUEUE_WAIT', 'RETRY_429_MAX']
 tarif = "00"
 tayid = "حبیب ۱۲ دسامبر ۲۰۲۶ (صف و بک‌آف ۴۲۹)"
+
+[GATEWAY_AUTH_KEY]
+yani = "کجا: دروازه · چیه: کلیدِ OpenCode که از Keychain خوانده و فقط در حافظه نگه داشته می‌شود (در فایل نوشته نمی‌شود) · مثال: ⟦GATEWAY_AUTH_KEY⟧"
+chera = "کلید فقط در حافظه، هرگز در فایل"
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = ["SERVICE", "AUTH_HEADERS"]
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
+
+[GATEWAY_SESSION]
+yani = "کجا: دروازه · چیه: شناسهٔ ثابتِ نشستِ دروازه که در هدر x-opencode-session به OpenCode می‌رود · مثال: ⟦GATEWAY_SESSION⟧"
+chera = ""
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = ["AUTH_HEADERS"]
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
+
+[PICKER_CACHE_KEY]
+yani = "کجا: opencode_picker · چیه: کلیدِ فیلدِ مدل‌ها در فایلِ additionalModelOptionsCacheِ ~/.claude.json · مثال: ⟦PICKER_CACHE_KEY⟧"
+chera = ""
+ozv = "darvaze"
+noe = "sabet"
+ba_motaghayerha = []
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"

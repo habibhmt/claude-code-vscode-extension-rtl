@@ -32,7 +32,7 @@ PICKER_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 PORT = int(os.environ.get('OPENCODE_GATEWAY_PORT', '50990'))
 BASE = f'http://127.0.0.1:{PORT}'
-KEY = 'additionalModelOptionsCache'
+PICKER_CACHE_KEY = 'additionalModelOptionsCache'
 ANSWERED = 'additionalModelOptionsAnsweredAt'
 BIG = ('projects', 'oauthAccount', 'customApiKeyResponses')
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +105,7 @@ def seed(path=None, entries=None):
             return 'fail'
         if not isinstance(data, dict):
             return 'fail'
-        if data.get(KEY) == entries:
+        if data.get(PICKER_CACHE_KEY) == entries:
             return 'same'
         before = {k: _hash(data[k]) for k in BIG if k in data}
         before_count = len(data)
@@ -115,7 +115,7 @@ def seed(path=None, entries=None):
         except OSError as error:
             _log(f'بکاپ نوشته نشد: {error}')
             return 'fail'
-        data[KEY] = entries
+        data[PICKER_CACHE_KEY] = entries
         data[ANSWERED] = int(time.time() * 1000)
         temp = path.with_name(path.name + '.picker.tmp')
         try:
@@ -129,8 +129,8 @@ def seed(path=None, entries=None):
             return 'fail'
         check = json.loads(path.read_text())
         after = {k: _hash(check[k]) for k in BIG if k in check}
-        fable = [e for e in check.get(KEY, []) if 'fable' in json.dumps(e, ensure_ascii=False).lower()]
-        _log(f'نوشته شد — models={len(check.get(KEY, []))} keys_before={before_count} '
+        fable = [e for e in check.get(PICKER_CACHE_KEY, []) if 'fable' in json.dumps(e, ensure_ascii=False).lower()]
+        _log(f'نوشته شد — models={len(check.get(PICKER_CACHE_KEY, []))} keys_before={before_count} '
              f'keys_after={len(check)} big_keys_same={before == after} fable_rows={len(fable)} '
              f'backup={backup.name}')
         return 'written'

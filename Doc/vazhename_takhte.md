@@ -98,9 +98,9 @@
 | `had_hook_bozorg_radif` | همان در حالتِ بزرگ | ☑ had_hook_bozorg_radif: `mods/hads/hooks/register.js:1615` |
 | `had_hook_bozorg_harf` | بیشترین حرفِ هر هوک در حالتِ بزرگ | ☑ had_hook_bozorg_harf: `mods/hads/hooks/register.js:1616` |
 | `ERRORS` | خطاهای خودِ اسکریپتِ صفحه، برای دکمهٔ «تست» ِ پنل | ☑ ERRORS: `claude-ui-buttons.js:22` |
-| `SESSION` | چتِ این برگه: شناسه، اسم، تیتر (بعد از /clear یا resume عوض می‌شود) | ☑ SESSION: `claude-ui-buttons.js:37`؛ `abzar/darvaze/scripts/opencode_gateway.py:77` |
+| `SESSION` | چتِ این برگه: شناسه، اسم، تیتر (بعد از /clear یا resume عوض می‌شود) | ☑ SESSION: `claude-ui-buttons.js:37` |
 | `DEFAULT_COMMANDS` | دکمه‌های پیش‌فرضِ نوارِ بالا | ☑ DEFAULT_COMMANDS: `claude-ui-buttons.js:145` |
-| `KEY` | کلیدِ localStorage ِ تنظیم‌های پنل | ☑ KEY: `claude-ui-buttons.js:206`؛ `abzar/darvaze/scripts/opencode_gateway.py:144`؛ `abzar/darvaze/scripts/opencode_picker.py:35` |
+| `KEY` | کلیدِ localStorage ِ تنظیم‌های پنل | ☑ KEY: `claude-ui-buttons.js:206` |
 | `DEF` | تنظیم‌های پیش‌فرضِ پنل (اندازه‌ها، رنگ، روشن/خاموش‌ها) | ☑ DEF: `claude-ui-buttons.js:207` |
 | `LIMITS` | کمترین و بیشترینِ هر اندازه در پنل | ☑ LIMITS: `claude-ui-buttons.js:234` |
 | `PRESETS` | حالت‌های آمادهٔ اندازه‌ها | ☑ PRESETS: `claude-ui-buttons.js:235` |
@@ -188,7 +188,7 @@
 | `CATALOGUE_TTL` | کجا: دروازه · چیه: عمرِ کشِ کاتالوگ پیش از خواندنِ دوباره · مثال: یک ساعت | ☑ CATALOGUE_TTL: `abzar/darvaze/scripts/opencode_gateway.py:113` |
 | `HUNTER_PATTERN` | کجا: دروازه · چیه: الگوی مصرفِ کالیبرهٔ شکارچیِ مدل: توکنِ کش، ورودی و خروجیِ هر درخواست · مثال: (کش، ورودی، خروجی) | ☑ HUNTER_PATTERN: `abzar/darvaze/scripts/opencode_gateway.py:116` |
 | `OR_HEADERS` | کجا: دروازه · چیه: هدرهایی که فقط در مسیرِ اوپن‌روتر معنا دارند و بقیه حذف می‌شوند · مثال: anthropic-beta | ☑ OR_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:119` |
-| `AUTH_HEADERS` | کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer additionalModelOptionsCache | ☑ AUTH_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:148` |
+| `AUTH_HEADERS` | کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦GATEWAY_AUTH_KEY⟧ | ☑ AUTH_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:148` |
 | `OPENER` | کجا: دروازه · چیه: بازکنندهٔ HTTP با پروکسیِ خالی؛ بدونِ آن، پروکسیِ سیستم مسیر را عوض می‌کند · مثال: ⟦OPENER⟧ | ☑ OPENER: `abzar/darvaze/scripts/opencode_gateway.py:151` |
 | `LOCK` | کجا: دروازه · چیه: قفلِ نوشتنِ فایلِ مصرف تا دو رشته هم‌زمان یک ردیف را خراب نکنند · مثال: ⟦LOCK⟧ | ☑ LOCK: `abzar/darvaze/scripts/opencode_gateway.py:152` |
 | `KNOWN_LOCK` | کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧ | ☑ KNOWN_LOCK: `abzar/darvaze/scripts/opencode_gateway.py:405` |
@@ -325,3 +325,6 @@
 | `QUEUE_WAIT` | کجا: دروازه · چیه: سقفِ ثانیه‌ای انتظار برای جای هم‌زمانی نوبت · مثال: ⟦QUEUE_WAIT⟧ ثانیه | ☑ QUEUE_WAIT: `abzar/darvaze/scripts/opencode_gateway.py:108` |
 | `RETRY_429_MAX` | کجا: دروازه · چیه: بیشترین تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_MAX⟧ بار | ☑ RETRY_429_MAX: `abzar/darvaze/scripts/opencode_gateway.py:109` |
 | `RETRY_429_WAIT_MAX` | کجا: دروازه · چیه: سقف انتظار پیش از تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_WAIT_MAX⟧ ثانیه | ☑ RETRY_429_WAIT_MAX: `abzar/darvaze/scripts/opencode_gateway.py:110` |
+| `GATEWAY_AUTH_KEY` | کجا: دروازه · چیه: کلیدِ OpenCode که از Keychain خوانده و فقط در حافظه نگه داشته می‌شود (در فایل نوشته نمی‌شود) · مثال: ⟦GATEWAY_AUTH_KEY⟧ | ☑ GATEWAY_AUTH_KEY: `abzar/darvaze/scripts/opencode_gateway.py:144` |
+| `GATEWAY_SESSION` | کجا: دروازه · چیه: شناسهٔ ثابتِ نشستِ دروازه که در هدر x-opencode-session به OpenCode می‌رود · مثال: claude-code-opencode-gateway | ☑ GATEWAY_SESSION: `abzar/darvaze/scripts/opencode_gateway.py:77` |
+| `PICKER_CACHE_KEY` | کجا: opencode_picker · چیه: کلیدِ فیلدِ مدل‌ها در فایلِ additionalModelOptionsCacheِ ~/.claude.json · مثال: additionalModelOptionsCache | ☑ PICKER_CACHE_KEY: `abzar/darvaze/scripts/opencode_picker.py:35` |

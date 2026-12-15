@@ -986,7 +986,7 @@ jaye = ["claude-ui-buttons.js:22"]
 
 [SESSION]
 yani = "چتِ این برگه: شناسه، اسم، تیتر (بعد از /clear یا resume عوض می‌شود)"
-meghdar = "claude-code-opencode-gateway"
+meghdar = ""
 chera = ""
 noe = "sabet"
 ozv = "safhe"
@@ -994,7 +994,7 @@ ba_motaghayerha = []
 tarif = "02"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["aaSend", "fekr_bi_kadr", "gloss_darkhast", "navar_keshidan", "navar_porsidan", "neshan_shenase_chat", "neshan_tarjome", "porsidan_shenase_chat", "sakht_panel_aa", "shenase_fekr", "tik_kelid", "tik_porsidan", "tik_sabt", "tik_session", "tz_porsidan", "tz_sakht_radif"]
-jaye = ["claude-ui-buttons.js:37", "abzar/darvaze/scripts/opencode_gateway.py:77"]
+jaye = ["claude-ui-buttons.js:37"]
 
 [DEFAULT_COMMANDS]
 yani = "دکمه‌های پیش‌فرضِ نوارِ بالا"
@@ -1010,7 +1010,7 @@ jaye = ["claude-ui-buttons.js:145"]
 
 [KEY]
 yani = "کلیدِ localStorage ِ تنظیم‌های پنل"
-meghdar = "additionalModelOptionsCache"
+meghdar = "crtl-sizes"
 chera = ""
 noe = "sabet"
 ozv = "safhe"
@@ -1018,7 +1018,7 @@ ba_motaghayerha = ["DEF"]
 tarif = "04"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["aaSend", "khandan_tanzim", "zakhire_tanzim"]
-jaye = ["claude-ui-buttons.js:206", "abzar/darvaze/scripts/opencode_gateway.py:144", "abzar/darvaze/scripts/opencode_picker.py:35"]
+jaye = ["claude-ui-buttons.js:206"]
 
 [DEF]
 yani = "تنظیم‌های پیش‌فرضِ پنل (اندازه‌ها، رنگ، روشن/خاموش‌ها)"
@@ -2065,12 +2065,12 @@ khanandeha = []
 jaye = ["abzar/darvaze/scripts/opencode_gateway.py:119"]
 
 [AUTH_HEADERS]
-yani = "کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer additionalModelOptionsCache"
+yani = "کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦GATEWAY_AUTH_KEY⟧"
 meghdar = ""
 chera = "کلید فقط در حافظه، هرگز در فایل"
 noe = "sabet"
 ozv = "darvaze"
-ba_motaghayerha = ["SERVICE", "KEY"]
+ba_motaghayerha = ["SERVICE", "GATEWAY_AUTH_KEY"]
 tarif = "00"
 tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
 khanandeha = []
@@ -3707,3 +3707,39 @@ tarif = "00"
 tayid = "حبیب ۱۲ دسامبر ۲۰۲۶ (صف و بک‌آف ۴۲۹)"
 khanandeha = []
 jaye = ["abzar/darvaze/scripts/opencode_gateway.py:110"]
+
+[GATEWAY_AUTH_KEY]
+yani = "کجا: دروازه · چیه: کلیدِ OpenCode که از Keychain خوانده و فقط در حافظه نگه داشته می‌شود (در فایل نوشته نمی‌شود) · مثال: ⟦GATEWAY_AUTH_KEY⟧"
+meghdar = ""
+chera = "کلید فقط در حافظه، هرگز در فایل"
+noe = "sabet"
+ozv = "darvaze"
+ba_motaghayerha = ["SERVICE", "AUTH_HEADERS"]
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
+khanandeha = []
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:144"]
+
+[GATEWAY_SESSION]
+yani = "کجا: دروازه · چیه: شناسهٔ ثابتِ نشستِ دروازه که در هدر x-opencode-session به OpenCode می‌رود · مثال: claude-code-opencode-gateway"
+meghdar = "claude-code-opencode-gateway"
+chera = ""
+noe = "sabet"
+ozv = "darvaze"
+ba_motaghayerha = ["AUTH_HEADERS"]
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
+khanandeha = []
+jaye = ["abzar/darvaze/scripts/opencode_gateway.py:77"]
+
+[PICKER_CACHE_KEY]
+yani = "کجا: opencode_picker · چیه: کلیدِ فیلدِ مدل‌ها در فایلِ additionalModelOptionsCacheِ ~/.claude.json · مثال: additionalModelOptionsCache"
+meghdar = "additionalModelOptionsCache"
+chera = ""
+noe = "sabet"
+ozv = "darvaze"
+ba_motaghayerha = []
+tarif = "00"
+tayid = "پیشنهاد — تأییدنشده (متغیرِ دروازه، ۲۳ نوامبر ۲۰۲۶)"
+khanandeha = []
+jaye = ["abzar/darvaze/scripts/opencode_picker.py:35"]

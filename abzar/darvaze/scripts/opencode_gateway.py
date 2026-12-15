@@ -74,7 +74,7 @@ PISHFARZ_FILE = Path(os.environ.get('OPENCODE_PROVIDERS_FILE')
                      or Path(__file__).resolve().parents[3] / 'abzar' / 'darvaze' / 'providers.toml')
 USAGE = RUNTIME / 'usage.jsonl'
 CAPS = RUNTIME / 'model-caps.json'
-SESSION = 'claude-code-opencode-gateway'
+GATEWAY_SESSION = 'claude-code-opencode-gateway'
 DROP = {'authorization', 'x-api-key', 'host', 'content-length', 'connection',
         'accept-encoding', 'transfer-encoding'}
 
@@ -141,12 +141,12 @@ def read_key(svc_name=None, acct_name=None):
         sec.SecKeychainItemFreeContent(None, data)
 
 
-KEY = read_key()
+GATEWAY_AUTH_KEY = read_key()
 # Cloudflare جلوی opencode.ai به UAِ پیش‌فرضِ urllib «error code: 1010» می‌دهد؛ پس
 # همان رشته‌ای فرستاده می‌شود که خودِ کلود کد می‌فرستد.
 UA_OPENCODE = 'claude-cli/2.1.328 (external, claude-vscode, agent-sdk/0.3.328)'
-AUTH_HEADERS = {'Authorization': 'Bearer ' + (KEY or ''),
-                'x-opencode-session': SESSION,
+AUTH_HEADERS = {'Authorization': 'Bearer ' + (GATEWAY_AUTH_KEY or ''),
+                'x-opencode-session': GATEWAY_SESSION,
                 'user-agent': UA_OPENCODE}
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 LOCK = threading.Lock()
@@ -155,7 +155,7 @@ LOCK = threading.Lock()
 def upstream(path, body=None, method='GET'):
     # Cloudflare in front of opencode.ai answers "error code: 1010" to urllib's
     # default UA, so the client's own name is used — same string Claude Code sends.
-    headers = {'Authorization': 'Bearer ' + KEY, 'x-opencode-session': SESSION,
+    headers = {'Authorization': 'Bearer ' + GATEWAY_AUTH_KEY, 'x-opencode-session': GATEWAY_SESSION,
                'user-agent': 'claude-cli/2.1.328 (external, claude-vscode, agent-sdk/0.3.328)'}
     data = None
     if body is not None:
@@ -1538,7 +1538,7 @@ def snapshot():
 
 
 if __name__ == '__main__':
-    if not KEY:
+    if not GATEWAY_AUTH_KEY:
         raise SystemExit('کلید OpenCode Go در Keychain نیست.')
     # خطوطِ providers.toml پیش از پذیرفتنِ اولین درخواست خوانده می‌شوند؛ اگر
     # مفسر TOML نفهمد، دروازه باید همین‌جا بمیرد، نه ۵۰۳ پشتِ ۵۰۳ بدهد.

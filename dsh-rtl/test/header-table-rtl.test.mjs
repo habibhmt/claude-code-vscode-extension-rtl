@@ -51,14 +51,22 @@ test('CSS: قاعدهٔ پهنِ table:has(code) رفته و بلوکِ کدِ �
   assert.doesNotMatch(css, /table[^{}]*direction\s*:\s*ltr/i, 'هیچ جدولی نباید چپ‌به‌راست شود')
   assert.match(css, /\.md-code-block\b/, 'بلوکِ کدِ فعلیِ DSH (کلاسِ .md-code-block) هدف گرفته می‌شود')
   assert.match(css, /html\[data-dsh-rtl-plaintext="on"\] table\s*\{[^}]*direction:\s*rtl/s, 'جدول‌ها در جهتِ صفحه می‌مانند')
+  assert.doesNotMatch(css, /class\*="code" i|class\*="highlight" i/, 'انتخابگرِ پهنِ کلاس‌های code/highlight حذف شده')
+  const plusPure = readFileSync(new URL('../plus-pure.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(plusPure, /table:not\(:has\(code\)\)\s*\{display/, 'قاعدهٔ قدیمیِ table:not(:has(code)) در plus-pure رفته')
+  assert.match(plusPure, /' table\{display:block;max-width:100%;overflow-x:auto\}'/, 'حالا هر جدولی اسکرول افقی می‌گیرد')
+  assert.match(source, /\+ ' table\{display:block;max-width:100%;overflow-x:auto\}'/, 'client.js با plus-pure هم‌خوان است')
 })
 
 test('کد: پاسِ جهتِ عنوان‌های نوارِ بالا به alignPass وصل است و پاک هم می‌شود', () => {
-  assert.match(source, /const HEADER_TITLE = '\[class\$="_crumb"\], \[class\$="_crumbCurrent"\], \.dsh-nav-title'/, 'فقط عنوان‌های نوارِ بالا هدف‌اند')
-  const ltr = source.slice(source.indexOf('function ltrPass()'), source.indexOf('function clearAlignPass()'))
-  assert.match(ltr, /headerDirPass\(\)/, 'ltrPass هر بار جهتِ عنوان‌ها را می‌سنجد')
+  assert.match(source, /const HEADER_TITLE = '\[class\*="_crumb"\]:not\(\[class\*="_crumbs"\]\):not\(\[class\*="_crumbSeg"\]\):not\(\[class\*="_crumbSep"\]\), \.dsh-nav-title'/, 'عنوان‌های نوارِ بالا با مرزِ کلاس هدف‌اند و ظرف‌ها کنار گذاشته شده‌اند')
   assert.match(source.slice(source.indexOf('function headerDirPass()'), source.indexOf('function ltrPass()')),
     /setAttribute\('dir', 'auto'\)/, 'جهت از خودِ متن گرفته می‌شود')
+  const align = source.slice(source.indexOf('function alignPass()'), source.indexOf('function ltrPass()'))
+  assert.ok(align.includes('headerDirPass();'), 'alignPass جهتِ عنوان‌ها را می‌سنجد')
+  assert.ok(align.indexOf('headerDirPass();') < align.indexOf('if (!prefs.plaintext) return;'), 'پاس عنوان‌ها پیش از شرط plaintext است')
+  const ltr = source.slice(source.indexOf('function ltrPass()'), source.indexOf('function clearAlignPass()'))
+  assert.doesNotMatch(ltr, /headerDirPass\(\)/, 'ltrPass دیگر جهتِ عنوان‌ها را صدا نمی‌زند')
   const clear = source.slice(source.indexOf('function clearAlignPass()'), source.indexOf('const ROWS = ['))
   assert.match(clear, /\[data-dsh-rtl-auto\]/, 'خاموش‌کردنِ راست‌به‌چپ نشانه‌های auto را پاک می‌کند')
 })
@@ -140,7 +148,7 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
     }
   })
 
-  test('کروم: منوی انتخاب مدل در راست‌به‌چپ از لبهٔ چپِ صفحه بیرون نمی‌زند', async () => {
+  test('کروم: منوی انتخاب مدل در راست‌به‌چپ از لبهٔ چپِ صفحه بیرون نمی‌زند و به دکمه‌اش anchored است', async () => {
     const browser = await chromium.launch({ channel: 'chrome', headless: true })
     try {
       const page = await browser.newPage({ viewport: { width: 985, height: 739 } })
@@ -155,13 +163,25 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
         '</style></head><body><button id="trigger">DeepSeek V4.1 Flash 1214 · Asari High</button>' +
         '<div id="menu" data-model-menu=""><div id="long">DeepSeek: DeepSeek V4.1 Flash 1214 · Featherless</div></div></body></html>')
       await page.addStyleTag({ content: pluginCss() })
-      const got = await page.evaluate(() => {
+      let got = await page.evaluate(() => {
         const r = document.getElementById('menu').getBoundingClientRect()
-        return { left: r.left, right: r.right, width: r.width, dir: getComputedStyle(document.getElementById('menu')).direction }
+        const t = document.getElementById('trigger').getBoundingClientRect()
+        return { left: r.left, right: r.right, width: r.width, triggerLeft: t.left, dir: getComputedStyle(document.getElementById('menu')).direction }
       })
       assert.ok(got.left >= 12 - 0.5, 'لبهٔ چپِ منو داخل صفحه است: ' + got.left)
       assert.ok(got.right <= 985 - 12, 'لبهٔ راست هم داخل صفحه است: ' + got.right)
+      assert.ok(Math.abs(got.left - got.triggerLeft) <= 1, 'منو به لبهٔ چپِ دکمهٔ مدل anchored است: ' + got.left + ' در برابر ' + got.triggerLeft)
       assert.equal(got.dir, 'rtl', 'چیدمانِ داخلِ منو راست‌به‌چپ مانده')
+      // پنجرهٔ پهن: دکمه در وسط؛ منو نباید به لبهٔ چپِ صفحه بچسبد
+      await page.setViewportSize({ width: 2730, height: 900 })
+      await page.evaluate(() => { document.body.style.width = '2730px'; document.body.style.height = '900px'; document.getElementById('trigger').style.left = '980px' })
+      got = await page.evaluate(() => {
+        const r = document.getElementById('menu').getBoundingClientRect()
+        const t = document.getElementById('trigger').getBoundingClientRect()
+        return { left: r.left, right: r.right, triggerLeft: t.left }
+      })
+      assert.ok(Math.abs(got.left - got.triggerLeft) <= 1, 'در پنجرهٔ پهن منو بالای دکمه‌اش می‌ماند: ' + got.left + ' در برابر ' + got.triggerLeft)
+      assert.ok(got.right <= 2730 - 12, 'و از لبهٔ راستِ صفحه بیرون نمی‌زند: ' + got.right)
     } finally {
       await browser.close()
     }
@@ -188,9 +208,10 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
       const got = await page.evaluate(() => {
         const r = s => document.querySelector(s).getBoundingClientRect()
         const content = r('#content'), bubble = r('#bubble'), row = r('#qrow')
-        return { contentRight: content.right, bubbleRight: bubble.right, bubbleLeft: bubble.left, rowRight: row.right, rowLeft: row.left, rowAlign: getComputedStyle(document.getElementById('qrow')).alignItems }
+        return { contentRight: content.right, bubbleRight: bubble.right, bubbleLeft: bubble.left, rowRight: row.right, rowLeft: row.left, rowAlign: getComputedStyle(document.getElementById('qrow')).alignItems, textAlign: getComputedStyle(document.getElementById('bubble')).textAlign }
       })
       assert.ok(Math.abs(got.bubbleRight - got.contentRight) <= 1, 'کادرِ سؤال و جواب باید به لبهٔ راست چسبیده باشد: ' + got.bubbleRight + ' از ' + got.contentRight)
+      assert.equal(got.textAlign, 'start', 'متنِ داخلِ حباب هم start است')
       assert.ok(['flex-start', 'flow-start'].includes(got.rowAlign), 'ردیف در راست‌به‌چپ به سمتِ راست تراز شده: ' + got.rowAlign)
       assert.ok(got.bubbleLeft > got.rowLeft + 50, 'کادر وسطِ صفحه نمانده: ' + got.bubbleLeft + '…' + got.bubbleRight)
     } finally {

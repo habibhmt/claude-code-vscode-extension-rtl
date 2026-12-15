@@ -435,7 +435,7 @@ window.__ModuleLoader__.load({
       if (!item || props.placement === 'menu') return h('span', { className: 'mh-ml', dir: 'auto' }, name)
       const missRed = item.missPct != null && item.missPct > 2
       if (props.placement === 'trigger') {
-        return h('span', { className: 'mh-ml', title: 'هر پیامِ همین چت ≈ ' + money(item.warm) },
+        return h('span', { className: 'mh-ml', dir: 'auto', title: 'هر پیامِ همین چت ≈ ' + money(item.warm) },
           name, h('span', { className: 'mh-chip' + (missRed ? ' mh-red' : '') }, money(item.warm)))
       }
       const best = data.best && data.best[item.model] === model.id

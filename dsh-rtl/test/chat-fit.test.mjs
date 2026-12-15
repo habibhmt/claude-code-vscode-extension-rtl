@@ -117,7 +117,7 @@ const ANCHOR = '[data-conversation-content]'
 test('بلوکِ chat-fit هست و دو متغیرِ عرضِ خودِ برنامه را روی ظرفِ چت بازتعریف می‌کند', () => {
   const css = chatFitCss()
   const list = rules(css)
-  assert.ok(list.length >= 4, 'قاعده‌ها هست: ' + list.length)
+  assert.ok(list.length >= 3, 'قاعده‌ها هست: ' + list.length)
   const vars = list.find((r) => r.body.includes('--dsh-chat-content-width') && r.body.includes('--dsh-composer-card-max-width'))
   assert.ok(vars, 'قاعدهٔ متغیرها هست')
   assert.equal(vars.selector, 'html[data-dsh-rtl-chatfit="on"] ' + ANCHOR + ':not([class*="_embeddedBody"])')
@@ -136,7 +136,7 @@ test('بلوکِ chat-fit هست و دو متغیرِ عرضِ خودِ برنا
 test('انتخابگرهای chat-fit فقط به ظرفِ چت لنگرند و فقط با کلیدِ خودشان کار می‌کنند', () => {
   for (const { selector } of rules(chatFitCss())) {
     for (const one of splitSelectors(selector)) {
-      assert.match(one, /^html\[data-dsh-rtl-chatfit="on"\] /, 'قاعدهٔ بی‌کلید یا بی‌لنگر: ' + one)
+      assert.match(one, /^html\[data-dsh-rtl-chatfit="on"\](\[data-dsh-rtl-soalpahn="on"\])? /, 'قاعدهٔ بی‌کلید یا بی‌لنگر: ' + one)
       assert.match(one, new RegExp(ANCHOR.replace(/[.*+?^$()|[\]\\]/g, '\\$&')), 'به ظرفِ چت لنگر نیست: ' + one)
       assert.doesNotMatch(one, /(^|[\s>])(aside|nav|body|html\b(?!\[)|\*)/, 'انتخابگرِ پهن: ' + one)
       // نامِ کلاسِ عمومی بدونِ [_name] ممنوع؛ فقط نام‌های رمزیِ CSS-module
@@ -150,7 +150,8 @@ test('سقف‌های خودِ برنامه (اعلان، پنجرهٔ سؤال�
   assert.match(css, /_notice"\]\s*\{\s*max-width:\s*min\(520px,\s*100%\)/, 'نوارِ اعلان از ستون باریک‌تر می‌ماند')
   assert.match(css, /\[data-question-key\][^{]*_card"\]:has\([^{]*_questionTitle/, 'کارتِ پنجرهٔ سؤال')
   assert.match(css, /max-width:\s*min\(calc\(100% - 32px\),\s*920px\)\s*!important/, 'سقفِ قابِ پنجرهٔ سؤال (با !important تا قاعدهٔ soal-panh با none !important آن را نخورد)')
-  assert.match(css, /\[data-question-reply\]\s*\{\s*max-width:\s*82%/, 'کارتِ پاسخِ سؤال')
+  assert.doesNotMatch(css, /\[data-question-reply\]\s*\{\s*max-width:\s*82%/, 'ردیفِ پاسخِ ثبت‌شده دیگر سقفِ ۸۲٪ ندارد؛ سقف را .bubbleWidth خودِ DSH دارد')
+  assert.match(css, /\[data-question-key\][^{]*_card"\]:has\([^{]*_questionTitle/, 'کارتِ پنجرهٔ سؤال با soalPahn روشن')
 })
 
 // ------------------------------------------------------------------ لایهٔ ۲: تنظیم
@@ -283,7 +284,7 @@ const canBrowse = Boolean(chromium) && existsSync(CHROME)
  * three: عرضِ ستونِ چت در آزمون.
  */
 function replica(width, rtl) {
-  return '<!doctype html><html ' + (rtl ? 'dir="rtl" data-dsh-rtl="on" ' : '') + 'data-dsh-rtl-chatfit="on">' +
+  return '<!doctype html><html ' + (rtl ? 'dir="rtl" data-dsh-rtl="on" ' : '') + 'data-dsh-rtl-chatfit="on" data-dsh-rtl-soalpahn="on">' +
     '<head><style>' +
     'html,body{margin:0;padding:0}' +
     '.app{display:flex;align-items:flex-start;width:100vw;height:600px}' +

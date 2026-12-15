@@ -128,7 +128,8 @@ test('plusCss: هر گزینه قاعدهٔ خودش را دارد', () => {
   const d = plusCss({})
   assert.match(d, /--dsh-plus-btn-size:11px/)
   assert.match(d, /\[data-message-bubble\]:not\(\[data-dsh-plus-open\]\)\{max-height:calc\(2lh/)
-  assert.match(d, /table:not\(:has\(code\)\)/)
+  assert.match(d, /\[data-conversation-scroll\] table\{display:block;max-width:100%;overflow-x:auto\}/)
+  assert.doesNotMatch(d, /table:not\(:has\(code\)\)/)
   assert.match(d, /\[data-dsh-plus-long\]\{cursor:pointer;-webkit-mask-image/)
   assert.doesNotMatch(d.split('\n').find(l => l.includes('max-height:calc')), /mask-image/) // پیامِ کوتاه محو نمی‌شود
   assert.doesNotMatch(d, /line-height/)

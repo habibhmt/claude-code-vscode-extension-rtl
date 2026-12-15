@@ -166,7 +166,7 @@ function replica() {
     '<span class="' + q('optionCopy') + '"><span class="' + q('optionLine') + '">' +
     '<span class="' + q('optionLabel') + '">' + label + '</span></span>' +
     '<span class="' + q('description') + '">' + description + '</span></span></button></div>'
-  return '<!doctype html><html dir="rtl" data-dsh-rtl="on"><body style="margin:0;font:14px system-ui">' +
+  return '<!doctype html><html dir="rtl" data-dsh-rtl="on" data-dsh-rtl-soalpahn="on"><body style="margin:0;font:14px system-ui">' +
     '<div class="J1_body" data-conversation-content="" data-conversation-session="s1" style="display:flex;flex-direction:column;height:700px;width:1200px">' +
     '<div id="msg" class="MK_body" style="padding:8px">پیامِ گفتگو (نباید عوض شود)</div>' +
     '<div class="J1_scrollBody" data-conversation-scroll="" style="position:relative;display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto">' +

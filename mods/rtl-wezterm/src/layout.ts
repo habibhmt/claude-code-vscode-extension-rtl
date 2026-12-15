@@ -11,6 +11,7 @@
 
 import { l1Kind, mirror, reorderLine, resolveParagraph, type Base } from './bidi.ts'
 import { clusterWidth, graphemes } from './width.ts'
+import { CODE } from './markdown.ts'
 import { needsShaping, shape } from './shape.ts'
 
 // `isolate`: the run is an LTR isolate for resolution (inline code: a path or a flag keeps its
@@ -208,7 +209,9 @@ function place(text: string, styleAt: Int32Array, isolated: Uint8Array, opts: La
       let glyph = c.text === '\t' ? ' '.repeat(c.width) : c.text
       // A plain space may stay unstyled on screen, so a bold phrase reaches WezTerm as one stretch per word,
       // each turned on its own: the words come out in reverse order. A no-break space keeps the stretch whole.
-      if (opts.mode === 'logical' && glyph === ' ' && styleAt[c.start] !== 0) glyph = '\u00a0'
+      // کدِ خطی (CODE) فاصله‌اش باید معمولی بماند تا دستورِ کپی‌شده در ترمینال اجرا شود؛
+      // فقط استایل‌های غیرِکد (بولد/ایتالیک/لینک…) به NBSP نیاز دارند (بازبینی Gemini)
+      if (opts.mode === 'logical' && glyph === ' ' && (styleAt[c.start] & ~CODE) !== 0) glyph = '\u00a0'
       if (opts.mode === 'visual' && final[i] & 1) {
         glyph = mirror(glyph) ?? glyph
         if (opts.arabic !== 'forms') glyph = joinersFirst(glyph, i === lastDrawn || spans.length === 0)

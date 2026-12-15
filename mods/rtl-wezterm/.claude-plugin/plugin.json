@@ -21,7 +21,7 @@
     "order": {
       "type": "string",
       "title": "Character order",
-      "description": "visual (default): the mod arranges right-to-left text itself, so it reads right in Windows Terminal, the VS Code terminal and browser terminals built on xterm.js. logical: keep the typed order and only align right, for terminals that reorder text themselves (GNOME Terminal, mlterm). In Konsole, turn its bidi off and keep visual. off: Claude Code draws text as usual.",
+      "description": "logical (default): keep the typed order and only align right, for terminals that reorder text themselves (GNOME Terminal, mlterm). visual: the mod arranges right-to-left text itself, so it reads right in Windows Terminal, the VS Code terminal and browser terminals built on xterm.js. In Konsole, turn its bidi off and keep visual. off: Claude Code draws text as usual.",
       "default": "logical",
       "options": [
         "visual",

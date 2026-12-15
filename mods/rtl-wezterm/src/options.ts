@@ -7,7 +7,8 @@ import type { Settings } from './render.ts'
 export type Order = Mode | 'off'
 
 export function settingsFrom(options: Record<string, unknown>): { order: Order; settings: Settings; textColor: string; recap: boolean; preview: boolean; suggestion: boolean } {
-  const order = (['visual', 'logical', 'off'].includes(String(options.order)) ? options.order : 'visual') as Order
+  // پیش‌فرض هم‌راستا با plugin.json: logical (قبلاً fallback این‌جا visual بود — بازبینی Gemini)
+  const order = (['visual', 'logical', 'off'].includes(String(options.order)) ? options.order : 'logical') as Order
   const base = (options.direction === 'first-strong' ? 'first-strong' : 'rtl-share') as Base
   const textColor = typeof options.textColor === 'string' ? options.textColor : ''
   const arabic: Arabic = options.arabic === 'forms' ? 'forms' : 'letters'

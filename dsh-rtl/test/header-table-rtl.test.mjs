@@ -218,4 +218,25 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
       await browser.close()
     }
   })
+
+  test('کروم: در مک، سرصفحهٔ راست‌به‌چپ از چراغ‌های ترافیکی فاصله می‌گیرد', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 858, height: 500 } })
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-platform="darwin"><head><style>' +
+        'body{margin:0;width:858px}header{box-sizing:border-box;width:100%;padding:10px 28px 0 20px;display:block}</style></head>' +
+        '<body><header id="h" data-window-drag><span>سرصفحه</span></header></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      const read = () => page.evaluate(() => getComputedStyle(document.getElementById('h')).paddingLeft)
+      assert.equal(await read(), '84px', 'در RTL و مک باید جای چراغ‌های ترافیکی در لبهٔ چپ خالی بماند')
+      await page.evaluate(() => document.documentElement.style.setProperty('--dsh-frame-leading-clearance', '160px'))
+      assert.equal(await read(), '160px', 'وقتی DSH خودش فضای بیشتری اعلام می‌کند همان برنده است')
+      await page.evaluate(() => document.documentElement.setAttribute('data-fullscreen', ''))
+      assert.equal(await read(), '160px', 'در تمام‌صفحه هم اگر var بزرگ‌تر باشد او برنده است')
+      await page.evaluate(() => document.documentElement.style.removeProperty('--dsh-frame-leading-clearance'))
+      assert.equal(await read(), '12px', 'در تمام‌صفحه بدون چراغ‌ها فقط ۱۲px لازم است')
+    } finally {
+      await browser.close()
+    }
+  })
 }

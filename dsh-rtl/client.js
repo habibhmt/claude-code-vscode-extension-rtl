@@ -1374,6 +1374,21 @@ html[data-dsh-rtl="on"] body {
   text-align: right;
 }
 
+/* --- چراغ‌های مک و سرصفحهٔ گفتگو ------------------------------------- *
+ * با آینه‌شدنِ ردیفِ گرید در RTL، نوارِ کنار به راست می‌رود و پنلِ اصلی به
+ * لبهٔ چپِ پنجره می‌چسبد. DSH فقط وقتی نوارِ کنار جمع شده باشد
+ * (data-sidebar-collapsed) متغیرِ --dsh-frame-leading-clearance را ست می‌کند و
+ * جای خالیِ چراغ‌ها را در padding-inline-start می‌گذارد؛ در RTL آن padding به
+ * سمتِ راست می‌رود و دکمه‌های نوارِ بالا (Computer use، دستیار، ...) زیرِ
+ * چراغ‌های قرمز/زرد/سبز می‌افتند (عکس‌های ۰۰:۱۸ و ۰۱:۴۰). این‌جا همان فضای
+ * خالی را برای لبهٔ چپِ سرصفحه، در هر دو حالتِ نوارِ کنار، برمی‌گردانیم.  */
+html[data-dsh-rtl="on"][data-platform="darwin"]:not([data-fullscreen]) header[data-window-drag] {
+  padding-left: max(84px, var(--dsh-frame-leading-clearance, 0px)) !important;
+}
+html[data-dsh-rtl="on"][data-platform="darwin"][data-fullscreen] header[data-window-drag] {
+  padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px)) !important;
+}
+
 /* --- ۲) فونتِ فارسی ------------------------------------------------ */
 html[data-dsh-rtl-font="on"] body,
 html[data-dsh-rtl-font="on"] p,

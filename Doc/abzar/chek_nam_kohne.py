@@ -103,7 +103,8 @@ def khane_text(masir, label, only_exec=False):
         return []
     out = []
     for i, l in enumerate(open(p, encoding='utf-8', errors='replace').read().splitlines(), 1):
-        if only_exec and 'exec' not in l:
+        # فقط خطوطِ کامنت رد شوند؛ مسیرِ قدیمی ممکن است در متغیری بالا تعریف و پایین‌تر exec "$VAR" شود (بازبینی Gemini)
+        if only_exec and l.lstrip().startswith('#'):
             continue
         for n in nam_kohne_ha.split():
             if n in l:

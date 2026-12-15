@@ -43,8 +43,14 @@ def strip_comments(text):
         ch = text[i]
         if quote:
             out.append(ch)
-            if ch == quote and text[i - 1] != '\\':
-                quote = None
+            if ch == quote:
+                # تعدادِ بک‌اسلش‌های پشتِ سرِ نقل‌قول: زوج یعنی نقل‌قول واقعاً بسته می‌شود (\\' هم نه)
+                bs, k = 0, i - 1
+                while k >= 0 and text[k] == '\\':
+                    bs += 1
+                    k -= 1
+                if bs % 2 == 0:
+                    quote = None
             i += 1
             continue
         if ch in '"\'`':

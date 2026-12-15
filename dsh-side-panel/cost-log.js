@@ -283,7 +283,9 @@ export function flagWaste(rows) {
     if (/-pro(\b|-)/.test(row.model || '')) flags.push({ kind: 'pro', level: 'amber', text: 'مدلِ گران (pro) — هر توکن چند برابرِ flash' })
     if (row.promptN > BIG_PROMPT) flags.push({ kind: 'big', level: 'amber', text: 'چت خیلی بزرگ است: ' + faInt(row.promptN / 1000) + ' هزار توکن در هر درخواست' })
     if ((stepsPerTurn.get(row.turn) ?? 0) > MANY_STEPS) flags.push({ kind: 'steps', level: 'amber', text: 'این نوبت ' + faInt(stepsPerTurn.get(row.turn)) + ' رفت‌وبرگشت داشت؛ هر قدم کلِ تاریخچه را دوباره می‌فرستد' })
-    if (row.responseId && row.responseId.startsWith('gen-')) prev = row
+    // هر درخواستِ مدل prev را جلو می‌برد؛ قبلاً فقط gen- (یعنی OpenRouter) این کار را می‌کرد و
+    // درخواست‌های Anthropic/Asari/OpenCode Go همیشه «first» و بی‌هزینه دیده می‌شدند (بازبینی Gemini)
+    prev = row
     return { ...row, flags, waste }
   })
 }

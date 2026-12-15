@@ -345,6 +345,13 @@ assert.deepEqual(anthSum.providers, ['anthropic'])
   const w = summarizeWaste(rows)
   assert.equal(w.byKind.dropped.count, 1)
   assert.ok(w.total > 0.03, 'red waste summed')
+  // providers without gen- ids (Anthropic/Asari/OpenCode Go): the preceding request still counts as prev
+  const nonGen = flagWaste([
+    { turn: 1, step: 1, time: 0, model: 'claude-opus-5-5', ref: 'claude-opus-5-5', responseId: 'req_a', real: '', promptN: 100000, cachedN: 0, cost: 0.01 },
+    { turn: 1, step: 2, time: 60000, model: 'claude-opus-5-5', ref: 'claude-opus-5-5', responseId: 'req_b', real: '', promptN: 100000, cachedN: 99000, cost: 0.001 },
+    { turn: 1, step: 3, time: 120000, model: 'claude-opus-5-5', ref: 'claude-opus-5-5', responseId: 'req_c', real: '', promptN: 100000, cachedN: 0, cost: 0.01 },
+  ])
+  assert.deepEqual(nonGen.map(r => r.flags.map(f => f.kind).join(',')), ['first', '', 'dropped'])
 }
 
 console.log('cost OK: پارس + جمعِ دقیق + pending + دفترِ قیمت + لاگِ چندقابی')

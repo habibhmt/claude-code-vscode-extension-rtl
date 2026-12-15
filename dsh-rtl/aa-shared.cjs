@@ -1,6 +1,7 @@
 // Shared Aa preferences. Existing native stores remain fallbacks; only explicit
 // edits enter this store. Both adapters use this module, including the CLI.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { pickFolder } = require('./folder-scope.cjs');
 const KEYS = ['lines','tableScroll','accent','textColor','lh','opacity','counter','quoteMenu','aaTaze','btnSize','buttons','commands','extras','profiles'];
 const object = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 const zaman = v => { const n = Number(v); if (Number.isFinite(n)) return n; const t = Date.parse(v); return Number.isFinite(t) ? t : 0; };
@@ -25,8 +26,8 @@ function chatKey(sid) {
  return uuid ? uuid[1].toLowerCase() : value;
 }
 function layers(store, area, cwd, sid) {
- const a=object(store[area]), folders=object(a.poshe); let best='';
- for(const p of Object.keys(folders)) if((cwd===p || cwd.startsWith(p.replace(/\/$/,'')+'/')) && p.length>best.length) best=p;
+ const a=object(store[area]), folders=object(a.poshe);
+ const best=pickFolder(folders, cwd);
  return {global:object(a.sarasari),project:object(folders[best]),chat:object(object(a.chat)[chatKey(sid)] || object(a.chat)[sid])};
 }
 function view(home, area, cwd='', sid='') { const s=read(home), l=layers(s,area,cwd,sid); return {layers:l, values:Object.assign({},l.global,l.project,l.chat),revision:s.revision||0}; }

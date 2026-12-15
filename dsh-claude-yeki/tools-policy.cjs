@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes}=require('node:crypto');
+const { pickFolder } = require('../dsh-rtl/folder-scope.cjs');
 const canonicalName = name => String(name).replace(/^mcp__(?:claude_yeki|dsh_yeki)__/, '').replace(/^(?:claude_|dsh_)/, '')
 const readJson=file=>{try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}}
 const normalizeSession=id=>String(id).replace(/^session-([0-9a-f-]{36})$/i,'$1').toLowerCase()
@@ -7,7 +8,7 @@ const normalizeSession=id=>String(id).replace(/^session-([0-9a-f-]{36})$/i,'$1')
 const realCwd=cwd=>{if(!cwd)return cwd;try{return fs.realpathSync(cwd)}catch{return cwd}}
 const sameCwd=(a,b)=>a===b||(!!a&&!!b&&realCwd(a)===realCwd(b))
 function mergeLists(...lists){const out={};for(const list of lists)for(const [kind,values]of Object.entries(list||{}))if(values&&typeof values==='object'&&!Array.isArray(values))out[kind]={...(out[kind]||{}),...values};return out}
-function storeList(store,cwd,sid){let best='';for(const p of Object.keys(store?.poshe||{}))if((cwd===p||cwd.startsWith(p.replace(/\/$/,'')+'/'))&&p.length>best.length)best=p;const base=best?store.poshe[best]:store?.sarasari;return mergeLists(base,store?.chat?.[sid]||store?.chat?.['session-'+sid])}
+function storeList(store,cwd,sid){const best=pickFolder(store?.poshe,cwd);const base=best?store.poshe[best]:store?.sarasari;return mergeLists(base,store?.chat?.[sid]||store?.chat?.['session-'+sid])}
 function nativeSnapshot(home,sid){return readJson(path.join(home,'.dsh','dsh-rtl','tik-sessions',sid+'.json'))||readJson(path.join(home,'.dsh','dsh-rtl','tik-sessions','session-'+sid+'.json'))}
 /** Capture inherited defaults once; later folder/global changes cannot move an old chat. */
 function captureTickSnapshot({home=os.homedir(),cwd,sessionId,createdAt=Date.now()}){

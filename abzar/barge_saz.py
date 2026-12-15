@@ -204,7 +204,13 @@ def bakhsh_asari():
 
 def benevis(cards, natije):
     bakhsh = collections.defaultdict(list)
+    # متغیرهای provider_* فقط از [provider] (خوانده‌شده از پیکربندیِ هر هارنس) می‌آیند؛
+    # اسکنِ خودِ barge_saz.py دوباره‌شان را در [harness] می‌نوشت و دیکشنریِ تختِ واژه‌نامه
+    # مقدارِ [harness] را روی [provider] می‌نشست (بازبینی Gemini).
+    prov_nam = {PISHFARZ_KOL[0]} | {r[0] for r in HARNESS_CONFIG}
     for n, v in natije.items():
+        if n in prov_nam:
+            continue
         bakhsh[v[6] or 'bi_ozv'].append((n, v))
     kh = ['# ساخته با abzar/barge_saz.py — «مقدار فعلی در برگه» ی کارتِ هاور؛ دستی عوض نکن',
           '# هر خط: NAME = مقدار   # از <فایل>:<خط> — مقدار از خودِ کد خوانده شده، نه از حافظه', '']

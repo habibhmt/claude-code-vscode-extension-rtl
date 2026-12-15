@@ -91,16 +91,6 @@ zaman_akharin_kar = 0   # از mods/hads/hooks/register.js:63
 zaman_do_jomle_akhar = 0   # از mods/hads/hooks/register.js:56
 zaman_khandan_hook = 0   # از mods/hads/hooks/register.js:1587
 
-[harness]
-provider_jaygozin_harness_1 = "opencode (دروازهٔ محلی)"   # از abzar/barge_saz.py:131
-provider_jaygozin_harness_2 = "openrouter"   # از abzar/barge_saz.py:132
-provider_jaygozin_harness_3 = "openai"   # از abzar/barge_saz.py:133
-provider_jaygozin_harness_4 = "deepseek (پیش‌فرض)"   # از abzar/barge_saz.py:134
-provider_jaygozin_harness_5 = "openrouter"   # از abzar/barge_saz.py:135
-provider_jaygozin_harness_6 = "darvaze"   # از abzar/barge_saz.py:136
-provider_jaygozin_harness_7 = "openai"   # از abzar/barge_saz.py:137
-provider_pishfarz_kol = "opencode"   # از abzar/barge_saz.py:130
-
 [masraf]
 TITLE_MAX = 60   # از abzar/darvaze/scripts/masraf_jam.py:51
 UNKNOWN_CHAT = "Unattributed (before tracking)"   # از abzar/darvaze/scripts/opencode_usage.py:33

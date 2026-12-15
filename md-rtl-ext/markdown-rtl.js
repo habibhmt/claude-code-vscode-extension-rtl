@@ -16,7 +16,10 @@
       if (el.getAttribute('dir') !== d) el.setAttribute('dir', d);
     });
   }
-  window.addEventListener('vscode.markdown.updateContent', apply);
-  new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
+  // هر تغییرِ DOM در استریم یک بار اجرا شود، نه برای تک‌تکِ تغییرها (cloneNode روی همهٔ گره‌ها)
+  var zaman = null;
+  function barnameh() { if (zaman) return; zaman = setTimeout(function () { zaman = null; apply(); }, 80); }
+  window.addEventListener('vscode.markdown.updateContent', barnameh);
+  new MutationObserver(barnameh).observe(document.body, { childList: true, subtree: true });
   apply();
 })();

@@ -1275,6 +1275,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         with response:
             status = response.status
             headers_sent = False
+            # استریم فقط برای تشخیص/عیب‌یابی تا ۱MiB نگه داشته می‌شود؛ بدنهٔ
+            # غیرِاستریم (JSON) باید کامل باشد وگرنه usage/هزینهٔ مدل‌های بزرگ گم می‌شود.
+            is_stream_body = 'text/event-stream' in (response.headers.get('Content-Type') or '').lower()
+            whole_cap = (1 << 20) if is_stream_body else (32 << 20)
 
             def send_head():
                 """هدرها فقط وقتی به کلاینت می‌روند که بدانیم پاسخ واقعاً شروع شده.
@@ -1330,8 +1334,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     m = re.search(rb'"id"\s*:\s*"(msg_[A-Za-z0-9]+)"', chunk)
                     if m:
                         or_id = m.group(1).decode()
-                if len(whole) < 1 << 20:
-                    whole += chunk
+                if len(whole) < whole_cap:
+                    whole += chunk[:max(0, whole_cap - len(whole))]
                 pending += chunk
                 while b'\n' in pending:
                     line, pending = pending.split(b'\n', 1)
@@ -1363,6 +1367,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         spend = found
                 if len(pending) > 1 << 20:
                     pending = b''
+        # پاسخِ ۲۰۰ِ بی‌بدنه: هیچ chunk‌ای نیامد، پس send_head() هرگز صدا زده نشد و
+        # کلاینت بدون هدر EOF می‌دید. هدرها را همین‌جا بفرست تا پاسخِ خالی درست بسته شود.
+        if status == 200 and not headers_sent and not first_byte_timeout:
+            send_head()
         if first_byte_timeout:
             elapsed = round((time.monotonic() - started) * 1000)
             note({'time_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),

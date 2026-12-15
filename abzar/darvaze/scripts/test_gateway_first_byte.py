@@ -73,6 +73,7 @@ def call(port, timeout=300):
                        'messages': [{'role': 'user', 'content': 'سلام'}]}).encode()
     request = urllib.request.Request(f'http://127.0.0.1:{port}/v1/messages', data=body,
                                      headers={'content-type': 'application/json',
+                                              'X-Harness': 'claude-code', 'X-Workspace': '/test-fixture',
                                               'x-claude-code-session-id': 'test-first-byte'})
     started = time.monotonic()
     try:
@@ -92,6 +93,14 @@ def main():
     fake = ThreadingHTTPServer(('127.0.0.1', 0), Fake)
     threading.Thread(target=fake.serve_forever, daemon=True).start()
     gw.UPSTREAM = f'http://127.0.0.1:{fake.server_address[1]}'
+    # از ۲۵ نوامبر آدرسِ بالادست از providers.toml می‌آید، نه UPSTREAMِ سراسری؛
+    # تست همان بلوکِ opencode را به سرورِ قلابی می‌چرخاند (بازبینی Gemini).
+    _real_pf = gw.pishfarz_ha
+    def _fake_pf():
+        d = {k: dict(v) for k, v in _real_pf().items()}
+        d['opencode']['base'] = gw.UPSTREAM
+        return d
+    gw.pishfarz_ha = _fake_pf
     server = ThreadingHTTPServer(('127.0.0.1', 0), gw.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]

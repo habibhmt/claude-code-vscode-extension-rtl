@@ -95,6 +95,7 @@ run "takhmin" python3 Doc/abzar/chek_takhmin.py
 run "harness ha" python3 Doc/abzar/chek_harness_ha.py
 # یک دروازه، همهٔ پرووایدرها از providers.toml — پرووایدرِ تازه = بلوکِ تازه، نه کد (۲۵ نوامبر ۱۹:۴۹)
 run "darvaze pishfarz" python3 Doc/abzar/test_darvaze_pishfarz.py
+run "gateway first byte" python3 abzar/darvaze/scripts/test_gateway_first_byte.py --quick
 # کشفِ عمومیِ مدل: پرووایدرِ تازه فقط با TOML، بی عددِ ساختگی، کشِ خرابی (تعریف ۶۱)
 run "auto model" python3 Doc/abzar/test_auto_model.py
 run "remembr cache" python3 Doc/abzar/test_remembr_cache.py

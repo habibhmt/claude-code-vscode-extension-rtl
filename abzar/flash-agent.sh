@@ -7,7 +7,7 @@ MODEL="deepseek/deepseek-v4.1-flash-1017"
 PROMPT="${1:?دستور لازم است}"
 CWD="${2:-$PWD}"
 KEY=$(security find-generic-password -s habib-claude-code-openrouter -w)
-RO='Read,Grep,Glob,Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(grep:*),Bash(rg:*),Bash(find:*),Bash(wc:*),Bash(ps:*),Bash(lsof:*),Bash(which:*),Bash(claude --version),Bash(sed -n:*),Bash(curl -s:*)'
+RO='Read,Grep,Glob,Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(grep:*),Bash(rg:*),Bash(wc:*),Bash(ps:*),Bash(lsof:*),Bash(which:*),Bash(claude --version),Bash(sed -n:*),Bash(curl -s:*)'
 cd "$CWD"
 env -u ANTHROPIC_API_KEY \
   ANTHROPIC_BASE_URL=https://openrouter.ai/api \
@@ -18,7 +18,7 @@ env -u ANTHROPIC_API_KEY \
     --allowedTools "$RO" --disallowedTools "Agent,Task,Write,Edit,NotebookEdit" \
     --permission-mode dontAsk --max-budget-usd "${FLASH_BUDGET:-0.30}" \
     --append-system-prompt "تو ساب‌ایجنتِ فقط‌خواندنیِ حبیب هستی: هیچ فایلی ننویس (حتی با > یا tee)، ساب‌ایجنت نساز، کلید و رمز چاپ نکن. فارسی و جدولی جواب بده." \
-    "$PROMPT" 2>/dev/null \
+    "$PROMPT" \
 | python3 -I -c 'import json,sys
 d=json.load(sys.stdin); print(d.get("result",""))
 mu=d.get("modelUsage") or {}

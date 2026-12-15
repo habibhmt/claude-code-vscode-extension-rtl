@@ -70,7 +70,7 @@ const fakeCtx = {
   check('state: HTTP 200', stateRes.status, 200)
   check('state: اسکن بدونِ خطا', state.error, null)
   check('state: ردیف دارد', state.rows.length > 0, true)
-  check('state: الگوی کالیبره را می‌دهد', state.calibration, { cacheSharePct: 92, promptTokens: 338000, outputTokens: 698 })
+  check('state: الگوی کالیبره را می‌دهد', state.calibration, { cacheSharePct: 97, promptTokens: 338000, outputTokens: 698 })
   check('state: هیچ ردیفی offPctِ اعلامی ندارد', state.rows.some((r) => Object.prototype.hasOwnProperty.call(r, 'offPct')), false)
   check('state: همهٔ ردیف‌ها costCalib دارند', state.rows.every((r) => typeof r.costCalib === 'number'), true)
 

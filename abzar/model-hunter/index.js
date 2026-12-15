@@ -78,7 +78,7 @@ export function effCachePrice(priceInPerM, cacheReadPerM) {
  */
 export function calibratedCost(row, calib = CALIBRATION) {
   const c = { ...CALIBRATION, ...(calib || {}) }
-  const share = Math.max(0, Math.min(1, num(c.cacheSharePct, 92) / 100))
+  const share = Math.max(0, Math.min(1, num(c.cacheSharePct, CALIBRATION.cacheSharePct) / 100))  // fallback از خودِ الگوی فعلی، نه عددِ قدیمیِ ۹۲
   const prompt = num(c.promptTokens, 338000)
   const out = num(c.outputTokens, 698)
   const cachePerM = effCachePrice(row.priceIn1m, row.cacheRead1m)

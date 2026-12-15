@@ -80,7 +80,8 @@ def main():
     if '--help' in sys.argv or '-h' in sys.argv:
         print(__doc__)
         return 0
-    if '--from-dir' in sys.argv:
+    dry = '--from-dir' in sys.argv
+    if dry:
         d = sys.argv[sys.argv.index('--from-dir') + 1]
         lst = open(os.path.join(d, 'list.txt'), encoding='utf-8').read() if os.path.exists(os.path.join(d, 'list.txt')) else ''
         dis = open(os.path.join(d, 'disabled.txt'), encoding='utf-8').read() if os.path.exists(os.path.join(d, 'disabled.txt')) else ''
@@ -92,7 +93,7 @@ def main():
            and not r.get('biplist')]
     morde = [r['label'] for r in rows if r['disabled'] and r.get('biplist')]
     bad = [r['label'] for r in rows if r.get('exit') not in ('0', '-')]
-    p = benevis(rows, mz)
+    p = None if dry else benevis(rows, mz)
     alloff = [r['label'] for r in rows if r['disabled']]
     # «مجازِ زنده» یعنی سرویس‌های disabled که **پلیست دارند** و در فهرستِ مجازند —
     # برچسبِ قبلی («مجاز») بی‌پلیست‌ها را هم می‌شمرد و عدد گمراه می‌کرد (ناظر-۱۳۶، ۱۱:۳۷).
@@ -104,7 +105,8 @@ def main():
         print('  🔴 disabled:', l)
     for l in bad:
         print('  🟡 exit≠0:', l)
-    print('گزارش:', os.path.relpath(p, _RISHE))
+    if not dry:
+        print('گزارش:', os.path.relpath(p, _RISHE))
     return 1 if off else 0
 
 

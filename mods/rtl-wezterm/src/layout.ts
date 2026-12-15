@@ -254,15 +254,23 @@ function piecesInReadingOrder(line: { text: string; start: number }[], styleAt: 
   while (i < line.length) {
     let j = i
     while (j < line.length && line[j].text.trim()) j++
-    const word = line.slice(i, j).map(c => c.text).join('')
-    const kind = RTL_SCRIPT.test(word) ? true : LETTER.test(word) ? false : null
-    const style = styleAt[line[i].start]
-    const prev = pieces[pieces.length - 1]
-    // a number that opens a row stays a piece of its own: after the guard WezTerm would leave it on the left
-    if (prev && prev.style === style && (kind === null || prev.rtl === kind || (prev.rtl === null && kind === false))) {
-      prev.to = j
-      if (prev.rtl === null) prev.rtl = kind
-    } else pieces.push({ from: i, to: j, rtl: kind, style })
+    // یک کلمه ممکن است وسطش استایل عوض شود (مثل **خط**متن بی فاصله)؛ هر تکهٔ هم‌استایل
+    // جدا می‌شود تا جهت/جفت‌شدنِ قطعه با یک استایل اشتباه خراب نشود (بازبینی Gemini)
+    let a = i
+    while (a < j) {
+      const style = styleAt[line[a].start]
+      let b = a + 1
+      while (b < j && styleAt[line[b].start] === style) b++
+      const word = line.slice(a, b).map(c => c.text).join('')
+      const kind = RTL_SCRIPT.test(word) ? true : LETTER.test(word) ? false : null
+      const prev = pieces[pieces.length - 1]
+      // a number that opens a row stays a piece of its own: after the guard WezTerm would leave it on the left
+      if (prev && prev.style === style && (kind === null || prev.rtl === kind || (prev.rtl === null && kind === false))) {
+        prev.to = b
+        if (prev.rtl === null) prev.rtl = kind
+      } else pieces.push({ from: a, to: b, rtl: kind, style })
+      a = b
+    }
     i = j
     while (i < line.length && !line[i].text.trim()) i++
   }

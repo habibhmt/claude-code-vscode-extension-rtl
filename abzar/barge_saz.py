@@ -5,7 +5,7 @@
 `barge/barge.toml` پیدا کند، خطِ «مقدار فعلی در برگه» را نشان می‌دهد (`build-glossary.py`).
 
 قاعده‌ها:
-  · فقط اسم‌هایی که در `doc/shenasname_motaghayerha.toml` کارت دارند.
+  · فقط اسم‌هایی که در `Doc/shenasname_motaghayerha.toml` کارت دارند.
   · مقدار فقط وقتی نوشته می‌شود که **یک** مقدارِ روشن در کد باشد: عدد، رشتهٔ ساده، true/false.
     عبارت، فراخوانیِ تابع و آرایه نوشته نمی‌شوند (حدس ممنوع).
   · فایلِ آزمون فقط وقتی که چیزِ دیگری نباشد؛ نامِ فایلِ `ozv` ِ همان کارت اولویت دارد.
@@ -21,7 +21,7 @@ import sys
 import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHENASNAME = os.path.join(ROOT, 'doc', 'shenasname_motaghayerha.toml')
+SHENASNAME = os.path.join(ROOT, 'Doc', 'shenasname_motaghayerha.toml')  # نامِ پوشه با D بزرگ است (روی مک تصادفاً doc هم کار می‌کرد)
 KHORUJI = os.path.join(ROOT, 'barge', 'barge.toml')
 SKIP_DIRS = {'.git', 'node_modules', '.claude', 'Doc', 'doc', '.ori', 'archive', '__pycache__', '.venv'}
 # اسمِ حساس ⇒ کنار؛ ولی `had_fork_context_token` عددِ آستانه است، نه توکن ⇒ فقط اسم‌های صریح.
@@ -29,6 +29,25 @@ HASAS = re.compile(r'(secret|password|passwd|ramz|api[_-]?key|apikey|credential|
 DEF = re.compile(r'^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(.+?);?\s*$')
 DEF_PY = re.compile(r'^([A-Za-z_]\w*)\s*=\s*(.+?)\s*$')
 LIT = re.compile(r"^(?:'([^'\\]*)'|\"([^\"\\]*)\"|(-?\d+(?:\.\d+)?)|(true|false))$")
+
+
+def _bi_tozih(line):
+    """حذفِ کامنتِ # فقط بیرون از رشته؛ قبلاً # داخلِ رشته هم می‌برید."""
+    q = None
+    esc = False
+    for i, ch in enumerate(line):
+        if q:
+            if esc:
+                esc = False
+            elif ch == '\\':
+                esc = True
+            elif ch == q:
+                q = None
+        elif ch in ('\'', '"'):
+            q = ch
+        elif ch == '#':
+            return line[:i]
+    return line
 
 
 def kandidaha():
@@ -53,7 +72,7 @@ def kandidaha():
                 continue
             for i, line in enumerate(lines, 1):
                 if f.endswith('.py'):
-                    line = line.split('#')[0]
+                    line = _bi_tozih(line)
                 m = (DEF_PY if f.endswith('.py') else DEF).match(line)
                 if not m or m.group(1) not in cards:
                     continue

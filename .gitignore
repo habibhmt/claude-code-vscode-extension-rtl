@@ -17,7 +17,6 @@
 *.log
 *.log.*
 .remember/
-.DS_Store
 
 # auto-update log
 autoupdate.log

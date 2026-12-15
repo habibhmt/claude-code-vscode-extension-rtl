@@ -198,7 +198,7 @@ window.__ModuleLoader__.load({
         const [lo, hi] = PLUS_LIMITS[k]
         s[k] = clampNumber(s[k], lo, hi, PLUS_DEFAULTS[k])
       }
-      for (const k of ['buttons', 'tableScroll', 'noJump', 'quoteMenu', 'counter']) s[k] = s[k] !== false
+      for (const k of ['buttons', 'tableScroll', 'noJump', 'quoteMenu', 'counter', 'aaTaze']) s[k] = s[k] !== false
       if (!PLACES.includes(s.place)) s.place = PLUS_DEFAULTS.place
       s.accent = safeHex(s.accent)
       s.textColor = safeHex(s.textColor)
@@ -372,7 +372,9 @@ window.__ModuleLoader__.load({
           .map(x => scroll + x).join(',') + '{color:' + t.textColor + '!important}')
       }
       if (t.tableScroll) {
-        out.push(scroll + ' table:not(:has(code)){display:block;max-width:100%;overflow-x:auto}')
+        // هر جدولی — حتی جدولی که یک کدِ درون‌خطی دارد. قاعدهٔ قدیمیِ
+        // «table:not(:has(code))» جدول‌های فنی را بی‌اسکرول می‌گذاشت و از صفحه بیرون می‌زد.
+        out.push(scroll + ' table{display:block;max-width:100%;overflow-x:auto}')
       }
       return out.join('\n')
     }
@@ -1289,7 +1291,7 @@ window.__ModuleLoader__.load({
      * Preference store (browser-local, survives reload)
      * ------------------------------------------------------------------ */
     const STORE_KEY = 'dsh-rtl:prefs:v1';
-    const DEFAULTS = { rtl: true, font: true, code: true, plaintext: true, chatFit: true };
+    const DEFAULTS = { rtl: true, font: true, code: true, plaintext: true, soalPahn: true, chatFit: true };
     const listeners = new Set();
     let prefs = Object.assign({}, DEFAULTS);
 
@@ -1316,6 +1318,7 @@ window.__ModuleLoader__.load({
       root.setAttribute('data-dsh-rtl-plaintext', prefs.plaintext ? 'on' : 'off');
       /* فقط false ِ صریح خاموش می‌کند — همان قاعدهٔ قبلیِ rtl/font/code/plaintext، تا مقدارِ
          string یا ۰ که از پروندهٔ تنظیم‌ها/کش می‌آید فیت را بی‌صدا خاموش نکند. */
+      root.setAttribute('data-dsh-rtl-soalpahn', prefs.soalPahn === false ? 'off' : 'on');
       root.setAttribute('data-dsh-rtl-chatfit', prefs.chatFit === false ? 'off' : 'on');
       if (prefs.rtl) root.setAttribute('dir', 'rtl');
       else if (originalDir === null) root.removeAttribute('dir');
@@ -1330,6 +1333,7 @@ window.__ModuleLoader__.load({
       root.removeAttribute('data-dsh-rtl-code');
       root.removeAttribute('data-dsh-rtl-plaintext');
       root.removeAttribute('data-dsh-rtl-chatfit');
+      root.removeAttribute('data-dsh-rtl-soalpahn');
       if (originalDir === null) root.removeAttribute('dir');
       else root.setAttribute('dir', originalDir);
     }
@@ -1345,7 +1349,11 @@ window.__ModuleLoader__.load({
       /* خاموش‌کردنِ راست‌به‌چپ باید اثرِ چسباندنِ متن را هم پاک کند، وگرنه
          متن‌های راست‌چین‌شده تا نوسازیِ بعدی همان‌طور می‌مانند. */
       if (prefs.rtl && prefs.plaintext) alignPass();
-      else clearAlignPass();
+      else {
+        clearAlignPass();
+        /* جهتِ عنوان‌های نوار بالا به کلیدِ plaintext وابسته نیست. */
+        if (prefs.rtl) headerDirPass();
+      }
       listeners.forEach((fn) => {
         try {
           fn();
@@ -1407,9 +1415,19 @@ html[data-dsh-rtl-code="on"] samp,
 html[data-dsh-rtl-code="on"] .monaco-editor,
 html[data-dsh-rtl-code="on"] .monaco-editor *,
 html[data-dsh-rtl-code="on"] .cm-editor,
-html[data-dsh-rtl-code="on"] .cm-editor * {
+html[data-dsh-rtl-code="on"] .cm-editor *,
+html[data-dsh-rtl-code="on"] .xterm,
+html[data-dsh-rtl-code="on"] .xterm * {
   direction: ltr !important;
   text-align: left !important;
+}
+
+/* کدِ درون‌خطی درونِ جملهٔ فارسی باید یک جزیرهٔ جدا باشد؛ وگرنه نقطه و
+   پرانتزِ کد با متنِ اطراف قاطی می‌شود. فقط خودِ code (نه فرزندانش، تا
+   حروفِ فارسیِ داخلِ کد از هم جدا نشوند). */
+html[data-dsh-rtl-code="on"] :not(pre) > code {
+  unicode-bidi: isolate;
+  direction: ltr !important;
 }
 
 /* پاراگرافی که تنها محتوایش کد است = بلوکِ کد؛ تمام‌عرض و چپ‌به‌راست */
@@ -1434,15 +1452,8 @@ html[data-dsh-rtl-code="on"] .md-code-block * {
   text-align: left !important;
 }
 
-/* ظرف‌های کد با نام‌های محتمل */
-html[data-dsh-rtl-code="on"] [class*="code" i],
-html[data-dsh-rtl-code="on"] [class*="code" i] *,
-html[data-dsh-rtl-code="on"] [class*="fence" i],
-html[data-dsh-rtl-code="on"] [class*="fence" i] *,
-html[data-dsh-rtl-code="on"] [class*="shiki" i],
-html[data-dsh-rtl-code="on"] [class*="shiki" i] *,
-html[data-dsh-rtl-code="on"] [class*="highlight" i],
-html[data-dsh-rtl-code="on"] [class*="highlight" i] *,
+/* ظرف‌های کد: فقط نشانه‌های دقیق — نه هر کلاسی که تصادفاً «code» یا
+   «highlight» در نامش دارد (مثلاً opencode یا هایلایتِ جست‌وجو). */
 html[data-dsh-rtl-code="on"] [data-language],
 html[data-dsh-rtl-code="on"] [data-language] * {
   direction: ltr !important;
@@ -1468,26 +1479,24 @@ html[data-dsh-rtl="on"] [class*="userStack"] {
 }
 
 /* کادرِ «سؤال و جوابِ ثبت‌شده» (QuestionReplyView.tsx): خودِ DSH روی این
-   ردیف align-items: flex-end می‌گذارد؛ در راست‌به‌چپ یعنی لبهٔ چپ و همراهِ
-   max-width: 82% ِ chat-fit کادر را افقی وسطِ صفحه می‌نشاند (عکسِ ۰۰:۰۲).
-   با flex-start ردیف به لبهٔ راست می‌چسبد، مثل پیامِ خودِ کاربر.          */
+   ردیف align-items: flex-end می‌گذارد؛ در راست‌به‌چپ یعنی لبهٔ چپ. اندازهٔ
+   عرضِ حباب را خودِ DSH در .bubbleWidth نگه می‌دارد (۸۲٪ / ۰٫۷۰۲ عرضِ چت)؛
+   پس به ردیفِ بیرونی max-width نمی‌دهیم. با flex-start ردیف به لبهٔ راست
+   می‌چسبد، مثل پیامِ خودِ کاربر، و ترازِ متنِ داخلِ حباب هم start است.  */
 html[data-dsh-rtl="on"] [data-question-reply] {
   align-items: flex-start !important;
+}
+html[data-dsh-rtl="on"] [data-question-reply] [class*="_bubble"] {
+  text-align: start;
 }
 
 /* دیفِ فایل‌ها (کارتِ فایل‌های تغییرکرده و پیش‌نمایشِ شناورش): هر خط یک
    شبکهٔ چهارستونی است — شمارهٔ خطِ قبل، شمارهٔ خطِ بعد، علامت، متن. در
    راست‌به‌چپ ستون‌ها از راست چیده می‌شوند و شماره‌ها می‌افتند سمتِ راست؛
    پس جهتِ کلِ دیف چپ‌به‌راست می‌شود. ترازِ خودِ شماره‌ها دست‌نخورده
-   می‌ماند، چون قاعدهٔ خودش (راست‌چین داخلِ ستون) بر ارث‌بری مقدم است. */
-html[data-dsh-rtl-code="on"] [class*="tWMzGW_"] {
-  direction: ltr !important;
-}
-html[data-dsh-rtl-code="on"] [class*="tWMzGW_text"] {
-  text-align: left !important;
-}
-/* همان قاعده، بی‌تکیه بر پیشوندِ رمزِ نسخه: هر ردیفِ دیفی که ستونِ شماره
-   دارد، و هر ردیفِ یک‌طرفه یا دوسویه یا سرِ قطعه، چپ‌به‌راست می‌شود. */
+   می‌ماند، چون قاعدهٔ خودش (راست‌چین داخلِ ستون) بر ارث‌بری مقدم است.
+   بی‌تکیه بر پیشوندِ هشِ نسخه: هر ردیفِ دیفی که ستونِ شماره دارد، و هر
+   ردیفِ یک‌طرفه یا دوسویه یا سرِ قطعه، چپ‌به‌راست می‌شود. */
 html[data-dsh-rtl-code="on"] [class*="_line"]:has(> [class*="_number"]),
 html[data-dsh-rtl-code="on"] [class*="_cell"]:has(> [class*="_number"]),
 html[data-dsh-rtl-code="on"] [class*="_sideLine"],
@@ -1572,14 +1581,14 @@ html[data-dsh-rtl="on"] [class*="_row"] > [class*="_trailing"] {
    کادرِ نوشتن است و نامش «_card» است، پس با «[data-composer-seat] > _card» پهن‌تر
    می‌شد (آزمون همین را گرفت). نشانهٔ قطعی، تیترِ سؤال و فهرستِ گزینه‌های خودِ
    پنجره است که در کارتِ نوشتن نیست. */
-[data-question-key] > [class*="_card"]:has([class*="_questionTitle"], [class*="_optionRow"]) {
+html[data-dsh-rtl="on"][data-dsh-rtl-soalpahn="on"] [data-question-key] > [class*="_card"]:has([class*="_questionTitle"], [class*="_optionRow"]) {
   max-width: none !important;
   max-height: min(85vh, calc(100dvh - 160px)) !important;
 }
-[data-question-key] > [class*="_card"] > [class*="_cardMinimized"] {
+html[data-dsh-rtl="on"][data-dsh-rtl-soalpahn="on"] [data-question-key] > [class*="_card"] > [class*="_cardMinimized"] {
   max-height: none !important;
 }
-[data-question-scroll] {
+html[data-dsh-rtl="on"][data-dsh-rtl-soalpahn="on"] [data-question-scroll] {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1710,14 +1719,14 @@ html[data-dsh-rtl-chatfit="on"] [data-conversation-content]:not([class*="_embedd
 html[data-dsh-rtl-chatfit="on"] [data-conversation-content]:not([class*="_embeddedBody"]) [class*="_notice"] {
   max-width: min(520px, 100%);
 }
-html[data-dsh-rtl-chatfit="on"] [data-conversation-content]:not([class*="_embeddedBody"]) [data-question-key] [class*="_card"]:has([class*="_questionTitle"], [class*="_optionRow"]) {
+html[data-dsh-rtl-chatfit="on"][data-dsh-rtl-soalpahn="on"] [data-conversation-content]:not([class*="_embeddedBody"]) [data-question-key] [class*="_card"]:has([class*="_questionTitle"], [class*="_optionRow"]) {
   /* !important یعنی بازگشت به سقفِ منطقیِ خودِ برنامه؛ قاعدهٔ بالا با none !important
      کارت را بی‌سقف کرد و بی این هم کارتِ سؤال با ستونِ تمام‌عرض آسمان‌خراش می‌شد. */
   max-width: min(calc(100% - 32px), 920px) !important;
 }
-html[data-dsh-rtl-chatfit="on"] [data-conversation-content]:not([class*="_embeddedBody"]) [data-question-reply] {
-  max-width: 82%;
-}
+/* ردیفِ [data-question-reply] دیگر max-width: 82% نمی‌گیرد: سقفِ عرضِ حباب
+   را خودِ DSH روی .bubbleWidth دارد و گذاشتنِ ۸۲٪ روی کلِ ردیف آن را
+   وسطِ صفحه می‌انداخت (Gemini 4 Neon + آزمونِ ۰۰:۰۲). */
 /* #endregion chat-fit */
 
 /* --- نشانی‌ها ترتیبِ خواندنِ خودشان را نگه می‌دارند -------------------- */
@@ -1725,15 +1734,19 @@ html[data-dsh-rtl="on"] a[href] {
   unicode-bidi: isolate;
 }
 
-/* --- منوی انتخاب مدل (DSH 0.3.0): از لبهٔ چپِ صفحه بیرون نزند ----------- *
- * خودِ منو با position-anchor لبهٔ راستش را به دکمهٔ مدل می‌بندد و در همان
- * حال left:12px را هم دارد. در LTR مرورگر left را برنده می‌کند، ولی با
- * direction:rtl راست برنده می‌شود؛ منوی ۴۲۰px از لبهٔ چپِ صفحه بیرون می‌زد
- * و متن‌ها نصفه دیده می‌شدند (عکسِ ۲۳:۴۲). مثل حالتِ LTR، left را ثابت
- * می‌کنیم و right را auto. چیدمانِ داخلِ منو دست‌نخورده می‌ماند.        */
+/* --- منوی انتخاب مدل (DSH 0.3.0): چسبیده به دکمه‌اش و داخلِ صفحه -------- *
+ * خودِ منو با position-anchor لبهٔ راستش را به دکمهٔ مدل می‌بندد و left:12px
+ * هم دارد؛ در direction:rtl راست برنده می‌شود و منوی ۴۲۰px از لبهٔ چپِ صفحه
+ * بیرون می‌زد (عکسِ ۲۳:۴۲). اگر فقط left:12px بگذاریم، در پنجرهٔ پهن (یا
+ * chatFit خاموش) منو صدها پیکسل از دکمه‌اش دور می‌شود. پس لبهٔ چپ را به
+ * anchor(left) می‌بندیم (حداقل ۱۲px از صفحه)، سمتِ راست را هم ۱۲px نگه
+ * می‌داریم و justify-self: safe end وقتی جا کم شد منو را داخلِ صفحه می‌لغزاند.
+ * در آزمایشِ کروم در عرضِ ۹۸۵ و ۲۷۳۰px، با دکمه در چپ/وسط/راست، منو هم
+ * بالای دکمه ماند و هم داخلِ صفحه.                                    */
 html[data-dsh-rtl="on"] [data-model-menu] {
-  left: 12px !important;
-  right: auto !important;
+  left: max(12px, anchor(left)) !important;
+  right: 12px !important;
+  justify-self: safe end !important;
 }
 
 /* --- ۵) صفحهٔ تنظیمات ---------------------------------------------- */
@@ -1928,7 +1941,11 @@ html[data-dsh-rtl="on"] [data-model-menu] {
     const BLOCKS = 'p, li, div, span, td, th, h1, h2, h3, h4, h5, h6, blockquote, label';
 
     function alignPass() {
-      if (!prefs.rtl || !prefs.plaintext) return;
+      if (!prefs.rtl) return;
+      /* عنوان‌های نوار بالا (پوشه / چت / ساب‌ایجنت) باید جهتشان از متنِ خودشان
+         باشد، حتی اگر کاربر «هر بلوک از متنِ خودش» (plaintext) را خاموش کند. */
+      headerDirPass();
+      if (!prefs.plaintext) return;
       let touched = 0;
       const nodes = document.querySelectorAll(BLOCKS);
       for (let i = 0; i < nodes.length && touched < 400; i += 1) {
@@ -1957,7 +1974,10 @@ html[data-dsh-rtl="on"] [data-model-menu] {
        direction ارث‌بریِ rtl، عنوانِ انگلیسی از ته بریده می‌شد و «/»ها هم
        جابه‌جا دیده می‌شدند. هر عنوان جهتِ خودش را از اولین حرفِ قوی بگیرد:
        فارسی → راست‌به‌چپ (بریدن از چپ)، انگلیسی → چپ‌به‌راست (بریدن از راست). */
-    const HEADER_TITLE = '[class$="_crumb"], [class$="_crumbCurrent"], .dsh-nav-title';
+    /* [class*="_crumb"] نه [class$="_crumb"]: اگر DSH کلاسِ دیگری به همان
+       span اضافه کند، «پایانِ کلِ رشته» می‌شکند. ظرف‌ها (crumbs/crumbSeg/
+       crumbSep) عمداً کنار گذاشته شده‌اند. */
+    const HEADER_TITLE = '[class*="_crumb"]:not([class*="_crumbs"]):not([class*="_crumbSeg"]):not([class*="_crumbSep"]), .dsh-nav-title';
     function headerDirPass() {
       const nodes = document.querySelectorAll(HEADER_TITLE);
       for (let i = 0; i < nodes.length; i += 1) {
@@ -1971,7 +1991,6 @@ html[data-dsh-rtl="on"] [data-model-menu] {
 
     function ltrPass() {
       if (!prefs.rtl) return;
-      headerDirPass();
       let touched = 0;
       const nodes = document.querySelectorAll(LTR_CANDIDATES);
       for (let i = 0; i < nodes.length && touched < 300; i += 1) {
@@ -3580,13 +3599,14 @@ html[data-dsh-rtl="on"] [data-model-menu] {
         clientCtx = ctx;
         aaRequest();
         ctx.effect(() => {
-          const timer=setInterval(()=>aaRequest(),1000);
+          /* پیش‌تر هر ۱ ثانیه (۶۰ درخواست در دقیقه)؛ برای هماهنگیِ تب‌ها ۵ ثانیه کافی است. */
+          const timer=setInterval(()=>aaRequest(),5000);
           timer.unref?.();
           return ()=>clearInterval(timer);
         });
         applyDom();
         if (typeof window !== 'undefined') {
-          window.addEventListener('storage', (event) => {
+          const onStorage = (event) => {
             if (event.key !== STORE_KEY || !event.newValue) return;
             try {
               prefs = Object.assign({}, DEFAULTS, JSON.parse(event.newValue));
@@ -3595,7 +3615,11 @@ html[data-dsh-rtl="on"] [data-model-menu] {
             } catch (err) {
               /* ignore malformed cross-tab payloads */
             }
-          });
+          };
+          ctx.effect(() => {
+            window.addEventListener('storage', onStorage);
+            return () => window.removeEventListener('storage', onStorage);
+          }, 'dsh-rtl:storage');
         }
 
         ctx.effect(() => {

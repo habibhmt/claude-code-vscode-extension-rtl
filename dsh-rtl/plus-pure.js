@@ -172,7 +172,7 @@ export function readPlus(raw) {
     const [lo, hi] = PLUS_LIMITS[k]
     s[k] = clampNumber(s[k], lo, hi, PLUS_DEFAULTS[k])
   }
-  for (const k of ['buttons', 'tableScroll', 'noJump', 'quoteMenu', 'counter']) s[k] = s[k] !== false
+  for (const k of ['buttons', 'tableScroll', 'noJump', 'quoteMenu', 'counter', 'aaTaze']) s[k] = s[k] !== false
   if (!PLACES.includes(s.place)) s.place = PLUS_DEFAULTS.place
   s.accent = safeHex(s.accent)
   s.textColor = safeHex(s.textColor)
@@ -346,7 +346,9 @@ export function plusCss(s) {
       .map(x => scroll + x).join(',') + '{color:' + t.textColor + '!important}')
   }
   if (t.tableScroll) {
-    out.push(scroll + ' table:not(:has(code)){display:block;max-width:100%;overflow-x:auto}')
+    // هر جدولی — حتی جدولی که یک کدِ درون‌خطی دارد. قاعدهٔ قدیمیِ
+    // «table:not(:has(code))» جدول‌های فنی را بی‌اسکرول می‌گذاشت و از صفحه بیرون می‌زد.
+    out.push(scroll + ' table{display:block;max-width:100%;overflow-x:auto}')
   }
   return out.join('\n')
 }

@@ -29,11 +29,11 @@ nam_kohne_ha = "216-migration 186-montaghel"   # از Doc/abzar/chek_nam_kohne.p
 ravesh_restart = "enable bootout bootstrap"   # از Doc/abzar/restart_service.py:25
 
 [bi_ozv]
-had_hads_ghabli_harf = 200   # از mods/hads/hooks/register.js:140
-had_kelid_ravand_kamtarin_harf = 20   # از mods/hads/hooks/register.js:1156
-had_payam_zakhire_harf = 1500000   # از mods/hads/hooks/register.js:316
-had_tedad_hads_ghabli_khat = 12   # از mods/hads/hooks/register.js:139
-had_tedad_payam_zakhire_khat = 3000   # از mods/hads/hooks/register.js:315
+had_hads_ghabli_harf = 200   # از mods/hads/hooks/register.js:134
+had_kelid_ravand_kamtarin_harf = 20   # از mods/hads/hooks/register.js:1148
+had_payam_zakhire_harf = 1500000   # از mods/hads/hooks/register.js:310
+had_tedad_hads_ghabli_khat = 12   # از mods/hads/hooks/register.js:133
+had_tedad_payam_zakhire_khat = 3000   # از mods/hads/hooks/register.js:309
 
 [copilot]
 NAM_GHALEB_CHAT = ".chat-widget"   # از copilot-rtl.js:104
@@ -54,44 +54,43 @@ UPSTREAM = "https://opencode.ai/inference/go"   # از abzar/darvaze/scripts/ope
 GLOSS_TAZE_MS = 30000   # از claude-ui-buttons.js:1044
 
 [hads]
-akhar_javab_dar_kar = false   # از mods/hads/hooks/register.js:59
-akhar_javab_dobare = false   # از mods/hads/hooks/register.js:61
-cache_sard_shod = false   # از mods/hads/hooks/register.js:65
-do_jomle_dar_kar = false   # از mods/hads/hooks/register.js:54
-do_jomle_dobare = false   # از mods/hads/hooks/register.js:55
-do_jomle_fasele_ms = 60000   # از mods/hads/hooks/register.js:41
-ghablia_baz = false   # از mods/hads/hooks/register.js:1561
-had_do_jomle_harf = 300   # از mods/hads/hooks/register.js:547
-had_fasele = 50   # از mods/hads/hooks/register.js:868
-had_ferestadan_kar = 3   # از mods/hads/hooks/register.js:1143
-had_fork_context_token = 400000   # از mods/hads/hooks/register.js:43
-had_ghablia_tedad = 50   # از mods/hads/hooks/register.js:466
-had_harf_dokme_prompt = 18   # از mods/hads/hooks/register.js:1337
-had_hook_bozorg_harf = 600   # از mods/hads/hooks/register.js:1616
-had_hook_bozorg_radif = 3   # از mods/hads/hooks/register.js:1615
-had_hook_kuchak_harf = 100   # از mods/hads/hooks/register.js:1573
-had_hook_kuchak_radif = 6   # از mods/hads/hooks/register.js:1614
-had_hook_transcript_byte = 4000000   # از mods/hads/hooks/register.js:1570
-had_hook_transcript_khat = 400   # از mods/hads/hooks/register.js:1569
-had_kamtarin_do_jomle_jambandi = 1   # از mods/hads/hooks/register.js:814
-had_kamtarin_harf_sanad = 8   # از mods/hads/hooks/register.js:262
-had_tamas_riz = 300   # از mods/hads/hooks/register.js:582
-had_tedad_kamtarin_zaban_harf = 40   # از mods/hads/hooks/register.js:669
-had_tedad_ravand_zade_radif = 50   # از mods/hads/hooks/register.js:20
-had_tedad_shekast_fork_bar = 2   # از mods/hads/hooks/register.js:23
-had_tedad_tarjome_radif = 200   # از mods/hads/hooks/register.js:696
-hads_baraye_chat = ""   # از mods/hads/hooks/register.js:37
-hads_har_chand_javab = 3   # از mods/hads/hooks/register.js:9
-masir_transcript = ""   # از mods/hads/hooks/register.js:1574
-matn_bi_harfe_habib = "حرفِ تازه‌ای از حبیب نبود؛ ادامهٔ کارِ قبلی"   # از mods/hads/hooks/register.js:98
-matn_porsesh = ""   # از mods/hads/hooks/register.js:71
-model_do_jomle_va_hads = "sonnet"   # از mods/hads/hooks/register.js:7
-nakarde_ba_sanad_baz = false   # از mods/hads/hooks/register.js:30
-tarjome_kadr_dar_kar = false   # از mods/hads/hooks/register.js:728
-zaman_akhar_javab = 0   # از mods/hads/hooks/register.js:58
-zaman_akharin_kar = 0   # از mods/hads/hooks/register.js:63
-zaman_do_jomle_akhar = 0   # از mods/hads/hooks/register.js:56
-zaman_khandan_hook = 0   # از mods/hads/hooks/register.js:1577
+akhar_javab_dar_kar = false   # از mods/hads/hooks/register.js:53
+akhar_javab_dobare = false   # از mods/hads/hooks/register.js:55
+cache_sard_shod = false   # از mods/hads/hooks/register.js:59
+do_jomle_dar_kar = false   # از mods/hads/hooks/register.js:48
+do_jomle_dobare = false   # از mods/hads/hooks/register.js:49
+do_jomle_fasele_ms = 60000   # از mods/hads/hooks/register.js:40
+ghablia_baz = false   # از mods/hads/hooks/register.js:1551
+had_do_jomle_harf = 300   # از mods/hads/hooks/register.js:541
+had_fasele = 50   # از mods/hads/hooks/register.js:862
+had_ferestadan_kar = 3   # از mods/hads/hooks/register.js:1135
+had_fork_context_token = 400000   # از mods/hads/hooks/register.js:42
+had_ghablia_tedad = 50   # از mods/hads/hooks/register.js:460
+had_harf_dokme_prompt = 18   # از mods/hads/hooks/register.js:1329
+had_hook_bozorg_harf = 600   # از mods/hads/hooks/register.js:1606
+had_hook_bozorg_radif = 3   # از mods/hads/hooks/register.js:1605
+had_hook_kuchak_harf = 100   # از mods/hads/hooks/register.js:1563
+had_hook_kuchak_radif = 6   # از mods/hads/hooks/register.js:1604
+had_hook_transcript_byte = 4000000   # از mods/hads/hooks/register.js:1560
+had_hook_transcript_khat = 400   # از mods/hads/hooks/register.js:1559
+had_kamtarin_do_jomle_jambandi = 1   # از mods/hads/hooks/register.js:808
+had_kamtarin_harf_sanad = 8   # از mods/hads/hooks/register.js:256
+had_tamas_riz = 300   # از mods/hads/hooks/register.js:576
+had_tedad_kamtarin_zaban_harf = 40   # از mods/hads/hooks/register.js:663
+had_tedad_ravand_zade_radif = 50   # از mods/hads/hooks/register.js:19
+had_tedad_shekast_fork_bar = 2   # از mods/hads/hooks/register.js:22
+had_tedad_tarjome_radif = 200   # از mods/hads/hooks/register.js:690
+hads_baraye_chat = ""   # از mods/hads/hooks/register.js:36
+hads_har_chand_javab = 3   # از mods/hads/hooks/register.js:8
+masir_transcript = ""   # از mods/hads/hooks/register.js:1564
+matn_bi_harfe_habib = "حرفِ تازه‌ای از حبیب نبود؛ ادامهٔ کارِ قبلی"   # از mods/hads/hooks/register.js:92
+matn_porsesh = ""   # از mods/hads/hooks/register.js:65
+nakarde_ba_sanad_baz = false   # از mods/hads/hooks/register.js:29
+tarjome_kadr_dar_kar = false   # از mods/hads/hooks/register.js:722
+zaman_akhar_javab = 0   # از mods/hads/hooks/register.js:52
+zaman_akharin_kar = 0   # از mods/hads/hooks/register.js:57
+zaman_do_jomle_akhar = 0   # از mods/hads/hooks/register.js:50
+zaman_khandan_hook = 0   # از mods/hads/hooks/register.js:1567
 
 [masraf]
 TITLE_MAX = 60   # از abzar/darvaze/scripts/masraf_jam.py:61
@@ -99,7 +98,7 @@ UNKNOWN_CHAT = "Unattributed (before tracking)"   # از abzar/darvaze/scripts/o
 UNKNOWN_FOLDER = "Unattributed (no path)"   # از abzar/darvaze/scripts/opencode_usage.py:34
 
 [ravand]
-had_tedad_payam_transcript_khat = 3000   # از mods/hads/hooks/register.js:356
+had_tedad_payam_transcript_khat = 3000   # از mods/hads/hooks/register.js:350
 
 [safhe]
 DRAG_PX = 5   # از claude-ui-buttons.js:1808

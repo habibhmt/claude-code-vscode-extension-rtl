@@ -4,7 +4,6 @@
 // button above the prompt; a click fills the prompt box and never sends.
 // Habib, 13 Nov 23:40: «نمیخوام از هایکو استفاده بشه» — the mod's calls were landing on Claude Haiku
 // (OpenRouter log, ~22k tokens each, 6 per answer). Ask for the OpenRouter id directly.
-export const model_do_jomle_va_hads = 'sonnet'
 // Habib: «حدسو بذار مدل اصلی بکنه … منتها مثلاً چند تا پیام به چند تا پیام»
 export const hads_har_chand_javab = 3
 // answers seen per chat id since this process started: guesses are due on 1st, 4th, 7th…
@@ -45,11 +44,6 @@ export const had_fork_context_token = 400000
 export const cache_sard_ms = 55 * 60000
 export const cache_sard_5m_ms = 4 * 60000
 let cache_sard_bad_az_ms = null
-const prompt_system_do_jomle = [
-  'In exactly two short sentences of plain Persian, tell حبیب what the agent in this Claude Code',
-  'session is doing right now and what it is waiting for. Use the words of the glossary given, not',
-  'technical terms. Do not guess what comes next. Reply with the two sentences only.',
-].join(' ')
 let do_jomle_akhar = { text: '', for: '' }
 let do_jomle_dar_kar = false
 let do_jomle_dobare = false
@@ -866,8 +860,6 @@ export function khandan_fekr(raw) {
 export const bakhsh_fasele = ['do_jomle', 'fekr', 'hads', 'ravand', 'nakarde', 'khodkar', 'cron', 'porsesh']
 export const bakhsh_fork_vasat = ['hads', 'ravand', 'nakarde', 'khodkar', 'cron']
 export const had_fasele = 50
-// A future call has no receipt yet; do not price it using another model.
-export const kharj_hads_yek_fork_dolar = null
 export const esm_dayere_fasele = { chat: 'همین چت', proje: 'همین پروژه', sarasari: 'سراسری', pishfarz: 'پیش‌فرض' }
 // ⚙ «شرطِ صدا زدن» (Habib, 8 Nov 23:14: «شرط صدا زدن رو بگو چهه چیزهایی میشه گذاشت و اینکه چند شرطی یا این یا اون
 // یا هردو یا هر سه هم بشه تعیین کرد»; 23:21 «همین ۸ تا» · «جفت حالت ها باشن»). A part runs when any group holds (یا);
@@ -1544,7 +1536,6 @@ async function khandan_file_chat_kham($) {
     return null
   }
 }
-const roshan_ast = async ($) => (await khandan_file_chat($)) !== null
 const kalame_ha_ye_file = (p) => ['on', ...bakhsh_ha.filter(([k]) => !p[k]).map(([k]) => kalame_khamush[k]), ...Object.entries(kalame_tanzim).filter(([k]) => p[k]).map(([, kalame]) => kalame)].join(' ')
 // ▾ / ▸: the whole band folds to one line and stays so after a reload (the word `yek_khat`)
 // three states (Habib, 24 Oct 22:52: «سه حالته، یکی حالت باز، یکی حالت مثل الان … یه حالتی هم که
@@ -1557,7 +1548,6 @@ async function taghir_halat($, mode) {
   await $.fs.write(await masir_file_chat($), kalame_ha_ye_file(p))
   $.ui.invalidate('ui.render')
 }
-const jam_kardan = ($) => khandan_file_chat($).then((p) => p && taghir_halat($, p.yek_khat || p.tak_dokme ? 'baz' : 'tak_dokme'))
 let ghablia_baz = false
 
 // «هوک‌ها»: the VS Code panel drops every hook_* message on purpose (extension.js filters
@@ -1657,9 +1647,6 @@ async function tik_zadan($, key) {
   $.ui.invalidate('ui.render')
 }
 
-// the floater's data: the floating parts in their order with their lines. It rides in the «تماس‌ها» line (key
-// shenavar), which every page already hides: a page not yet reloaded showed a line of its own raw (Habib's screenshot, 8 Nov 21:50)
-export const neshane_shenavar = '\u2063SHENAVAR'
 export function dade_shenavar(list, dade) {
   const esm = Object.fromEntries(bakhsh_ha)
   const parts = list.map((k) => ({ k, esm: esm[k] || k, lines: (dade[k] || []).filter((x) => typeof x === 'string' && x.trim()) })).filter((x) => x.lines.length)

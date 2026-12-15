@@ -10,7 +10,6 @@ import motaghayer_ha as m
 OZV = {'mods/hads/hooks/register.js': 'hads', 'claude-ui-buttons.js': 'safhe', 'claude-host-hook.js': 'mizban'}
 # name: (yani, tarif, related)
 Y = {
- 'model_do_jomle_va_hads': ('کجا: مودِ حدس · چیه: مدلی که «دو جمله» و حدسِ پشتیبان (وقتی fork نمی‌شود) با آن ساخته می‌شود · مثال: ⟦model_do_jomle_va_hads⟧', '12', ['had_fork_context_token']),
  'hads_har_chand_javab': ('کجا: آخرِ هر جواب · چیه: حدس و نکرده و خودکار و کرون هر چند جواب یک بار ساخته شوند · مثال: هر ⟦hads_har_chand_javab⟧ جواب یک fork', '01', ['tedad_javab_har_chat']),
  'tedad_javab_har_chat': ('چند جواب در هر چت دیده شده، از بالا آمدنِ همین پروسه؛ برای «هر چند جواب یک بار»', '01', ['hads_har_chand_javab']),
  'hads_akhar': ('آخرین حدس‌هایی که کادر نشان می‌دهد', '01', ['hads_baraye_chat']),
@@ -20,12 +19,11 @@ Y = {
  'khodkar_akhar': ('آخرین «خودکار»ها: کاری که ایجنت خودش با ابزارش می‌تواند بکند به‌جای پرسیدن از حبیب', '15', ['khodkar_ferestade_har_chat']),
  'cron_akhar': ('آخرین «کرون‌جاب»‌ها: کارهای تکراری که حبیب گفت و به اجرای خودکار سرِ وقت می‌خورند', '15', []),
  'hads_baraye_chat': ('حدس‌ها مالِ کدام چت‌اند؛ بعد از /clear (چتِ تازه) نشان داده نمی‌شوند', '01', ['hads_akhar']),
- 'do_jomle_fasele_ms': ('کجا: وسطِ کار، بعد از هر ابزار · چیه: کمترین فاصلهٔ دو «دو جمله» · مثال: هر ⟦do_jomle_fasele_ms⟧ میلی‌ثانیه حداکثر یکی', '12', ['model_do_jomle_va_hads']),
- 'had_fork_context_token': ('کجا: آخرِ جواب · چیه: اگر چت از این بزرگ‌تر باشد fork گران است و Sonnet روی پیام‌های آخر کار می‌کند · مثال: بیش از ⟦had_fork_context_token⟧ توکن', '01', ['model_do_jomle_va_hads']),
+ 'do_jomle_fasele_ms': ('کجا: وسطِ کار، بعد از هر ابزار · چیه: کمترین فاصلهٔ دو «دو جمله» · مثال: هر ⟦do_jomle_fasele_ms⟧ میلی‌ثانیه حداکثر یکی', '12', [DELETE_ME]),
+ 'had_fork_context_token': ('کجا: آخرِ جواب · چیه: اگر چت از این بزرگ‌تر باشد fork گران است و Sonnet روی پیام‌های آخر کار می‌کند · مثال: بیش از ⟦had_fork_context_token⟧ توکن', '01', [DELETE_ME]),
  'cache_sard_ms': ('کجا: «پرسش» · چیه: بیکاریِ بیش از این یعنی کشِ چت احتمالاً سرد شده و «پرسش» اول هشدار می‌دهد (کشِ یک‌ساعته)', '12', ['cache_sard_5m_ms', 'cache_sard_bad_az_ms']),
  'cache_sard_5m_ms': ('همان، وقتی کشِ چت پنج‌دقیقه‌ای است', '12', ['cache_sard_ms']),
  'cache_sard_bad_az_ms': ('کدام یک از دو بالایی الان به کار می‌رود (بسته به کشِ چت)', '12', ['cache_sard_ms', 'cache_sard_5m_ms']),
- 'prompt_system_do_jomle': ('دستورِ Sonnet برای «دو جمله»: دو جملهٔ ساده که ایجنت الان چه می‌کند و منتظرِ چیست، با واژه‌نامهٔ حبیب', '12', []),
  'do_jomle_akhar': ('آخرین «دو جمله» و چتش', '12', []),
  'do_jomle_dar_kar': ('یک «دو جمله» در راه است', '12', ['do_jomle_dobare']),
  'do_jomle_dobare': ('وقتی یکی در راه بود، یکی دیگر خواسته شد؛ بعدش ساخته می‌شود', '12', ['do_jomle_dar_kar']),

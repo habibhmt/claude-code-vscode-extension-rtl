@@ -83,12 +83,33 @@ function readTail(file, bytes) {
 
 const cache = new Map(); // file -> { mtimeMs, data }
 
+// خواندنِ کلِ رونوشت به‌صورت تکه‌تکه (۱MiB) و خط‌به‌خط، بی آن‌که کلِ فایل در RAM بیاید؛
+// قبلاً فقط ۳MiB آخر خوانده می‌شد و در چت‌های بزرگ نام/فولدر/جمعِ هزینه اشتباه می‌شد (بازبینی Gemini).
+function forEachLine(file, cb) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const CH = 1 << 20, buf = Buffer.alloc(CH);
+    let rest = Buffer.alloc(0), n;
+    while ((n = fs.readSync(fd, buf, 0, CH, null)) > 0) {
+      const data = rest.length ? Buffer.concat([rest, buf.subarray(0, n)]) : Buffer.from(buf.subarray(0, n));
+      let start = 0;
+      for (let i = 0; i < data.length; i++) {
+        if (data[i] === 10) {
+          if (i > start) cb(data.toString('utf8', start, i));
+          start = i + 1;
+        }
+      }
+      rest = Buffer.from(data.subarray(start));
+    }
+    if (rest.length) cb(rest.toString('utf8'));
+  } finally { fs.closeSync(fd); }
+}
+
 function scanFile(file, now) {
   const st = fs.statSync(file);
   const hit = cache.get(file);
   if (hit && hit.mtimeMs === st.mtimeMs) return hit.data;
 
-  const text = readTail(file, 3 << 20); // last 3 MB is plenty for 7 days
   const d = {
     mtimeMs: st.mtimeMs, cwd: '', title: '', model: '', ctxTokens: 0,
     w5: 0, w7: 0, f7: 0, lastActivity: st.mtimeMs,
@@ -100,16 +121,16 @@ function scanFile(file, now) {
   // با message.id یکی می‌شود و آخرین نسخه ملاک است (بازبینی Gemini).
   const byMsg = new Map();
   let lineNo = 0;
-  for (const line of text.split('\n')) {
+  forEachLine(file, (line) => {
     lineNo++;
-    if (!line) continue;
-    let e; try { e = JSON.parse(line); } catch { continue; }
+    if (!line) return;
+    let e; try { e = JSON.parse(line); } catch { return; }
     if (e.cwd) d.cwd = e.cwd;
     if (e.type === 'ai-title' && e.aiTitle) d.title = e.aiTitle;
     if (e.type === 'custom-title' && e.customTitle) d.title = e.customTitle; // نامِ دستیِ کاربر بر ai-title مقدم است
-    if (e.type !== 'assistant') continue;
+    if (e.type !== 'assistant') return;
     const msg = e.message || {};
-    const u = msg.usage; if (!u) continue;
+    const u = msg.usage; if (!u) return;
     const ts = Date.parse(e.timestamp || 0) || 0;
     if (msg.stop_reason === 'end_turn') d.endTurn = e.uuid || String(ts);
     const model = msg.model || '';
@@ -119,7 +140,7 @@ function scanFile(file, now) {
     const mid = msg.id || e.uuid || ('anon-' + lineNo);
     byMsg.delete(mid);
     byMsg.set(mid, { ts, model, u });
-  }
+  })
   for (const { ts, model, u } of byMsg.values()) {
     const cost = modelWeight(model) * (
       KIND_W.input * (u.input_tokens || 0) +
@@ -181,4 +202,4 @@ function listSessions(limits, now = Date.now(), sort = 'recent', limit = 40) {
   return Number.isFinite(limit) ? out.slice(0, limit) : out;
 }
 
-module.exports = { fetchLimits, listSessions, PROJECTS };
+module.exports = { fetchLimits, listSessions, scanFile, PROJECTS };

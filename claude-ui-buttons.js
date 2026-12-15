@@ -3107,7 +3107,12 @@
       el.addEventListener('input', dast);
     }
     var no = BALA_NO(k) || r.no;
-    if (no === 'effort') select(['low', 'medium', 'high', 'xhigh', 'max'].map(function (x) { return [x, x]; }));
+    if (no === 'effort') {
+      // اگر میزبان فهرستِ افورت‌های واقعیِ همین مدل را فرستاده (مثل Codex از model/list) همان را نشان بده؛
+      // وگرنه فهرستِ پیش‌فرضِ کلود. قبلاً شش گزینهٔ ثابت بود و «ultra» قابل انتخاب نبود (بازبینی Gemini).
+      var efforts = (TZ.data && Array.isArray(TZ.data.efforts) && TZ.data.efforts.length) ? TZ.data.efforts : ['low', 'medium', 'high', 'xhigh', 'max'];
+      select(efforts.map(function (x) { return [x, x]; }));
+    }
     else if (no === 'model') select([]);
     else if (no === 'onoff') select([['true', 'روشن'], ['false', 'خاموش']]);
     else if (no === 'choice') select((r.enum || []).map(function (x) { return [x, x]; }));

@@ -47,7 +47,6 @@ def codex_tanzimat(s):
     s = s.replace('if (!SESSION.sid) SESSION.sid = khandan_shenase_chat_az_state();', 'SESSION.sid = khandan_shenase_chat_az_state();')
     s = s.replace('پیش‌فرض کلود', 'پیش‌فرض Codex')
     s = _one(s, "function BALA_NO(k) { return k === 'effortLevel' ? 'effort'", "function BALA_NO(k) { return k === 'model_reasoning_effort' ? 'effort'")
-    s = _one(s, "select(['low', 'medium', 'high', 'xhigh', 'max'].map(", "select(['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].map(")
     # Codex takes only seven keys per chat (turn/start); the others keep the chat tick, greyed with the reason
     s = _one(s, "      boxes[f[0]] = box;\n",
              "      boxes[f[0]] = box;\n      if (f[0] === 'chat' && r.chatNa) { box.disabled = true; lab.style.opacity = '.45'; lab.title = 'Codex این تنظیم را برای یک چت نمی‌پذیرد؛ فقط سراسری یا پروژه'; }\n")

@@ -27,7 +27,7 @@ import {
 } from './advisor-pure.js'
 import { buildAdvisorInput } from './advisor-input.js'
 import { RUN_INSTRUCTION, SYSTEM_PROMPT, buildMessages, followsFormat } from './advisor-prompt.js'
-import { FALLBACK_MODEL, FALLBACK_PROVIDER, SERVER_MODES, chooseServer, describeServer, openRouterBody } from './advisor-select.js'
+import { FALLBACK_MODEL, FALLBACK_PROVIDER, SERVER_MODES, cacheModeFor, chooseServer, describeServer, openRouterBody } from './advisor-select.js'
 
 export const name = '@local/dsh-advisor'
 export const inject = []
@@ -418,7 +418,7 @@ export async function runOnce(sessionId, options = {}) {
 
   const play = Boolean(opt.play)
   const mode = SERVER_MODES.includes(record.serverMode) ? record.serverMode : 'auto'
-  const ranking = await fetchRanking(opt.origin || 'http://127.0.0.1:1', play ? 'with' : 'none', fetchImpl)
+  const ranking = await fetchRanking(opt.origin || 'http://127.0.0.1:1', cacheModeFor(mode, play), fetchImpl)
   const serverChoice = chooseServer({ mode, play, ranked: ranking, previous: record.server || null })
 
   const cost = await chatCostOf(sessionId)

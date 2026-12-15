@@ -2,6 +2,8 @@
  * Replaying these records renders past commands. It never invokes a tool or model.
  */
 import fs from 'node:fs/promises'
+import { realpathSync } from 'node:fs'
+import path from 'node:path'
 import { BRIDGE } from './history-claude.mjs'
 
 const importedId = (uuid, slot) => 'claude-history:' + uuid + ':' + slot
@@ -23,6 +25,9 @@ function textBlocks(content, { toolResult = false } = {}) {
   return blocks
 }
 
+// مقایسهٔ مسیرها با symlink یکی باشد (realpath)؛ بازبینی Gemini
+function samePath(a,b){const canon=p=>{try{return realpathSync(p)}catch{return path.resolve(String(p||''))}};return a===b||canon(a)===canon(b)}
+
 export async function readClaudeTranscript(file, sid, cwd) {
   let text
   try { text = await fs.readFile(file, 'utf8') } catch (error) {
@@ -34,12 +39,12 @@ export async function readClaudeTranscript(file, sid, cwd) {
   let leaf, tail, title, bridgeOwned = false, correctWorkspace = false, titleIsExplicit = false
   for (const line of text.slice(0, end + 1).split('\n')) {
     if (!line.trim()) continue
-    const item = JSON.parse(line)
+    let item; try { item = JSON.parse(line) } catch { continue } // یک خطِ خراب کلِ خواندن را نمی‌شکند
     if (item.dshBridge?.kind === BRIDGE) bridgeOwned = true
     if (item.sessionId && item.sessionId !== sid && roles.has(item.type)) {
       // Claude-native forks can contain a prefix with their parent's sessionId.
       // Retain its ancestry for display. The file must also identify its own cwd/session.
-    } else if (roles.has(item.type) && item.sessionId === sid && item.cwd === cwd) correctWorkspace = true
+    } else if (roles.has(item.type) && item.sessionId === sid && samePath(item.cwd, cwd)) correctWorkspace = true
     if (item.type === 'custom-title' && item.customTitle) { title = item.customTitle; titleIsExplicit = true }
     if (!titleIsExplicit && item.type === 'ai-title' && item.aiTitle) title = item.aiTitle
     if (!item.uuid || item.isSidechain) continue
@@ -56,7 +61,7 @@ export async function readClaudeTranscript(file, sid, cwd) {
   branch.reverse()
   // Claude's requested model can include a provider preset that the model in
   // the API response omits. Use the native record from this conversation.
-  const native = branch.findLast(row => row.type === 'assistant' && row.sessionId === sid && row.cwd === cwd &&
+  const native = branch.findLast(row => row.type === 'assistant' && row.sessionId === sid && samePath(row.cwd, cwd) &&
     !row.dshSource && !row.isApiErrorMessage && typeof row.requestedModel === 'string' && row.requestedModel)
   let selection
   if (native) {

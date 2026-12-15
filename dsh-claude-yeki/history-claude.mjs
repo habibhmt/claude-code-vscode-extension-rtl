@@ -125,7 +125,8 @@ export async function publishDsh({sessionId,cwd,title,events,claudeHome,origin='
       else before=await fs.readFile(file,'utf8');
     }catch(e){if(e.code!=='ENOENT')throw e;}
     if(before && !before.endsWith('\n'))throw new Error('Partial transcript line; publish deferred');
-    const prior=cached || before.split('\n').filter(Boolean).map(l=>JSON.parse(l));
+    const parseRows=(text)=>{const out=[];for(const l of text.split('\n')){if(!l.trim())continue;try{out.push(JSON.parse(l))}catch{/* یک خطِ خرابِ transcript همگام‌سازی را نمی‌شکند */}}return out};
+    const prior=cached || parseRows(before);
     const messages=prior.filter(r=>r.type==='user'||r.type==='assistant'),tail=messages.at(-1)?.uuid??null;
     const native=prior.length && prior[0].dshBridge?.kind!==BRIDGE || messages.some(r=>r.dshBridge?.kind!==BRIDGE);
     if(native && !link)throw new Error('Native-owned transcript: explicit link required');
@@ -148,7 +149,9 @@ export async function publishDsh({sessionId,cwd,title,events,claudeHome,origin='
       const stat=await handle.stat();if(stat.size!==Buffer.byteLength(before))throw new Error('Transcript changed during publish');
       const appended=[...head,...fresh].map(r=>JSON.stringify(r)).join('\n')+'\n';
       await handle.writeFile(appended);await handle.sync();
-      const after=await handle.stat();readCache.set(file,{size:after.size,mtimeMs:after.mtimeMs,ctimeMs:after.ctimeMs,ino:after.ino,text:before+appended,rows:[...prior,...head,...fresh]});
+      const after=await handle.stat();readCache.delete(file);readCache.set(file,{size:after.size,mtimeMs:after.mtimeMs,ctimeMs:after.ctimeMs,ino:after.ino,text:before+appended,rows:[...prior,...head,...fresh]});
+      // سقفِ کش: متنِ کلِ چند چتِ بزرگ در RAM نماند (بازبینی Gemini)
+      while(readCache.size>8)readCache.delete(readCache.keys().next().value);
     } finally {await handle.close();}
     return{file,added:fresh.length,sessionId:sid,tailUuid:parent};
   } finally {await lock.handle.close();try{const owner=JSON.parse(await fs.readFile(`${file}.dsh-bridge.lock`,'utf8'));if(owner.token===lock.token)await fs.unlink(`${file}.dsh-bridge.lock`);}catch(e){if(e.code!=='ENOENT')throw e;}}

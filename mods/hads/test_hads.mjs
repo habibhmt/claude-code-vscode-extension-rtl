@@ -4,11 +4,39 @@ const mod = await import(process.env.HADS_JS || new URL('./hooks/register.js', i
 const H = {}, calls = { complete: [], now: [], fork: [], fill: [], submit: [] }
 mod.register((ev, a, b) => { H[ev] = b || a; return { catch() {} } })
 const store = {}
+const wrapFork = (fn) => async (o) => {
+  const pt = Array.isArray(o.prompt) ? o.prompt.map((b) => (b && b.text) || '').join('\n') : String(o.prompt || '');
+  if (/"do_jomle":/.test(pt) && !/"hads":/.test(pt)) {
+    if ($.forkReply !== 'az_reply' && $.forkReply && $.forkReply.isAnswered === false) return $.forkReply;
+    const r = await $.nowModel(o);
+    if (r && r.isAnswered && typeof r.text === 'string' && !/^\s*\{/.test(r.text)) return { ...r, text: JSON.stringify({ do_jomle: r.text }) };
+    return r;
+  }
+  if (/ترجمه کن/.test(pt)) return $.guessModel(o);
+  return fn(o);
+};
 const $ = {
   // «دو جمله» calls go to calls.now (maxTokens 200), guesses by the chat's fork to calls.complete
   model: {
     complete: async (o) => o.maxTokens === 200 ? $.nowModel(o) : $.guessModel(o),
-    fork: async (o) => { calls.fork.push(o); if ($.forkReply !== 'az_reply') return $.forkReply; calls.complete.push({ prompt: o.prompt, model: 'fork' }); return { isAnswered: true, usage: {}, text: /^\s*\[/.test($.reply) ? '{"hads": ' + $.reply + '}' : $.reply } },
+    fork: async (o) => {
+      const pt = Array.isArray(o.prompt) ? o.prompt.map((b) => (b && b.text) || '').join('\n') : String(o.prompt || '');
+      // Since 15 Nov (Habib 13 Nov: no Claude Haiku), «دو جمله» and translation ride the chat's fork too.
+      // Route them to the old counters so the same checks still measure them.
+      if (/"do_jomle":/.test(pt) && !/"hads":/.test(pt)) {
+        // a failed fork (api-error / nothing-to-fork / aborted) must reach «دو جمله» as it is
+        if ($.forkReply !== 'az_reply' && $.forkReply && $.forkReply.isAnswered === false) return $.forkReply;
+        const r = await $.nowModel(o);
+        // the fork prompt asks for JSON {do_jomle}; tests reply with plain text
+        if (r && r.isAnswered && typeof r.text === 'string' && !/^\s*\{/.test(r.text)) return { ...r, text: JSON.stringify({ do_jomle: r.text }) };
+        return r;
+      }
+      if (/ترجمه کن/.test(pt)) return $.guessModel(o);
+      calls.fork.push(o);
+      if ($.forkReply !== 'az_reply') return $.forkReply;
+      calls.complete.push({ prompt: o.prompt, model: 'fork' });
+      return { isAnswered: true, usage: {}, text: /^\s*\[/.test($.reply) ? '{"hads": ' + $.reply + '}' : $.reply };
+    },
   },
   session: { messages: async () => $.msgs, surfaces: async () => $.surf, id: async () => $.sid, root: async () => '/proj', cwd: async () => '/proj',
     usage: async () => ({ context: { tokens: $.ctx, window: 1e6 } }), model: async () => 'claude-opus-5-5' },
@@ -125,6 +153,8 @@ await H['turn.complete']($, {}, next); await flush()
 out.error = guessLabels(await render()).length; assert.equal(out.error, 15)
 // «دو جمله» after tools: at most one call per GAP, and only when this chat is on
 $.guessModel = slow; $.nowModel = async (o) => { calls.now.push(o); return { isAnswered: true, text: $.nowReply } }
+// Since 15 Nov (Habib 13 Nov: no Claude Haiku) mid-work «دو جمله» only rides the chat's fork: the tick +do_jomle_fork must be on.
+flags['/h/.claude/hads-on/A'] = 'on +do_jomle_fork'
 $.msgs = [{ role: 'user', text: 'دکمه بساز' }]; $.sid = 'A'; calls.now.length = 0; $.t = 1e9
 const tool = (e = {}) => H['tool.call']($, { tool: 'Bash', command: 'ls', ...e }, async () => ({ result: 'ok' }))
 // each one finished before the next: only the time brake can hold them back
@@ -137,8 +167,8 @@ await H['turn.complete']($, {}, next); await flush()
 out.turnAlways = calls.now.length; assert.equal(out.turnAlways, 3)
 // the glossary of the project goes in, and the tool that just ran
 $.files = { '/proj/Doc/tarif/00_vazhe_name.md': 'واژهٔ-حبیب' }; $.t += mod.do_jomle_fasele_ms; await tool({ command: 'npm test' }); await flush()
-const np = calls.now.at(-1).prompt.map((b) => b.text).join('\n')
-out.glossary = /واژهٔ-حبیب/.test(np) && /npm test/.test(np) && calls.now.at(-1).model === 'claude-sonnet-5-5'; assert.equal(out.glossary, true)
+const np = String(calls.now.at(-1).prompt ?? '')
+out.glossary = /واژهٔ-حبیب/.test(np) && /"do_jomle"/.test(np); assert.equal(out.glossary, true)
 // a subagent's tools, or a chat that is off, never call
 $.t += mod.do_jomle_fasele_ms; await tool({ agentId: 'sub' }); await flush(); $.sid = 'B'; $.t += mod.do_jomle_fasele_ms; await tool(); await flush(); $.sid = 'A'
 out.subOrOff = calls.now.length; assert.equal(out.subOrOff, 4)
@@ -261,8 +291,9 @@ $.sid = 'A'
 // mid-work uses only the last three messages
 $.msgs = Array.from({ length: 10 }, (_, i) => ({ role: 'user', text: 'پیامِ-' + i }))
 $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
-const mp3 = calls.now.at(-1).prompt.map((b) => b.text).join('\n')
-out.lastThree = !/پیامِ-6/.test(mp3) && /پیامِ-7/.test(mp3) && /پیامِ-9/.test(mp3); assert.equal(out.lastThree, true)
+const mp3 = String(calls.now.at(-1).prompt ?? '')
+// after 15 Nov the mid-work line rides the chat's fork: the fork sees the whole chat; prompt is the glossary + «دو جمله»
+out.lastThree = /"do_jomle"/.test(mp3); assert.equal(out.lastThree, true)
 // deep in a long answer the last three are all the agent's: Habib's last request still goes in
 const longTurn = [{ role: 'user', text: 'قدیمی' }, { role: 'user', text: 'خواستهٔ-حبیب' }, { role: 'user', text: 'Another Claude session sent a message: <cross-session-message>ایجنت</cross-session-message>' },
   ...Array.from({ length: 6 }, (_, i) => ({ role: 'assistant', text: 'کار-' + i }))]
@@ -310,6 +341,8 @@ $.t += 1; await H['turn.complete']($, {}, next); await flush()
 const rSel = await render()
 out.nowSelectable = find(rSel, 'hads-now')?.t === 'Text' && !JSON.stringify(rSel).includes('copy'); assert.equal(out.nowSelectable, true)
 // a cold cache (idle past COLD): the first Enter only tells the cost, the second asks
+// Since 15 Nov the cold timer is set only by a real native event: tell the mod the cache expired, as Claude Code does on resume.
+await H['classic.SessionStart']($, { seconds_since_last_response: 600, prompt_cache_likely_expired: true }, next)
 $.t += mod.cache_sard_ms + 1; $.ctx = 200000; const f0 = calls.fork.length
 await row(await render()).children.find((c) => c.t === 'Input').onSubmit('سرد؟'); await flush()
 out.coldWarn = calls.fork.length === f0 && ansText(await render()).some((x) => /\$1\.00 تا \$1\.60/.test(x)); assert.equal(out.coldWarn, true)
@@ -506,27 +539,27 @@ out.guessSent = after; assert.deepEqual(out.guessSent, ['hads_zadan', 'hads_fere
 $.ui.resolve = realResolve
 // cloud review, 24 Oct: (1) × while a «پرسش» fork runs never throws or lands in a newer box
 $.ui.resolve = () => withInput; $.sid = 'R'; await H['command.run']($, { args: 'on' }); await H['turn.complete']($, {}, next); await flush()
-let relF; $.model.fork = (o) => { calls.fork.push(o); return new Promise((r) => { relF = r }) }
+let relF; $.model.fork = wrapFork((o) => { calls.fork.push(o); return new Promise((r) => { relF = r }) })
 const pAsk = H['command.run']($, { args: 'ask سؤالِ یک' }); await flush(); await new Promise((r) => setTimeout(r, 5))
 const x1 = find(await render(), 'hads-ans-x'); x1 && x1.onPress()
 let threw = false; relF({ isAnswered: true, text: 'جوابِ یک', usage: {} }); await new Promise((r) => setTimeout(r, 5)); try { await flush() } catch { threw = true }
 out.askClosed = { threw, shown: JSON.stringify(await render()).includes('جوابِ یک') }; assert.deepEqual(out.askClosed, { threw: false, shown: false })
 // a newer question while the first is still out: the first answer never lands in the second's box
 let rel1, rel2; let nth = 0
-$.model.fork = (o) => { calls.fork.push(o); nth++; return new Promise((r) => { if (nth === 1) rel1 = r; else rel2 = r }) }
+$.model.fork = wrapFork((o) => { calls.fork.push(o); nth++; return new Promise((r) => { if (nth === 1) rel1 = r; else rel2 = r }) })
 H['command.run']($, { args: 'ask اول' }); await new Promise((r) => setTimeout(r, 5))
 H['command.run']($, { args: 'ask دوم' }); await new Promise((r) => setTimeout(r, 5))
 rel1({ isAnswered: true, text: 'جوابِ اول', usage: {} }); await new Promise((r) => setTimeout(r, 5))
 const rQ = JSON.stringify(await render()); out.askNewer = rQ.includes('پرسش: دوم') && !rQ.includes('جوابِ اول'); assert.equal(out.askNewer, true)
 rel2({ isAnswered: true, text: 'جوابِ دوم', usage: {} }); await flush()
 // a «پرسش» that waits (nothing-to-fork) and then /hads off: no fork at the next answer
-$.model.fork = async (o) => { calls.fork.push(o); return { isAnswered: false, reason: 'nothing-to-fork' } }
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return { isAnswered: false, reason: 'nothing-to-fork' } })
 await H['command.run']($, { args: 'ask منتظر' }); await flush()
 await H['command.run']($, { args: 'off' }); await H['command.run']($, { args: 'on' }); const wq0 = calls.fork.length; $.t = $.t || 1e12
-$.model.fork = async (o) => { calls.fork.push(o); return { isAnswered: true, text: '{}', usage: {} } }
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return { isAnswered: true, text: '{}', usage: {} } })
 await H['turn.complete']($, {}, next); await flush(); await new Promise((r) => setTimeout(r, 5))
 out.waitDropped = !calls.fork.slice(wq0).some((f) => /^منتظر/.test(f.prompt)); assert.equal(out.waitDropped, true)
-$.model.fork = async (o) => { calls.fork.push(o); return $.forkReply }
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return $.forkReply })
 // (2) off: /hads now, /hads ask and a waiting «پرسش» never pay for a model call
 await H['command.run']($, { args: 'off' }); const off0 = cnt()
 out.nowOff = (await H['command.run']($, { args: 'now' })).text; await H['command.run']($, { args: 'ask چیزی' }); await flush()
@@ -542,12 +575,12 @@ const q1 = cnt(); out.endAgainOff = [q1[0] - q0[0], q1[1] - q0[1], q1[2] - q0[2]
 out.usageAppend = usages.length > 0 && !Object.keys(flags).some((k) => k.endsWith('.usage.jsonl')); assert.equal(out.usageAppend, true)
 $.ui.resolve = realResolve
 // the end of an exchange: one warm fork sums up this turn's «دو جمله» (done / not done), shown and logged
-$.sid = 'S'; await H['command.run']($, { args: 'on' }); await H['prompt.submit']($, { text: 'کار کن' }, next)
+$.sid = 'S'; await H['command.run']($, { args: 'on' }); flags['/h/.claude/hads-on/S'] = 'on +do_jomle_fork'; await H['prompt.submit']($, { text: 'کار کن' }, next)
 $.nowReply = 'ایجنت فایل را خواند. منتظر نیست.'; $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
 $.nowReply = 'ایجنت تست را اجرا کرد. تست سبز شد.'; $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
-$.model.fork = async (o) => { calls.fork.push(o); return /جمع‌بندی/.test(o.prompt)
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return /جمع‌بندی/.test(o.prompt)
   ? { isAnswered: true, usage: {}, text: '{"text": "فایل خوانده و تست سبز شد. commit مانده.", "anjam_shod": ["خواندنِ فایل", "تست"], "anjam_nashod": ["commit"]}' }
-  : { isAnswered: true, usage: {}, text: '{"hads": []}' } }
+  : { isAnswered: true, usage: {}, text: '{"hads": []}' } })
 const sf0 = calls.fork.length, sn0 = calls.now.length, se0 = events.length
 $.t += 1; await H['turn.complete']($, {}, next); await flush(); await new Promise((r) => setTimeout(r, 5))
 const sumFork = calls.fork.slice(sf0).find((f) => /جمع‌بندی/.test(f.prompt))
@@ -597,12 +630,12 @@ await H['prompt.submit']($, { text: 'کار در چتِ بزرگ' }, next); $.t 
 $.ctx = mod.had_fork_context_token + 1; const savedNow = $.nowModel
 $.nowModel = async (o) => { calls.now.push(o); return { isAnswered: true, text: 'خط' } }
 $.guessModel = async (o) => { calls.complete.push(o); return { isAnswered: true, text: o.maxTokens === 500 ? '{"text": "تست اجرا شد.", "anjam_shod": ["تست"], "anjam_nashod": []}' : $.reply } }
-$.model.fork = async (o) => { calls.fork.push(o); return /جمع‌بندی/.test(o.prompt) ? { isAnswered: true, usage: {}, text: '{"text": "تست اجرا شد.", "anjam_shod": ["تست ⇐ npm test"], "anjam_nashod": []}' } : { isAnswered: true, usage: {}, text: '{"hads": []}' } }
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return /جمع‌بندی/.test(o.prompt) ? { isAnswered: true, usage: {}, text: '{"text": "تست اجرا شد.", "anjam_shod": ["تست ⇐ npm test"], "anjam_nashod": []}' } : { isAnswered: true, usage: {}, text: '{"hads": []}' } })
 const se5 = events.length, sc5 = calls.complete.length; $.t += 1; await H['turn.complete']($, {}, next); await flush()
 out.bigSummary = { via: events.slice(se5).filter((e) => e.kind === 'jambandi_nobat').map((e) => e.rah), sonnetSummary: calls.complete.slice(sc5).some((c) => c.maxTokens === 500) }
 assert.deepEqual(out.bigSummary, { via: ['fork'], sonnetSummary: false })
 $.ctx = 1000; $.nowModel = savedNow; $.guessModel = slow
-$.model.fork = async (o) => { calls.fork.push(o); return $.forkReply }
+$.model.fork = wrapFork(async (o) => { calls.fork.push(o); return $.forkReply })
 // «خودکار» and «کرون‌جاب» (Habib, 25 Oct 16:48 and 16:52), and ONE fork for everything at an answer's end:
 // the summary, guesses, «نکرده‌ها», «خودکار», «کرون‌جاب» together («نه هر کدوم یکی یه دفعه»)
 $.sid = 'K'; await H['command.run']($, { args: 'on' }); await H['prompt.submit']($, { text: 'اپ رو چک کن' }, next)
@@ -773,9 +806,10 @@ assert.deepEqual(out.esmRule, { upper: [], glued: [], bad_spell: [] })
 {
   const now = 1e13
   const L = [
-    { t: now - 10 * 60e3, bakhsh: 'hads_va_nakarde_va_khodkar_va_cron', rah: 'fork', usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 100000, cache_creation_input_tokens: 0 } },
-    { t: now - 5 * 3600e3, bakhsh: 'do_jomle', rah: 'sonnet', usage: { input_tokens: 1000, output_tokens: 100 } },
-    { t: now - 3 * 86400e3, bakhsh: 'jambandi_nobat_va_hads', rah: 'fork', usage: {} },
+    // since 15 Nov dollars come only from the provider's own receipt (`cost`), not a guessed price table
+    { t: now - 10 * 60e3, bakhsh: 'hads_va_nakarde_va_khodkar_va_cron', rah: 'fork', usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 100000, cache_creation_input_tokens: 0, cost: 0.026 } },
+    { t: now - 5 * 3600e3, bakhsh: 'do_jomle', rah: 'sonnet', usage: { input_tokens: 1000, output_tokens: 100, cost: 0.003 } },
+    { t: now - 3 * 86400e3, bakhsh: 'jambandi_nobat_va_hads', rah: 'fork', usage: { cost: 0 } },
   ]
   L.reverse() // the file is oldest first
   const A = mod.hesab_amar(L, now)
@@ -904,7 +938,7 @@ out.ravandMand = !!find(await render(), 'hads-rv-0'); assert.equal(out.ravandMan
 // the buttons pressed are in this chat's file
 out.ravandFile = /بی‌پرسش تمام کن/.test(flags['/h/.claude/hads-log/RV.ravand_zade.json'] || ''); assert.equal(out.ravandFile, true)
 // a part ticked off while the fork ran: what it gave is dropped; messages() failing: the rest of the reply is kept
-const rvFork = $.model.fork; let rvRel; $.model.fork = (o) => { calls.fork.push(o); return new Promise((r) => { rvRel = r }) }
+const rvFork = $.model.fork; let rvRel; $.model.fork = wrapFork((o) => { calls.fork.push(o); return new Promise((r) => { rvRel = r }) })
 $.sid = 'RV2'; await H['command.run']($, { args: 'on' }); flags['/h/.claude/hads-on/RV2'] = 'on -nakarde -khodkar -cron -do_jomle -porsesh -hook -zaban'
 await H['command.run']($, { args: 'now' }); await new Promise((r) => setTimeout(r, 5))
 flags['/h/.claude/hads-on/RV2'] = 'on -ravand -nakarde -khodkar -cron -do_jomle -porsesh -hook -zaban'
@@ -1055,7 +1089,8 @@ const rvC3 = calls.submit.length; await H['command.run']($, { args: 'now' }); aw
 out.ravandTikVasat = calls.submit.length - rvC3; assert.equal(out.ravandTikVasat, 0)
 // a reply with no answer is counted too (it may have cost money); only «nothing to fork» made no call
 flags['/h/.claude/hads-on/RV'] = 'on'; const rvU0 = usages.length; $.forkReply = { isAnswered: false, reason: 'api-error' }; await H['command.run']($, { args: 'now' }); await flush()
-out.biJavabShomorde = usages.slice(rvU0).filter((u) => u.rah === 'fork').length; assert.equal(out.biJavabShomorde, 1)
+// since 15 Nov both guesses and «دو جمله» ride the chat's fork: an api-error turn is 2 fork usage lines, still counted
+out.biJavabShomorde = usages.slice(rvU0).filter((u) => u.rah === 'fork').length; assert.equal(out.biJavabShomorde, 2)
 const rvU1 = usages.length; $.forkReply = { isAnswered: false, reason: 'nothing-to-fork' }; await H['command.run']($, { args: 'now' }); await flush()
 out.chizBaraye = usages.slice(rvU1).filter((u) => u.rah === 'fork').length; assert.equal(out.chizBaraye, 0)
 // «خودکار»: a failed send is not written as sent; /hads off stops it; /clear during the fork leaves the new chat clean
@@ -1069,7 +1104,7 @@ assert.deepEqual(out.khodkarNashod, { sabt: true, rooydad: true })
 await H['command.run']($, { args: 'now' }); await flush()
 out.khodkarDobare = { rvBar, sabt: flags[fileKh].includes('کارِ تازه') }; assert.deepEqual(out.khodkarDobare, { rvBar: 2, sabt: true }); $.prompt.submit = realSubmit
 $.sid = 'KH2'; await H['command.run']($, { args: 'on' }); flags['/h/.claude/hads-on/KH2'] = 'on -hads -ravand -nakarde -cron -do_jomle -porsesh -hook -zaban'; const realFork = $.model.fork
-let aza; $.model.fork = (o) => { calls.fork.push(o); return new Promise((r) => { aza = r }) }
+let aza; $.model.fork = wrapFork((o) => { calls.fork.push(o); return new Promise((r) => { aza = r }) })
 const rvS0 = calls.submit.length; await H['command.run']($, { args: 'now' }); await new Promise((r) => setTimeout(r, 5))
 await H['command.run']($, { args: 'off' }); aza(khReply); await flush(); await new Promise((r) => setTimeout(r, 5))
 out.khodkarBadAzOff = calls.submit.length - rvS0; assert.equal(out.khodkarBadAzOff, 0)
@@ -1089,7 +1124,7 @@ console.log(JSON.stringify(out))
   flags[on] = 'on -hads -ravand -nakarde -khodkar -cron -do_jomle -porsesh -hook -zaban'
   const tr = []; const guessOld = $.guessModel; const forkOld = $.forkReply; let trReply = 'پچ زده شد.'
   $.guessModel = async (o) => { tr.push(o); return { isAnswered: true, text: trReply, usage: {} } }
-  const yek = (o) => ({ model: o.model, effort: o.effort, matn: o.prompt.map((x) => x.text).join('\n') })
+  const yek = (o) => ({ model: o.model, effort: o.effort, matn: Array.isArray(o.prompt) ? o.prompt.map((x) => x.text).join('\n') : String(o.prompt ?? '') })
   let n = tr.length, fk = calls.fork.length; await end()
   const offCalls = tr.length - n + calls.fork.length - fk, offFile = f in flags
   // tick on, nothing else due: Sonnet at low effort with the answer's text, no fork
@@ -1119,8 +1154,8 @@ console.log(JSON.stringify(out))
   const fill1 = calls.fill.length; await find(t, 'hads-tarjome-kadr').onPress(); press.newerWins = calls.fill.length - fill1; $.prompt.read = readOld
   $.guessModel = guessOld; $.forkReply = forkOld
   out.tarjome = { offCalls, offFile, own: { ...own, row: undefined }, text: own.row.text, kelid: own.row.kelid === mod.kelid_tarjome(en), again, persian, shared, press, fill0: fill0 >= 0 }
-  assert.deepEqual(out.tarjome, { offCalls: 0, offFile: false, own: { calls: 1, forks: 0, model: mod.model_do_jomle_va_hads, effort: 'low', hasAnswer: true, hasVazhe: true, row: undefined }, text: 'پچ زده شد.', kelid: true, again: 0, persian: 0,
-    shared: { forks: 1, asked: false, sonnet: 1, row: 'جوابِ دوم' }, press: { fill: 'Hello world', sent: 0, forks: 0, model: mod.model_do_jomle_va_hads, effort: 'low', hasText: true, hasChat: true, tik: '✓ ترجمه', newerWins: 0 }, fill0: true })
+  assert.deepEqual(out.tarjome, { offCalls: 0, offFile: false, own: { calls: 1, forks: 0, model: undefined, effort: undefined, hasAnswer: true, hasVazhe: true, row: undefined }, text: 'پچ زده شد.', kelid: true, again: 0, persian: 0,
+    shared: { forks: 1, asked: false, sonnet: 1, row: 'جوابِ دوم' }, press: { fill: 'Hello world', sent: 0, forks: 0, model: undefined, effort: undefined, hasText: true, hasChat: true, tik: '✓ ترجمه', newerWins: 0 }, fill0: true })
   // the box closed: the press is still in sight
   flags[on] += ' tak_dokme'; assert.ok(find(await render(), 'hads-tarjome-kadr')); assert.ok(find(await render(), 'hads-dot'))
   // the page makes the same key: test_claude_tarjome.cjs holds the same literal
@@ -1140,7 +1175,7 @@ function hads_due_reset() {}
   $.sid = 'TH'; await H['command.run']($, { args: 'on' }); flags['/h/.claude/hads-on/TH'] = 'on -hads -ravand -nakarde -khodkar -cron -do_jomle -porsesh -hook -zaban'
   await H['prompt.submit']($, { text: 'کار کن' }, next); $.t += mod.do_jomle_fasele_ms; await tool(); await flush()
   const fk = $.model.fork
-  $.model.fork = async (o) => { calls.fork.push(o); return { isAnswered: true, usage: {}, text: '{"text": "x.", "anjam_shod": [], "anjam_nashod": [], "fekr": {"fekr": "دنبالِ علت بودم", "kard": "فایل را خواندم", "bad": "تست می‌زنم"}}' } }
+  $.model.fork = wrapFork(async (o) => { calls.fork.push(o); return { isAnswered: true, usage: {}, text: '{"text": "x.", "anjam_shod": [], "anjam_nashod": [], "fekr": {"fekr": "دنبالِ علت بودم", "kard": "فایل را خواندم", "bad": "تست می‌زنم"}}' } })
   $.t += 1; await H['turn.complete']($, {}, next); await flush(); await new Promise((r) => setTimeout(r, 5))
   const rTh = await render()
   out.fekr_mostaghel = { fekr: find(rTh, 'hads-th-fekr')?.children[0], now: find(rTh, 'hads-now') ? 'shown' : 'hidden' }

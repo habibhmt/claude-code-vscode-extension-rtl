@@ -47,6 +47,7 @@ run "ja button" node test_ja_dokme.cjs
 run "claude stamp" node test_claude_stamp.cjs
 run "claude hooks in chat" node test_claude_hooks_in_chat.cjs
 run "claude hads order" node test_claude_hads_tartib.cjs
+run "hads" node mods/hads/test_hads.mjs
 run "claude translation" env NODE_PATH=node_modules node test_claude_tarjome.cjs
 run "claude plugin prompt" node test_claude_plugin_prompt.cjs
 run "claude top wait" env NODE_PATH=node_modules node test_claude_top_wait.cjs

@@ -600,7 +600,7 @@ export function hesab_amar(lines, now) {
     const u = x.usage || {}
     const v = [u.input_tokens ?? u.prompt_tokens ?? null, u.output_tokens ?? u.completion_tokens ?? null, u.cache_creation_input_tokens ?? u.prompt_tokens_details?.cache_write_tokens ?? u.input_tokens_details?.cache_write_tokens ?? null, u.cache_read_input_tokens ?? u.prompt_tokens_details?.cached_tokens ?? u.input_tokens_details?.cached_tokens ?? null]
     const usd = kharj_resid(u)
-    for (const d of dar) { d.kol++; d.usd_unknown = (d.usd_unknown || 0) + (usd === null ? 1 : 0); d.usd_known = (d.usd_known || 0) + (usd ?? 0); d.usd = d.usd_unknown ? null : d.usd_known; for (const k of parts) if (k in d) d[k]++ }
+    for (const d of dar) { d.kol++; d.usd_unknown = (d.usd_unknown || 0) + (usd === null ? 1 : 0); d.usd_known = (d.usd_known || 0) + (usd ?? 0); d.usd = d.usd_unknown ? null : +d.usd_known.toFixed(6); for (const k of parts) if (k in d) d[k]++ }
     out.riz.push({ t: x.t, b: parts, rah: x.rah, model: x.model ?? null, provider: x.provider ?? null, in: v[0], out: v[1], cw: v[2], cr: v[3], usd })
   }
   out.riz = out.riz.slice(-had_tamas_riz).reverse()

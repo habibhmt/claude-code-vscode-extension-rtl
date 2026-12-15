@@ -1012,10 +1012,11 @@
     var G = cards || {};
     GLOSS.G = G;
     GLOSS.got = true;
-    var names = Object.keys(G);
+    var names = Object.keys(G).filter(function (n) { return n; });
     // `_` counts as part of a word so post_buy_gate never lights up inside post_buy_gate_1_s
+    // نامِ متغیر می‌تواند . یا + یا $ داشته باشد؛ باید در RegExp escape شود وگرنه کل واژه‌نامه می‌شکند.
     GLOSS.RE = names.length
-      ? new RegExp('(^|[^A-Za-z0-9_\\u0600-\\u06FF\\u200C])(' + names.sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![A-Za-z0-9_\\u0600-\\u06FF\\u200C])', 'g')
+      ? new RegExp('(^|[^A-Za-z0-9_\\u0600-\\u06FF\\u200C])(' + names.sort(function (a, b) { return b.length - a.length; }).map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-z0-9_\\u0600-\\u06FF\\u200C])', 'g')
       : null;
     if (GLOSS.HL) GLOSS.HL.clear();
     if (GLOSS.HL_PEND) GLOSS.HL_PEND.clear();

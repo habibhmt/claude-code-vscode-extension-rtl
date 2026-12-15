@@ -26,7 +26,7 @@ def az_launchctl():
     return lst, dis
 
 
-def parse(lst, dis):
+def parse(lst, dis, plist_dir=None):
     rows = []
     for line in lst.splitlines()[1:]:
         parts = line.split('\t')
@@ -47,7 +47,8 @@ def parse(lst, dis):
             # شمارندهٔ «تازه/غیرمجاز» را از ۰ به ۵ بردند و زنجیره بی‌سبب قرمز شد).
             rows.append({'label': label, 'pid': '-', 'exit': '-', 'disabled': True,
                          'biplist': not os.path.exists(
-                             os.path.expanduser(f'~/Library/LaunchAgents/{label}.plist'))})
+                             os.path.join(plist_dir, label + '.plist') if plist_dir
+                             else os.path.expanduser(f'~/Library/LaunchAgents/{label}.plist'))})
     return rows
 
 
@@ -87,7 +88,7 @@ def main():
         dis = open(os.path.join(d, 'disabled.txt'), encoding='utf-8').read() if os.path.exists(os.path.join(d, 'disabled.txt')) else ''
     else:
         lst, dis = az_launchctl()
-    rows = parse(lst, dis)
+    rows = parse(lst, dis, os.path.join(d, 'plists') if dry else None)
     mz = mojaz()
     off = [r['label'] for r in rows if r['disabled'] and r['label'] not in mz
            and not r.get('biplist')]

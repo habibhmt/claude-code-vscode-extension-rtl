@@ -10,7 +10,7 @@
 
 import { spawn } from "node:child_process";
 import { listServers, mcpTools, mcpCall } from "./mcp_pool.mjs";
-import { readFile, writeFile, readdir, stat, access } from "node:fs/promises";
+import { readFile, writeFile, readdir, stat, access, glob as fsGlob } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { constants as FS } from "node:fs";
 
@@ -24,6 +24,7 @@ const CMD_MAX_MS = 7200000;
 // ---------------------------------------------------------------- شل
 
 const OUTCOME_CMDS = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:git\s+(?:diff|grep)|grep|rg|egrep|fgrep|find|diff|test|\[)(?:\s|$)/;
+const HAS_CHAIN = /[;&|\n`]|\$\(/;  // دستورِ مرکب: echo/ls بعدش خطای واقعی را نبلعد
 
 class ShellError extends Error {
   constructor(out) {
@@ -114,7 +115,7 @@ function runCommand({ command, cwd, env, timeout, nothrow }) {
         whole: !truncated,
       });
       // exit 1 از grep/find/diff/test یعنی «پیدا نشد»، نه خطا — مثلِ خودِ Code Mode
-      const isOutcome = code === 1 && OUTCOME_CMDS.test(command);
+      const isOutcome = code === 1 && OUTCOME_CMDS.test(command) && !HAS_CHAIN.test(command);
       if (code !== 0 && !nothrow && !isOutcome) resolvePromise(Promise.reject(new ShellError(out)));
       else resolvePromise(out);
     });
@@ -260,32 +261,15 @@ function buildGlobals() {
     log: logger,
     console: ring,
     glob: async (pattern) => {
-      const slash = pattern.lastIndexOf("/");
-      let dirOnly = slash === -1 ? "." : pattern.slice(0, slash) || "/";
-      // `a/**/*.js`: دایرکتوریِ پایه را ریشهٔ پیش از ** بگیر و ذیلش را بازگشتی بگرد
-      if (dirOnly.includes("**")) dirOnly = dirOnly.split("**")[0].replace(/\/$/, "") || ".";
-      const base = resolve(dirOnly);
-      const leaf = pattern.split("/").pop();
-      const re = new RegExp(
-        "^" + leaf.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$",
-      );
+      // fs.promises.glob خودِ Node (v22) الگو را کامل می‌فهمد: **، * و مسیر میانی.
+      // (پیاده‌سازی دستی قبلی a/**/test/*.mjs را اشتباه به همهٔ *.mjsها زیر a تبدیل می‌کرد.)
       const out = [];
-      const walk = async (dir, depth) => {
-        if (depth > 8 || out.length >= 500) return;
-        let entries;
-        try {
-          entries = await readdir(dir, { withFileTypes: true });
-        } catch {
-          return;
-        }
-        for (const e of entries) {
-          if (e.name.startsWith(".") || e.name === "node_modules") continue;
-          const full = join(dir, e.name);
-          if (e.isDirectory()) await walk(full, depth + 1);
-          else if (re.test(e.name)) out.push(full);
-        }
-      };
-      await walk(base, 0);
+      const cwd = process.cwd();
+      for await (const e of fsGlob(String(pattern), { cwd, withFileTypes: true,
+            exclude: ["**/.git/**", "**/node_modules/**"] })) {
+        if (e.isFile()) out.push(resolve(cwd, e.parentPath || "", e.name));
+        if (out.length >= 500) break;
+      }
       return out;
     },
     grep: async (pattern, path = ".") => {

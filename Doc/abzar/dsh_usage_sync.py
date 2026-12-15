@@ -93,7 +93,7 @@ def _decompress(path):
     return _zstd.decompress(path.read_bytes()).decode('utf-8', 'replace')
 
 
-def sync(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, providers=PROVIDERS, state_path=STATE, now=None):
+def _sync_locked(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, providers=PROVIDERS, state_path=STATE, now=None):
     """ردیف‌های تازهٔ assistant/message را از لاگ‌های DSH به usage اضافه می‌کند."""
     state = {}
     try:
@@ -192,18 +192,34 @@ def sync(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, providers=PROV
         usage = Path(usage)
         usage.parent.mkdir(parents=True, exist_ok=True)
         # همان قفلِ فایلِ gateway (usage.jsonl.lock) تا ردیفِ نصفه/دوباره ساخته نشود
-        with open(str(usage) + '.lock', 'a') as lk:
-            fcntl.flock(lk, fcntl.LOCK_EX)
-            with usage.open('a', encoding='utf-8') as f:
+        lfd = os.open(str(usage) + '.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(lfd, fcntl.LOCK_EX)
+            fd = os.open(str(usage), os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, 'a', encoding='utf-8') as f:
                 for line in out_lines:
                     f.write(line + '\n')
-            fcntl.flock(lk, fcntl.LOCK_UN)
+        finally:
+            fcntl.flock(lfd, fcntl.LOCK_UN)
+            os.close(lfd)
     state_path = Path(state_path)
     state_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = state_path.with_name(state_path.name + '.tmp')
     tmp.write_text(json.dumps({'files': files}, ensure_ascii=False))
     os.replace(tmp, state_path)
     return added
+
+
+def sync(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, providers=PROVIDERS, state_path=STATE, now=None):
+    """قفلِ جدا برای خودِ sync: دو اجرای هم‌زمان state/usage را قاطی نمی‌کنند."""
+    lk = str(Path(state_path)) + '.sync.lock'
+    lfd = os.open(lk, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(lfd, fcntl.LOCK_EX)
+        return _sync_locked(sessions_root, usage, merged, providers, state_path, now)
+    finally:
+        fcntl.flock(lfd, fcntl.LOCK_UN)
+        os.close(lfd)
 
 
 def main():

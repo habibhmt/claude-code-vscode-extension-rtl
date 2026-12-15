@@ -818,12 +818,15 @@ def note(row):
     with LOCK:
         RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
         # قفلِ بین‌پروسه‌ای هم لازم است: dsh_usage_sync.py هم به همین فایل اضافه می‌کند
-        with open(str(USAGE) + '.lock', 'a') as lk:
-            fcntl.flock(lk, fcntl.LOCK_EX)
+        lfd = os.open(str(USAGE) + '.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(lfd, fcntl.LOCK_EX)
             fd = os.open(USAGE, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
             with os.fdopen(fd, 'a', encoding='utf8') as f:
                 f.write(json.dumps(row, ensure_ascii=False) + '\n')
-            fcntl.flock(lk, fcntl.LOCK_UN)
+        finally:
+            fcntl.flock(lfd, fcntl.LOCK_UN)
+            os.close(lfd)
 
 
 def is_timeout(error):

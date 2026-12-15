@@ -211,6 +211,8 @@ def main():
         _, env = w.prepare([])
         sanj('رپر سرآیند را واقعاً در env می‌گذارد',
              'X-App: vscode' in env.get('ANTHROPIC_CUSTOM_HEADERS', ''))
+        sanj('کلیدِ واقعی در env کلود نیست (دروازه هدر را خودش می‌گذارد)',
+             env.get('ANTHROPIC_AUTH_TOKEN') != 'k' and all(v != 'k' for v in env.values()))
     finally:
         w.ensure_gateway, w.seed_discovery_cache, w.read_key = asl_ha
         os.environ.pop('__CFBundleIdentifier', None)

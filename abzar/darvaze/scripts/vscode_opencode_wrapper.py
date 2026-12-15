@@ -386,7 +386,9 @@ def prepare(argv):
     # Claude Code only keeps ids that start with `claude-`, which is exactly
     # what the gateway above publishes.
     env['CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY'] = '1'
-    env['ANTHROPIC_AUTH_TOKEN'] = read_key()
+    # کلیدِ واقعی نباید در محیطِ claude (و Bashِ آن) باشد: دروازه هدرِ authorization را
+    # حذف و با کلیدِ خودش عوض می‌کند. یک توکنِ ساختگی فقط برای این‌که CLI خود را واردشده بداند.
+    env['ANTHROPIC_AUTH_TOKEN'] = 'darvaze-mahali'
     # Every alias is pinned to DeepSeek. Leaving the Haiku alias empty made the
     # CLI fall back to its built-in `claude-haiku-5-5`, which OpenCode *does*
     # serve — so background and IDE-inherited calls were billed at Claude rates

@@ -5,8 +5,8 @@
 # The reset button is NEVER clicked by this or any script. After telling once, it removes its own LaunchAgent.
 #   HAD=95 · HOSHDAR_AZMUN=<percent> ⇐ skip the browser and pretend the page said that (tests)
 INJA=${0:A:h}; REPO=${INJA:h}; HAD=${HAD:-95}; LOG=$INJA/hoshdar-saghf.log
-A203=/Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar
-NODE=/Users/habib/.nvm/versions/node/v22.23.2/bin/node
+A203="${HOSHDAR_A203:-$HOME/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar}"
+NODE="${HOSHDAR_NODE:-$(command -v node)}"
 PLIST=~/Library/LaunchAgents/com.habib.136.hoshdar-saghf.plist
 say() { print -r -- "[$(date '+%F %T')] $1" >> $LOG }
 

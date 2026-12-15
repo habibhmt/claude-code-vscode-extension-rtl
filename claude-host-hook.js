@@ -8,6 +8,8 @@
   try {
     var fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
     var HOME = path.join(os.homedir(), '.claude');
+    // ریشهٔ مخزن ۱۳۶: با CRTL_REPO قابل تغییر است؛ پیش‌فرض زیرِ خانهٔ کاربر، نه نامِ کاربرِ hardcode.
+    var REPO_ROOT = process.env.CRTL_REPO || path.join(os.homedir(), '1-MY-WORK/136th-day-fix-rtl-claude');
 
     // This chat's row in ~/.claude/sessions. Read fresh every time: the remote
     // id is only trusted while it is in the file right now — a stale one would
@@ -644,7 +646,7 @@
     // chat changes. The list and its rules live in abzar/tik_ha.py (one list for VS Code, terminal, WezTerm and DSH);
     // here: ask it, and carry a new chat's own ticks to its launch. The launch itself goes through
     // ~/.claude/claude_abzar_kam.sh, which calls the same file with the chat's name taken out of --settings.
-    var TIK_PY = process.env.CRTL_TIK_PY || '/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/abzar/tik_ha.py';
+    var TIK_PY = process.env.CRTL_TIK_PY || path.join(REPO_ROOT, 'abzar/tik_ha.py');
     var TIK_NESHANE = '__crtl_tik_chat';
     var TIK_BADI = null;    // {kelid, cwd, ta}: the page restarts its new chat; the next fresh launch in cwd is that chat
     var TIK_AKHAR = null;   // {kelid, ta}: the launch that just took a chat's ticks, for its channel when it is born
@@ -808,7 +810,7 @@
     }
 
     function aaPrefs(m, cwd) {
-      var helper = require(process.env.CRTL_AA_MODULE || '/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/dsh-rtl/aa-shared.cjs');
+      var helper = require(process.env.CRTL_AA_MODULE || path.join(REPO_ROOT, 'dsh-rtl/aa-shared.cjs'));
       if (!path.isAbsolute(cwd || '')) throw Error('پوشه معلوم نیست');
       return m.type === 'crtl-aa-save' ? helper.save(os.homedir(), 'prefs', m.scope, cwd, m.sid || '', m.patch, m.unset || []) : helper.view(os.homedir(), 'prefs', cwd, m.sid || '');
     }
@@ -818,7 +820,7 @@
      * A tick writes claude-api/model-filter.json; the picker reads that file on every
      * rebuild, so the menu changes without touching the extension bundle.
      */
-    var PRV_ROOT = '/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/abzar/darvaze';
+    var PRV_ROOT = process.env.CRTL_DARVAZE_ROOT || path.join(REPO_ROOT, 'abzar/darvaze');
 
     // The tree and the file writing live in a module so they can be tested
     // without VS Code; this function is only the transport.
@@ -1367,7 +1369,7 @@
 // Independent of Aa: observe only the transcript registered by this webview.
 try {
   if (!process.env.CRTL_HOST_TEST) {
-    var historyHost = require('/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/dsh-claude-yeki/history-host.cjs');
+    var historyHost = require(process.env.CRTL_HISTORY_HOST || path.join(REPO_ROOT, 'dsh-claude-yeki/history-host.cjs'));
     globalThis.__crtlHistoryLaunch = historyHost.launch;
     globalThis.__crtlHistoryWatchChannel = historyHost.watchToolChannel;
     historyHost.install(require('vscode'));

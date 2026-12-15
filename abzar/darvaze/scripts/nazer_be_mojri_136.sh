@@ -28,7 +28,7 @@ if ! curl -sS --max-time 5 "$GATEWAY/v1/models" >/dev/null 2>&1; then
   echo "❌ دروازهٔ $GATEWAY جواب نمی‌دهد"; exit 1
 fi
 
-out=$(cd /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude && env -u CLAUDE_CODE_CHILD_SESSION perl -e 'alarm 220; exec @ARGV' "$C" -p \
+out=$(cd "${NAZER_REPO:-$HOME/1-MY-WORK/136th-day-fix-rtl-claude}" && env -u CLAUDE_CODE_CHILD_SESSION perl -e 'alarm 220; exec @ARGV' "$C" -p \
   --no-session-persistence --output-format stream-json --verbose \
   --model "$OC_MODEL" --name "ناظر-۱۳۶-پیام‌رسان (خودکار)" \
   --allowedTools SendMessage --permission-mode bypassPermissions --setting-sources "" \

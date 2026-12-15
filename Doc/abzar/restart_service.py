@@ -10,7 +10,7 @@ launchctl «disabled» باشد با bootout/bootstrap هم بالا نمی‌آ
   python3 Doc/abzar/restart_service.py --dry-run          # پیش‌فرض: فقط نشان بده
   python3 Doc/abzar/restart_service.py --live             # واقعی، جدا از سشن
   python3 Doc/abzar/restart_service.py --label com.habib.opencode-usage --live
-کدِ خروج: ۰ سالم · ۱ سرویس بالا نیامد/سلامت رد شد · ۲ خطای استفاده
+کدِ خروج: ۰ سالم · ۱ سرویس بالا نیامد/سلامت رد شد/نتیجه نامعلوم (timeout) · ۲ خطای استفاده
 """
 import json
 import os
@@ -111,8 +111,8 @@ def main():
         try:
             return child.wait(timeout=90)      # کدِ خروجِ واقعی؛ اگر بیشتر طول کشید، ۰
         except subprocess.TimeoutExpired:
-            print('هنوز در حالِ اجراست؛ نتیجه در همان لاگ')
-            return 0
+            print('هنوز در حالِ اجراست؛ نتیجه در همان لاگ — نامعلوم، نه موفق')
+            return 1
 
     if not os.path.exists(plist_of(label)):
         print('❌ پلیست نیست:', plist_of(label))

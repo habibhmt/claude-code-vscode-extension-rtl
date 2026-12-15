@@ -75,7 +75,7 @@ assert.deepEqual(out.jalali, ['1405/1/1', '1403/12/30'])
 // 2. the script's own python block on a copy of the installed extension.js
 // no VS Code here (CI, Cursor or Windsurf only): skip the patch part, never crash
 const extRoot = path.join(os.homedir(), '.vscode/extensions')
-const exts = fs.existsSync(extRoot) ? fs.readdirSync(extRoot).filter((d) => d.startsWith('anthropic.claude-code-')).sort() : []
+const exts = fs.existsSync(extRoot) ? fs.readdirSync(extRoot).filter((d) => d.startsWith('anthropic.claude-code-')).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})) : []
 const ext = exts.length && path.join(os.homedir(), '.vscode/extensions', exts.at(-1))
 if (!ext || !fs.existsSync(path.join(ext, 'extension.js.backup'))) {
   console.log(JSON.stringify({ ...out, patch: 'skipped: no installed extension.js.backup' }))

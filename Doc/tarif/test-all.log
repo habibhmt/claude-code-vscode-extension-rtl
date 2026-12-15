@@ -5,45 +5,39 @@ rtl-wezterm: all checks passed
 === chatgpt patch ===
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.982s
+Ran 5 tests in 0.478s
 
 OK
-[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp_bocfdba
-[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzrtx5tk_
-[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzrtx5tk_
-[RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzrtx5tk_
-[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpgnez1do9
-[RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpgnez1do9
+[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp__re7xnb
+[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmprcy38_nx
+[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmprcy38_nx
+[RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmprcy38_nx
+[PATCHED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp52cwshuy
+[RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp52cwshuy
 
 === chatgpt folder patch ===
-...[SKIP folder filter] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp4leai57d: Expected one header-*.js; found 0
+...[SKIP folder filter] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpl_3kk7tt: Expected one header-*.js; found 0
 ..s.......
 ----------------------------------------------------------------------
-Ran 13 tests in 2.343s
+Ran 13 tests in 2.376s
 
 OK (skipped=1)
-[FOLDER FILTER] new: /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpixpnx8mf
-[FOLDER RESTORED new] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpixpnx8mf
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpvuy_bucm
-[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpvuy_bucm
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp0rp9ho6d
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp0rp9ho6d
-[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmp0rp9ho6d
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpenxzfd4l
-[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpenxzfd4l
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmps4jr_rlh
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmps4jr_rlh
-[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmps4jr_rlh
-[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmph8f298hk
+[FOLDER FILTER] new: /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpt_za7_o8
+[FOLDER RESTORED new] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpt_za7_o8
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpwcj62qm5
+[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpwcj62qm5
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzttx5slu
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzttx5slu
+[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpzttx5slu
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpwn4lo1aj
+[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpwn4lo1aj
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpk2si6txv
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpk2si6txv
+[FOLDER RESTORED] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpk2si6txv
+[FOLDER FILTER] /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tmpj9hcywyk
 
 === chatgpt folder filter ===
 {"sameFolderOnly":true,"folderSwitch":true,"multiRoot":true,"searchScoped":true,"siblingPrefixExcluded":true,"remoteHostExcluded":true,"originalDataPreserved":true,"importedClaudeByFolder":true,"leakedChatSabotageDetected":true,"missingChatSabotageDetected":true}
-
-=== chatgpt folder query ===
-SKIP: the VS Code ChatGPT extension is not installed (no webview/assets)
-
-=== chatgpt folder query new ===
-SKIP: no openai.chatgpt extension in ~/.vscode/extensions
 
 === chatgpt history click ===
 {"fastSelectionStaysOpen":true,"closingMenuKeepsChat":true,"localizedMenu":true,"newComposerFallback":true,"noLateReopen":true,"sabotageDetected":true}
@@ -69,6 +63,9 @@ SKIP: no openai.chatgpt extension in ~/.vscode/extensions
 === claude top buttons ===
 {"inHeader":true,"topCount":14,"hads":["h-on","h-off"],"hadsText":["/hads on","/hads off"],"submitted":2,"draftKept":0,"twoLines":"کارایی که میکنی باید با هماهنگی ناظر باشه ها\nسوالاتو گزارش هات رو با اسک یوزر کوسشن بگو","agentLines":2,"compact":"سلام/compact","oldLeft":["⋮⋮","art","rev","clr","btw","rc","fast","aA"],"oldRight":["⋮⋮","reme","comp","use","cont","focus","rew"],"jitterClick":"نمیفهمم اینو به زبون ساده بگو","dragOrder":["ناظر","داستان","اسک","اعتماد"],"dragTyped":"","renamed":true,"savedLabels":["reme","comp","use","cont","art","rev","clr","btw","rc","fast","ن۲","داستان","اسک","اعتماد","قانون","ایجنت","فایده","سؤال","ساده","واژه","جدول","حدس","h-on","h-off"],"rewAfter":["⋮⋮","focus","rew","reme","comp","use","cont"],"formHasJson":false,"seededCount":14,"afterDelete":13,"narrow":{"title":true,"icons":true,"scrolls":true},"notInBanner":true,"rebuilt":13,"fallback":0,"dokme":["comp","btw","ادامه"],"keys":["Tab","Enter"],"tik":["Enter"]}
 
+=== copilot rtl ===
+{"rows":2,"topCount":24,"hads":"/hads on","submitted":0,"secondHasNewline":true}
+
 === ja button ===
 سبز: بالا → ردیفِ بالا · چپ → ستونِ چپ · بی‌جا → جای محلی · پنل aA همان را نشان می‌دهد · «همه → چپ» ذخیره شد
 
@@ -83,6 +80,25 @@ Require stack:
 
 === claude hads order ===
 {"fieldHidden":"none","click":{"presses":["nakarde"],"inputs":0},"pressPrevented":true,"dragFirst":{"sent":"do_jomle hads ravand nakarde khodkar cron porsesh hook","presses":1},"dragAfter":"ravand nakarde khodkar cron hads do_jomle porsesh hook","dragSelf":[0,0],"clickAfter":["nakarde","hook"],"noJump":{"rowsStay":true,"bandStays":true,"grew":true},"noClamp":true,"noGap":true,"turnStays":true,"fitAfterPress":true,"staysAtEnd":true}
+
+=== hads ===
+(node:88148) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/mods/hads/hooks/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"subagentOrAbort":0,"defaultOff":0,"flagA":"on","onlyOneFile":1,"otherChat":0,"aAfterBOff":"on","projectFiles":0,"answer":"حدس برای همین چت روشن شد","model":"fork","buttons":["آزمون‌ها رو اجرا کن","کامیت و پوش کن","⤵","⤵"],"afterClear":"engine","fill":["کامیت و پوش کن"],"submit":0,"afterOff":1,"broken":[],"busy":1,"endNotDropped":2,"max":15,"peerFiltered":true,"append":"نیمه‌نوشته\nt0","headless":0,"error":15,"brake":1,"afterGap":2,"turnAlways":3,"glossary":true,"subOrOff":4,"twoOnly":"اول. دوم!","fileDot":"ایجنت فایل register.js را در v2.10 عوض کرد. بعد تست زد.","maxLen":"300…","untouched":"ok","modelWasCalled":"function","toolSurvives":"ok","oneFork":[1,1,0],"forkRow":{"now":"الف کرد. ب ماند.","guesses":["کارِ یک","کارِ دو"]},"forkPrompt":true,"turnUsage":"fork","between":[[0,1,0],[0,1,0]],"guessesKept":["کارِ یک","کارِ دو"],"forkBroken":[1,1,0],"bigChat":[1,1,0],"nakarde":{"fork":1,"rules":true,"shown":["ک-۱ «اسمای قدیم رو جدید کن» (۲۵ اکت ۰۲:۵۸) — ۲۰۵ هنوز ریلود نشده","ک-۲ «عکس بگیر» (۲۵ اکت ۰۲:۲۸) — گفتی منتظرِ حبیب","ک-۳ «سومی» — نباید بیاید"],"logged":[3]},"nakardeFill":["این را گفته بودم و هنوز نکردی، انجامش بده: «اسمای قدیم رو جدید کن» (۲۵ اکت ۰۲:۵۸)"],"nakardeAnjam":{"now":2,"file":true,"told":true,"back":false,"logged":true,"shomare":true},"nakardeOff":{"forked":true,"asked":false,"shown":false},"nakardeSanad":{"shown":["لاگ رو عوض کن","عکس بگیر","بد"],"prompt":true,"logged":[["ollama رو اضافه کن","دکمه رو بساز"]],"root":true,"onlyWhole":true},"nakardeKenar":{"line":"▸ ۲ نکرده با سند کنار رفت","open":["ک-۴ «ollama رو اضافه کن» — هست: «ollama_ha» در /x/tanzim.json","ک-۵ «دکمه رو بساز» — هست: «دکمهٔ حافظه» در commit‌های /proj"],"fill":true},"nakardeKenarReload":"▸ ۲ نکرده با سند کنار رفت","sanadKutah":true,"lastThree":true,"hisRequest":["قدیمی","خواستهٔ-حبیب","کار-3","کار-4","کار-5"],"endWins":"پایان شد. منتظرِ حبیب.","onLine":true,"ask":{"fork":1,"fill":0,"submit":0},"askShown":true,"askUsage":3,"nothingToFork":true,"waitShown":true,"waitAsked":1,"nowSelectable":true,"coldWarn":true,"coldSecond":1,"noInput":false,"unknownHonest":true,"resumeWarm":true,"resumeCold":true,"ttl5m":true,"sendButton":true,"answerText":true,"noTools":true,"coldButton":true,"when":"۲۴ اکت ۱۸:۵۷","histCap":50,"histButton":"قبلی‌ها ۴۹","histOrder":[true,true,true,true],"histText":true,"histOwn":1,"noMin":true,"dotFile":"on -hads tak_dokme","dot":{"button":"حدس ▸","nothingElse":true},"dotToOpen":"on -hads","oldLine":"حدس ▸","backOpen":"on -hads","tickKeeps":"on -porsesh +do_jomle_fork","parseHooks":["SessionStart:startup:1","UserPromptSubmit:1","PostToolUse:Bash:2","SessionStart:compact:1"],"hooksSmall":["SessionStart:startup · === HANDOFF ===","۲ آبان ۱۴۰۵ ۲۰:۰۹ · UserPromptSubmit · [20:09 +0330 -- habib]","PostToolUse:Bash ×۲ · یادآوری: sed -i / perl -pi اگر الگو پیدا نشود بی‌صدا هیچ تغییری نمی‌دهد و خطا…","SessionStart:compact · هندآف بار شد"],"tailOnly":true,"hooksBig":{"file":"on hook_bozorg","rows":3,"whole":true,"copy":false},"hookBigCut":621,"ticksLast":true,"closeOnTop":true,"hooksOff":{"runs":0,"rows":0},"tailFails":"ok","pinned":[60000,400000,3],"ticksOn":["✓ حدس","✓ دو جمله","✓ پرسش"],"guessOffFile":"on -hads","guessOff":{"labels":[],"asked":false,"now":"فقط این. همین."},"noStale":false,"otherTicks":["✓ حدس","✓ دو جمله","✓ پرسش"],"bothOff":[0,0,0],"askOff":{"box":false,"ticks":["✗ حدس","✗ دو جمله","✗ پرسش"]},"allBack":"on","eventKinds":true,"eventShape":true,"askLogged":true,"sameText":[true,false],"noTwin":1,"guessSent":["hads_zadan","hads_ferestade"],"askClosed":{"threw":false,"shown":false},"askNewer":true,"waitDropped":true,"nowOff":"حدس در این چت خاموش است؛ اول /hads on","offCalls":[0,0,0],"endAgainOff":[0,0,0],"usageAppend":true,"summary":{"asked":true,"noSonnet":true,"shown":"فایل خوانده و تست سبز شد. commit مانده.","done":"✓ خواندنِ فایل · تست","not":"✗ commit","logged":[["commit"]]},"summaryRules":{"whole":true,"hints":true,"proof":true,"unsure":true,"numbers":true,"asked":["کار کن"]},"proofScope":true,"notHabib":[true,true,true,true,false],"shortTurn":{"fork":false,"sonnet":1},"newTurnClean":true,"chatTurn":{"fork":false,"sonnet":1},"toolTurn":true,"bigSummary":{"via":["fork"],"sonnetSummary":false},"yekFork":{"forks":1,"all":true,"tools":[],"rules":true,"sonnet":0,"now":"اپ چک شد. گزارش مانده.","kh":["چکِ اپ ⇐ Bash: xcrun simctl · چک: عکس از شبیه‌ساز — حبیب گفته خودت امتحان کن","حرفِ قبلیِ حبیب ⇐ hafeze_search.py"],"cr":"چکِ نسخهٔ افزونه ⇐ هر روز ۰۸:۰۰ (0 8 * * *) — launchd","fill":["این را خودت انجام بده و از من نپرس: چکِ اپ ⇐ با Bash: xcrun simctl؛ نتیجه را خودت چک کن: عکس از شبیه‌ساز. اگر حبیب قبلاً درباره‌اش حرفی زده (سرچ در چت‌های قبلی)، طبقِ همان.","برای این کار کرون‌جاب بساز و با خرابکاریِ عمدی بسنج که اجرا می‌شود: چکِ نسخهٔ افزونه ⇐ هر روز ۰۸:۰۰ (0 8 * * *) (launchd)"],"logged":["cron","khodkar"]},"reload":{"same":true,"full":true,"summary":"✓ چک ⇐ ls","file":true},"tartib":{"ticks":["cron","do_jomle","hads","ravand","nakarde","khodkar","porsesh","hook","zaban","fekr"],"rows":true,"top":"hads-top","last":true,"field":false,"bakhsh":["cron","do_jomle","hads","khodkar","hook"]},"tartibField":{"value":"cron do_jomle hads ravand nakarde khodkar porsesh hook zaban fekr","file":"khodkar hads ravand nakarde cron do_jomle porsesh hook zaban fekr\n","notMobile":true},"hafeze":{"labels":["🔎 حافظه: همین پروژه","🔎 حافظه: همهٔ پروژه‌ها","🔎 حافظه: همین چت","🔎 حافظه: همین پروژه"],"other":"🔎 حافظه: همین پروژه","store":{"K":"poshe"},"sets":["hame>K","chat>K","poshe>K"],"logged":["hame","chat","poshe"]},"hafezeTruth":["🔎 حافظه: همین پروژه","poshe"],"hafezeCmd":["دایرهٔ سرچِ حافظه برای همین چت: همهٔ پروژه‌ها","یکی از این‌ها: /hads hafeze chat | poshe | hame","فرمانِ حافظهٔ ۲۰۵ جواب نداد","hame"],"hafezePoshe":true,"hafezeTaze":"🔎 حافظه: همین چت","khodkarOff":{"asked":false,"shown":false,"file":"on -khodkar -cron"},"khodkarFerestade":{"first":true,"tick":["✓ فرستاده شد","✓ فرستاده شد"],"second":true,"rule":true,"nkRow":["ک-۱ خودکار: چکِ اپ ✓ فرستاده شد","ک-۲ «حرفِ دیگرِ حبیب»"],"third":2,"file":"{\"khodkar\":[\"چکِ اپ\",\"سرچِ حرفِ حبیب\"],\"nakarde\":[\"چکِ اپ\"],\"ravand\":[],\"rah\":[\"چکِ اپ ⇐ Bash: xcrun simctl\",\"سرچِ حرفِ حبیب ⇐ hafeze_search.py\"],\"tedad\":{\"چکِ اپ\":2,\"سرچِ حرفِ حبیب\":1}}\n","logged":2},"bahane":{"told":true,"nakardeRule":true,"newWay":true,"header":true},"barSevom":{"third":true,"fourth":0},"hookBiEmoji":["حافظه: 3 سابقه",["hook_additional_context:U","hook_system_message:Stop"]],"promptHa":{"labels":["✓ جواب در جدول، با …","خیلی کوتاه بگو"],"short":true,"asked":true,"afterX":["خیلی کوتاه بگو",null],"file":"[\"خیلی کوتاه بگو\"]\n"},"noOldNames":{"kinds":0,"fields":0,"usage":0,"words":[],"ghablia":0},"esmRule":{"upper":[],"glued":[],"bad_spell":[]},"amar":{"saat":[1,1,1,0],"ruz":[2,1],"hame":[3,2,1],"hameUsd":0.029,"usd":0.026,"newest":"hads nakarde khodkar cron"},"amarLine":true,"shomare":{"a":1,"b":[1,2],"bSanad":"/tmp/a.png","c":1,"akhar":2,"anjam":[2],"hast":{"hast":"/x/y.png"},"hastNesbi":null,"dasti":{"harf":"h","zaman":"","chera":"c","sh":4,"dasti":true}},"esmTabe":[],"zabanTashkhis":[true,false,false,false],"zaban":{"yek":true,"dobare":1,"bad_az_farsi":2,"khamush":2},"nakardeAzFile":[{"harf":"h","zaman":"","chera":"c","sh":6,"dasti":true}],"zabanJadval":[false,true,false,false],"payamShomare":["ک-۶ الف — ب","۲. ج — د"],"seDaste":[],"seDasteDarFork":true,"ravandShahed":{"dorost":1,"sakhtegi":0,"yekPayam":0,"plugin":0,"agent":0,"zade":0,"nimfasele":1,"tanhaKhali":true},"ravandYekFork":{"fork":1,"sonnet":0,"hads":["حدسِ یک"],"radif":true,"radifDovom":false,"tik":true,"prompt":true},"ravandDokmeDarPrompt":true,"ravandDokmeRad":false,"ravandZade":0,"ravandBazbini":{"skill":0,"local":0,"khodkar":0,"khodkarGhadim":0,"soalPanjere":0,"javabPanjere":1,"browser":1,"browserMatn":0,"aks":0,"tartib1":1,"tartib2":1,"kutah":0,"tekrari":0,"seNoghte":1},"ravandMand":true,"ravandFile":true,"ravandDir":{"rv":false,"hads":["حدسِ دیر"]},"ravandMsgKhata":["حدسِ تازه"],"forkTormoz":[1,1,0,1,0,0,1],"khodkarTik":0,"ravandTanha":{"fork":1,"radif":true,"hadsDarPrompt":false},"ravandKhamush":false,"ravandFilePayam":["کمتر از من بپرس لطفا","دفعه دوم هی اوکی نگیر"],"ravandAzFile":true,"ravandMiManad":true,"ravandFileNabud":true,"ravandDarChat":{"yek":1,"bala":true,"khodkarZir":true,"shahed":true,"dobare":0,"khamush":0},"ravandNaghlMoshtarak":0,"hadsGhabli":{"ghadimi":true,"ta1":true,"hichNagu":false,"had":12,"bozorg":false},"hadsTekrari":{"tekrari":1,"had":12,"ghadimi":false},"azHabib":[true,true,false,false,false,true,false,true,false],"nobatMiManad":{"abzar":true,"khaste":"خواستهٔ من"},"nobatTaze":"حرفِ تازه‌ای از حبیب نبود؛ ادامهٔ کارِ قبلی","hadsZadeMand":true,"fshordeHamanE":true,"payamZakhire":["کمتر از من بپرس لطفا","دفعه دوم هی اوکی نگیر"],"bedunGrep":{"grep":0,"rv":true},"grepFallback":1,"fshordeBaKhata":true,"payamHad":["تازه"],"yekPayamDoManba":0,"ravandKelid":{"kutah":false,"boland":true,"hamanJoft":true,"ghadimiBoland":true,"ghadimiKutah":false,"seNoghte":true},"ravandKutah":{"taze":2,"tekrar":0},"ravandClear":{"daftar":0,"naghsh":false},"ravandClearFile":0,"ravandTikVasat":0,"biJavabShomorde":2,"chizBaraye":0,"khodkarNashod":{"sabt":true,"rooydad":true},"khodkarDobare":{"rvBar":2,"sabt":true},"khodkarBadAzOff":0,"khodkarBadAzClear":{"submit":0,"dar_kadr":false}}
+{"tarjome":{"offCalls":0,"offFile":false,"own":{"calls":1,"forks":0,"hasAnswer":true,"hasVazhe":true},"text":"پچ زده شد.","kelid":true,"again":0,"persian":0,"shared":{"forks":1,"asked":false,"sonnet":1,"row":"جوابِ دوم"},"press":{"fill":"Hello world","sent":0,"forks":0,"hasText":true,"hasChat":true,"tik":"✓ ترجمه","newerWins":0},"fill0":true}}
+fasele ok
+
+=== hads fekr dobare ===
+dobare: ok
+(node:88149) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/mods/hads/hooks/register.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+=== hermes pii ===
+✅ Doc/hermes: الگوی کد ملی/تاریخ تولد/مسیر مدارک هویتی پیدا نشد.
 
 === claude translation ===
 {"shown":[false,true,true],"parts":{"strong":"ترجمه","code":"a.js","cells":4,"li":1,"img":0,"hack":0},"others":[0,0],"asl":[true,false],"back":[false,true],"redraw":1,"asked":true}
@@ -108,7 +124,44 @@ ok: کدِ رنگی چپ‌به‌راست، با Vazir Code Hack و رنگ‌ه
 ok: رنگِ متن به کد نمی‌رسد
 
 === claude hover open ===
-{"basteh":106,"baz":1522,"dobareBasteh":106,"glossA":{"yes":"cow_buy_state (crtl-gloss-A-Qlsh0N)\nیعنی: خریدِ کوسواپ\nنوع: khat_cow_pol_koja_raft\nنویسنده: charkhe/marhale.py\nخواننده‌ها: ledger\nهم‌خانواده: cow_sell_state\nچرا: چون چرخه\nتأیید: حبیب ۱۹ سپت «بله»\nتعریف کامل\n01","no":""},"glossHesar":{"yes":"cow_buy_state (A)\nیعنی: خرید\nنوع: khat\nنویسنده: o\nخواننده‌ها: l\nهم‌خانواده: b\nچرا: چ\nتأیید: ت","no":""},"glossAbs":{"f":"/tmp/abs/foo.py","line":"12"}}
+{"basteh":106,"baz":1522,"dobareBasteh":106,"glossA":{"yes":"cow_buy_state (crtl-gloss-A-xhqQYO)\nیعنی: خریدِ کوسواپ\nنوع: khat_cow_pol_koja_raft\nنویسنده: charkhe/marhale.py\nخواننده‌ها: ledger\nهم‌خانواده: cow_sell_state\nچرا: چون چرخه\nتأیید: حبیب ۱۹ سپت «بله»\nتعریف کامل\n01","no":""},"glossHesar":{"yes":"cow_buy_state (A)\nیعنی: خرید\nنوع: khat\nنویسنده: o\nخواننده‌ها: l\nهم‌خانواده: b\nچرا: چ\nتأیید: ت","no":""},"glossAbs":{"f":"/tmp/abs/foo.py","line":"12"}}
+
+=== hover farsi ===
+PASS ۱ نامِ فارسی کارت می‌دهد
+PASS ۲ نامِ فارسی با نیم‌فاصله کارت می‌دهد
+PASS ۳ واژهٔ چسبیده به «ناظر» کارت نمی‌دهد
+جمع: سبز
+
+=== claude hover khattire ===
+PASS ۱ نامِ خط‌تیره‌دارِ ثبت‌شده کارت می‌دهد
+PASS ۲ عبارتِ خط‌تیره‌دارِ ناشناس کارت نمی‌دهد
+PASS ۳ بلندترینِ دو نامِ تودرتو برنده است
+PASS ۴ نامِ کوتاه روی واژهٔ خودش کارتِ خودش را می‌دهد
+PASS ۵ کارتِ چتر روی واژهٔ تنها هنوز کار می‌کند
+جمع: سبز
+
+=== payam bine seshni ===
+PASS ۱ نامِ اسکریپتِ ۲۰۳: 'مجری-۲۰۳-ایمک' (انتظار 'مجری-۲۰۳-ایمک')
+PASS ۱ دو نامِ متفاوت یکی نشوند: False (انتظار False)
+PASS ۲ نامِ عیناً: 'sid-nazer' (انتظار 'sid-nazer')
+PASS ۲ نامِ یکسان‌شده: 'sid-203' (انتظار 'sid-203')
+PASS ۲ «مجری-۱۳۶» ⇒: 'رد کرد' (انتظار 'رد کرد')
+PASS ۲ «۱۳۶» ⇒: 'رد کرد' (انتظار 'رد کرد')
+PASS ۲ «/tmp» ⇒: 'رد کرد' (انتظار 'رد کرد')
+PASS ۳ هنوز ننشسته: False (انتظار False)
+PASS ۳ نشست: True (انتظار True)
+PASS ۳ شناسهٔ دیگر نه: False (انتظار False)
+PASS ۴ refused: 'refused' (انتظار 'refused')
+PASS ۴ refused حتی با تحویل: 'refused' (انتظار 'refused')
+PASS ۴ delivered: 'delivered' (انتظار 'delivered')
+PASS ۴ held: 'held' (انتظار 'held')
+PASS ۴ unverified: 'unverified' (انتظار 'unverified')
+PASS ۴ کد ۰ برای رسید: 0 (انتظار 0)
+PASS ۴ کد ۳ برای ننوشتن: 3 (انتظار 3)
+PASS ۴ کد ۴ برای رد: 4 (انتظار 4)
+PASS ۵ کد ۵ برای رسیدِ تأییدنشده: 5 (انتظار 5)
+PASS ۵ کد ۰ برای در صف: 0 (انتظار 0)
+جمع: سبز
 
 === claude ask width ===
 ask width: all checks passed
@@ -116,23 +169,23 @@ ask width: all checks passed
 === claude tanzimat ===
 tanzimat: host logic passed
 tanzimat: patches passed
-tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-AhHWu8/.claude/tik_ha.json' ⇒ قفلِ قدیمی
-tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-AhHWu8/.claude/tik_ha.json' ⇒ قفلِ قدیمی
-tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-AhHWu8/.claude/tik_ha.json' ⇒ قفلِ قدیمی
+tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-QFfAuV/.claude/tik_ha.json' ⇒ قفلِ قدیمی
+tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-QFfAuV/.claude/tik_ha.json' ⇒ قفلِ قدیمی
+tik_ha: [Errno 2] No such file or directory: '/var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tz-QFfAuV/.claude/tik_ha.json' ⇒ قفلِ قدیمی
 tanzimat: wrapper passed
 tanzimat: real engine passed
 tanzimat: panel passed
 tanzimat: question window passed
 tanzimat: all checks passed
 
-=== xss 186 ===
+=== usage xss ===
 {"injectedImages":0,"titleText":"<img src=\"invalid-image\" onerror=\"window.__xss=42\">","titleHTML":"&lt;img src=\"invalid-image\" onerror=\"window.__xss=42\"&gt;","folderText":"<b>folder</b>","folderHTML":"&lt;b&gt;folder&lt;/b&gt;","modelText":"<i>model</i>","modelHTML":"&lt;i&gt;model&lt;/i&gt;","pctText":"50%"}
 PASS
 
-=== snap 186 ===
+=== usage snap ===
 PASS
 
-=== compact 186 ===
+=== usage compact ===
 PASS
 
 === claude fekr shenavar ===
@@ -150,13 +203,93 @@ PASS {"lay":true,"pos":"fixed","pe":"auto","bg":"color(srgb 0.172549 0.172549 0.
 DSH history host unavailable: Cannot find module 'vscode'
 Require stack:
 - /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/test_claude_navar.cjs
-{"host":{"payam":2,"tamas":2,"tokens":3160,"ersal":"DeepInfra (deepinfra/fp8)","usd":0.000312,"ctx":{"used":2060,"max":1000000},"asked":["deepseek/deepseek-v4-flash-vision-exp"]},"same":null,"append":{"tamas":3,"ctx":110},"names":["anthropic/claude-opus-5.5","deepinfra",""],"asked":{"type":"crtl-navar","sid":"11111111-2222-3333-4444-555555555555","kelid":""},"wait":"در حالِ خواندن…","small":{"heads":"هزینه هزینهٔ امروز هزینهٔ کل امروز توکن پیام کانتکست","vals":"≈$۰٫۰۰۰۳ | — | ≈$۰٫۱۵۸ | ۳٫۳k | ۲ | ۰٪","clear":true,"left":true,"lines":"solid","zero":false},"narrow":true,"big":{"big":true,"ersal":true,"payam":true,"inside":true},"back":true,"other":false,"question":"none"}
+{
+ "host": {
+  "payam": 2,
+  "tamas": 2,
+  "tokens": 3160,
+  "models": [
+   {
+    "model": "deepseek/deepseek-v4-flash-vision-exp",
+    "tamas": 2
+   }
+  ],
+  "ctx": {
+   "used": 2060,
+   "max": null
+  },
+  "emrooz": {
+   "usd": 0.42,
+   "omr": 3.5,
+   "taghribi": false,
+   "tamas": 7
+  },
+  "kol": {
+   "naghdi": 0.005567,
+   "naghdi_tamas": 3,
+   "ashtrak": 2.43982,
+   "ashtrak_tamas": 1763,
+   "updated": "2026-12-15T11:34:25.586Z",
+   "manba": "masraf-jam",
+   "naghdi_tarix": "2026-11-28",
+   "models_naghdi": [
+    {
+     "model": "deepseek/deepseek-v4-flash-vision-exp",
+     "usd": 0.004943
+    }
+   ],
+   "models_ashtrak": [
+    {
+     "model": "deepseek-v4.1-flash",
+     "usd": 38.845683,
+     "tamas": 22322
+    }
+   ]
+  }
+ },
+ "same": null,
+ "append": {
+  "tamas": 3,
+  "ctx": 110
+ },
+ "kol_avaz": 0.9,
+ "amr_pish": 1,
+ "omr_gardani": 3.5,
+ "amr_pas": 1,
+ "asked": {
+  "type": "crtl-navar",
+  "sid": "11111111-2222-3333-4444-555555555555",
+  "kelid": ""
+ },
+ "wait": "در حالِ خواندن…",
+ "small": {
+  "heads": "هزینهٔ این چت هزینهٔ امروزِ این چت پولِ نقدِ اوپن‌روتر اشتراکِ اوپن‌کد توکن پیام کانتکست",
+  "vals": "≈$۳٫۵۰ | ≈$۰٫۴۲۰ | ≈$۰٫۰۰۵۶ | ≈$۲٫۴۴ | ۳٫۳k | ۲ | ۱۱۰",
+  "clear": true,
+  "left": true,
+  "lines": "solid",
+  "zero": false
+ },
+ "narrow": true,
+ "big": {
+  "big": true,
+  "manba": true,
+  "payam": true,
+  "taze": true,
+  "naghdi": true,
+  "ashtrak": true,
+  "inside": true
+ },
+ "back": true,
+ "other": false,
+ "question": "none"
+}
 navar: all green
 
 === claude tik ha ===
 python ok
 host ok
-panel ok · /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tik-XOSoQk/tik-panel.png
+panel ok · /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/tik-c0bJrY/tik-panel.png
 engine skipped (set TIK_ENGINE=1 to run the real CLI)
 tik_ha: all green
 
@@ -166,9 +299,552 @@ OK test_codex_tanzimat
 === reset ha ===
 reset_ha: ok
 
+=== nam kohne ===
+✅ هشت جا گشته شد — هیچ ارجاعی از 216-migration, 186-montaghel نمانده
+
+=== service ha ===
+سرویس‌ها: 151 · disabled: 90 (مجازِ زنده 18 · بی‌پلیست 72) · تازه/غیرمجاز: 0 · exit≠0: 8
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.136.dalal
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.136.nazer-mojri
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.136.reset-ha
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.197.falochart
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.197.urban-kartabl
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.206.divar-payesh
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.balekharid209
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.balekharid209-rasad
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.brave-tamiz
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.cam.boot
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chat-taze
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chat-taze
+com.habib.check-launchagent-ha
+com.habib.chek-farzand
+com.habib.chrome-panel
+com.habib.claude-codex-relay
+com.habib.daftar-negahban
+com.habib.fiber-monitor
+com.habib.gozaresh-payam-rooz
+com.habib.mac-logger-kamel
+com.habib.mac-logger
+com.habib.nazer-mojri
+com.habib.negahban-chat
+com.habib.negahban-cpu
+com.habib.negahban-focus
+com.habib.negahban-split
+com.habib.negahban-tceo
+com.habib.negahban-tv
+com.habib.panel-esbat
+com.habib.panel-kar
+com.habib.payam-web
+com.habib.port22-negahban
+com.habib.poshtiban-projects
+com.habib.proxy-gooshi
+com.habib.proxy-iran
+com.habib.qalb
+com.habib.sandogh-hoshdar
+com.habib.sandogh-shakhsi
+com.habib.sanjesh-chat-taze
+com.habib.scratchpad-backup
+com.habib.sharj-macbook
+com.habib.soal-yekja
+com.habib.timer-cache
+com.habib.trust-poshe
+com.habib.vorud-claude-yadavar
+com.habib.zarban-136-hoshdar-saghf
+com.habib.zarban-hesabdar-sms
+com.habib.zarban-ipo-pool
+com.habib.zarban-port22
+com.habib.zarban-sabad209
+com.habib.zarban-tavarom209
+com.habib.zarban-variz209
+com.habib.zarban-vorud-claude
+com.habib.zarban-vpn212-hamishe
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.check-launchagent-ha
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chek-farzand
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chek-region
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chrome-bikar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.chrome-panel
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.claude-codex-relay
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.daftar-negahban
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.gozaresh-payam-rooz
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.iphone
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.iphone-install
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.iphone-renew
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.sms
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.telegram
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.hesabdar.yadavar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.kolahak209
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.mac-logger
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.mac-logger-kamel
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.master-loop
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.nazer-mojri
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-chat
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-cpu
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-focus
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-jelo
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-morurgar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-split
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-tab
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-tceo
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.negahban-tv
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.panel-esbat
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.panel-kar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.payam-web
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.port22-negahban
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.poshtiban-projects
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.proxy-gooshi
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.qalb
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.report-6h
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.sabok-saz
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.sandogh-hoshdar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.sandogh-shakhsi
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.sanjesh-chat-taze
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.scratchpad-backup
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.secretary214
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.sharj-macbook
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.soal-yekja
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.timer-cache
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.trust-poshe
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.tweet-ha
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.vorud-claude-yadavar
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.vpn-guard
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.vpsbg-mojodi
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.xquartz-ashena
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-136-hoshdar-saghf
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-hesabdar-sms
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-ipo-pool
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-port22
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-sabad209
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-tavarom209
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-variz209
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-vorud-claude
+  ⚪ بی‌پلیست (ثبتِ disabled از پلیستِ پاک‌شده، چیزی برای اجرا نیست): com.habib.zarban-vpn212-hamishe
+  🟡 exit≠0: com.habib.amlaki208.bot
+  🟡 exit≠0: com.habib.khabar-noskhe
+  🟡 exit≠0: com.habib.tv-vasl
+  🟡 exit≠0: com.habib.dsh-arch-companion
+  🟡 exit≠0: com.habib.bale137
+  🟡 exit≠0: com.habib.fix-rtl-chatgpt
+  🟡 exit≠0: com.habib.197.observer-kartabl
+  🟡 exit≠0: com.habib.fiber-monitor
+گزارش: Doc/service_ha.md
+
+=== rename gate ===
+selftest: ✅ درختِ تمیز سبز، درختِ کثیف قرمز
+
+=== shenasname saz ===
+نوشته شد: /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/Doc/jadval_motaghayerha.md /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/Doc/shenasname_motaghayerha.toml /Users/habib/1-MY-WORK/136th-day-fix-rtl-claude/Doc/vazhename_takhte.md
+
+=== barge saz ===
+کارت: 312 · با مقدار: 81 · بی‌مقدار: 219 · کنارگذاشته: 12 · متناقض: 7
+  کنار: prompt_fork_khodkar — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: prompt_fork_cron — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: prompt_fork_ravand — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: matn_yadavari_zaban — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: prompt_az_hads — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: ghaede_tarjome — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: matn_bar_sevom — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: matn_porsesh_montazer — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: OPENROUTER_URL — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+  کنار: UA_OPENCODE — رشتهٔ بلند (متنِ دستور) — در کارت نمی‌آید
+نوشته شد: barge/barge.toml
+
+=== barge asari ===
+  ✅ بخشِ [asari] هست
+  ✅ پروتکل anthropic است
+  ✅ آدرس api.asari.ai است
+  ✅ اعتبار با providers.toml می‌خواند
+barge Asari OK
+
+=== motaghayer ===
+⚠️ بدهیِ قدیمی (پیش از ۲۳ نوامبر ۲۰۲۶، مالک: کارِ بعدی): 38 بلوک — mods/hads/hooks/register.js 20 · claude-ui-buttons.js 18
+   … بی شناسنامه: esm_dayere_fasele (mods/hads/hooks/register.js:871)
+   … بی شناسنامه: shart_ha (mods/hads/hooks/register.js:875)
+   … بی شناسنامه: abzar_khas_ha (mods/hads/hooks/register.js:878)
+متغیر: 294 · شناسنامه: 312 · گمشده‌های ما: 0 · گمشده‌های قدیمی: 38 · جمعِ ایرادهای ما: 0 ✅
+
+=== tatbigh ===
+ردیف‌ها: 56998
+   دامنه opencode    : 41555 · شمرده 36049 ($66.8335) · نباید 5506 · توضیح‌نشده 0
+   دامنه openrouter  :   403 · شمرده     0 ($0) · نباید  403 · توضیح‌نشده 0
+   دامنه asari       :  9916 · شمرده  9425 ($44.382) · نباید  491 · توضیح‌نشده 0
+   دامنه بی‌provider :  2353 · شمرده   610 ($1.956) · نباید 1743 · توضیح‌نشده 0
+۱) شمرده‌شده: 46084 · جمع $113.1715
+۲) نباید شمرده می‌شد: 10914 · count_tokens=2718 · status 400=4226 · status 401=1 · status 403=4 · status 404=51 · status 422=178 · status 429=459 · status 502=601 · status 503=302 · status 504=342 · بی‌توکن=2032
+۳) توضیح‌نشده: 0
+✅ توضیح‌نشده = ۰ (شرطِ تعریف ۴۸)
+
+=== log kamel ===
+ردیف‌ها: 56998 · دامنهٔ حکم: 39628 (از 2026-11-25T02:20:00Z)
+  میراثی (پیش از برش): 17370
+  بی_صاحب: 0 · کلِ تاریخچه 2895
+  بی_قیمت: 477 · کلِ تاریخچه 2032
+  بی_usage: 477 · کلِ تاریخچه 1975
+  بی_provider: 0 · کلِ تاریخچه 2353
+  بی_قیمت_asari: 0 · کلِ تاریخچه 0
+گزارشِ بدهیِ باز (گیت نیست): بی_قیمت=477 · بی_usage=477
+✅ گیتِ سخت سبز: بی_صاحب · بی_provider · بی_قیمت_asari
+
+=== takhmin ===
+✅ هیچ عددِ دلاریِ تخمینی نیست
+
+=== harness ha ===
+✅ کلود کد CLI          base_url=http://127.0.0.1:50990 · asari=True
+✅ کلود کد اکستنشن      base_url=http://127.0.0.1:50990 · asari=True · afzune=anthropic.claude-code-2.1.347-darwin-arm64
+✅ هرمس CLI             provider=darvaze · base_url=http://127.0.0.1:50990 · asari=True
+✅ هرمس دسکتاپ          provider=darvaze · base_url=http://127.0.0.1:50990 · asari=True · manba=همان config.yaml
+✅ هرمس وب              http=200
+✅ اوپن کد CLI          masir_pool=openrouter · darvaze_dar_config=False · asari_mostaghim=True
+✅ اوپن کد دسکتاپ       masir_pool=مستقیم به Asari (api.asari.ai — بدون دروازه) · darvaze_dar_config=False · asari_mostaghim=True
+✅ اوپن کد اکستنشن      afzune=sst-dev.opencode-1.0.1 · masir_pool=با CLIِ اوپن کد یکی است
+✅ دیپ‌سیک هارنس        credentials=deepseek-account-platform · openrouter=True · asari=True · asari_key=True · masir_pool=حسابِ دیپ‌سیک (از دروازهٔ ما رد نمی‌شود)
+✅ دیپ‌سیک هارنس headless asari=True · asari_key=True
+✅ دیپ‌سیک فورک         manba=همان ~/.dsh · app=DeepSeek Harness.app
+✅ codex                model=gpt-6.2-astra · asari_provider=True · asari_profile=True
+✅ ori                  loginMode=oauth
+✅ cursor               modelId=gpt-5 · asari=دستی — CLIِ Cursor آدرس/کلیدِ سفارشی نمی‌پذیرد (۹ دسامبر)
+
+جمعِ ایرادها: 0 — همهٔ اپ‌ها و هارنس‌ها سالم
+
+=== darvaze pishfarz ===
+✅ providers.toml پیدا می‌شود
+✅ چهار خطِ امروز اعلام شده
+✅ هر بلوک noe دارد
+✅ خطِ opencode مقصد دارد
+✅ خطِ opencode سرآیند دارد
+✅ خطِ openrouter مقصد دارد
+✅ خطِ openrouter سرآیند دارد
+✅ خطِ anthropic مقصد دارد
+✅ خطِ anthropic سرآیند دارد
+✅ خطِ anthropic با x-api-key می‌رود (نه Bearer)
+✅ بلوکِ asari با noe=anthropic هست
+✅ پیشوندِ asari/ اعلام شده
+✅ asari/ به خطِ asari می‌رود
+✅ پیشوندِ asari از شناسه کنده می‌شود
+✅ خطِ asari مقصد دارد
+✅ خطِ asari با x-api-key می‌رود
+✅ خطِ asari بی‌کلید صدادار است
+✅ کاتالوگِ asari چهار ردیف دارد
+✅ شناسهٔ asari پیشوند دارد
+✅ قیمت‌های asari همان مستند است
+✅ مشخصاتِ asari از خودِ قیمت‌ها ساخته می‌شود
+✅ فلکس هست و قیمتِ مستند دارد
+✅ خطِ مشخصات قیمتِ فلکس را گرد نمی‌کند
+✅ نسخهٔ ۱۲۱۴ هست و قیمتِ ۱۰۱۷ را دارد
+✅ نام‌ها نسخه را در خود دارند (۱۴ دسامبر ۲۰۲۶)
+✅ هزینهٔ asari از توکن‌ها حساب می‌شود
+✅ مدلِ ناشناختهٔ asari هزینهٔ دروغین نمی‌سازد
+✅ anthropic/ به خطِ anthropic می‌رود
+✅ پیشوند از شناسه کنده می‌شود
+✅ پیشوندِ ناشناخته کنده نمی‌شود
+✅ «claude-fable-5-2» به خطِ anthropic نمی‌رود
+✅ «claude-opus-5-5» به خطِ anthropic نمی‌رود
+✅ پرووایدرِ بی‌base خطا می‌دهد
+✅ دلیلِ خطا نامش را دارد
+✅ noe ناشناخته خطا می‌دهد
+✅ شناسهٔ OpenRouter با پیشوندِ مدلِ OpenCode به OpenCode نمی‌رود
+✅ فایلِ خراب ⇒ تهی، بی استثنا
+✅ فایلِ خراب ⇒ route به رفتارِ قبلی می‌افتد
+✅ فایلِ نبود ⇒ تهی
+✅ مسیرِ اوپن کد به anthropic/v1 می‌رود
+✅ مسیرِ anthropic دست‌نخورده
+✅ مسیرِ پروکسی دست‌نخورده
+✅ مفسرِ دروازه TOML می‌فهمد
+✅ بی tomllib خطای صدادار می‌دهد، نه فهرستِ تهی
+✅ تشخیصِ اپ از باندل
+✅ خانه و ریشه پوشه نیست
+✅ سرآیندِ قبلیِ کاربر می‌ماند
+✅ X-App تکراری نمی‌ماند
+✅ X-App و X-Harness و X-Workspace می‌آیند
+✅ رپر سرآیند را واقعاً در env می‌گذارد
+✅ کلیدِ واقعی در env کلود نیست (دروازه هدر را خودش می‌گذارد)
+
+جمع: 51 · سبز: 51 · قرمز: 0
+
+=== gateway first byte ===
+۱) بایتِ اولِ دیرآمده: کد=504 زمان=4.0s سقف=4s ✅
+۲) پاسخِ سالمِ کند: کد=200 زمان=14.0s تکه=3 ✅
+۳) خرابکاری (سقف=1s): کد=504 زمان=1.0s ✅ قرمز شد
+ردیف‌های ثبت‌شده: 3 · آخرین: first_byte_timeout
+جمع: سبز
+
+=== auto model ===
+[catalog] testprov: زنده نشد؛ کشِ کهنه (1 ردیف)
+[catalog] testprov: زنده نشد و کشی نیست
+PASS بلوکِ تست خوانده می‌شود
+PASS پرووایدرِ تازه یک ردیف می‌دهد
+PASS شناسه پیشوندِ اعلام‌شده را دارد
+PASS کانتکست از منبعِ زنده می‌آید
+PASS قیمتِ نبوده None است (نه صفرِ ساختگی)
+PASS افورتِ نبوده خالی است
+PASS قیمتِ اعلام‌شده اضافه می‌شود
+PASS افورتِ اعلام‌شده اضافه می‌شود
+PASS کانتکستِ زنده دست‌نخورده می‌ماند
+PASS کش ساخته شد
+PASS خرابی ⇒ how=stale
+PASS خرابی ⇒ ردیفِ قبلی می‌ماند
+PASS فهرستِ خالی ⇒ unavailable
+PASS فهرستِ خالی ⇒ بی ردیف
+جمع: 14 PASS · 0 FAIL
+
+=== remembr cache ===
+۱۰ تماسِ آخر: 9 با cache_read > 0
+✅ کشِ گرم است (بندِ ۵ تعریف ۳۰)
+
+=== lancher noskhe ===
+✅ لانچر هیچ شمارهٔ نسخهٔ هاردکد ندارد
+✅ خطِ CLAUDE_BIN پیدا شد
+✅ پیش‌فرض شمارهٔ نسخه ندارد ($HOME/.local/bin/claude)
+✅ پیش‌فرض روی دیسک هست (/Users/habib/.local/bin/claude)
+✅ پیش‌فرض اجراشدنی است (/Users/habib/.local/bin/claude)
+✅ لانچرِ بی‌مسیر اجرا شد (rc=0)
+✅ claude --version اجرا شد (rc=0)
+✅ نسخهٔ لانچر همان نسخهٔ فعال است («2.1.339 (Claude Code)» در برابر «2.1.339 (Claude Code)»)
+
+OK
+
+=== caps saz ===
+rows=207 از 418 ردیفِ دروازه · {'gateway': 29, 'openrouter_catalog': 178, 'without_levels': 211, 'thinking_off': 4}
+
+=== caps asari ===
+  ✅ Asari پرچم می‌گیرد
+  ✅ پرووایدرِ تازه هم بی نامِ هاردکد پرچم می‌گیرد
+  ✅ ردیفِ بی‌مالک پرچم نمی‌گیرد
+  ✅ ردیفِ OpenRouter حتی با کاتالوگِ هم‌نام پرچم نمی‌گیرد
+  ✅ ردیفِ Asari در caps هست
+  ✅ supportsEffort دارد
+  ✅ سطح‌ها low/high/max است
+  ✅ منبعش gateway است
+  ✅ پرچمِ supportsAdaptiveThinking از کاتالوگِ قدیمی رسید
+  ✅ پرچمِ supportsThinkingOff از کاتالوگِ قدیمی رسید
+  ✅ پرچمِ supportsAutoMode از کاتالوگِ قدیمی رسید
+caps Asari OK
+
+=== model groups ===
+gateway mode: 418 rows, 207 with evidence-backed effort
+model groups: 418 rows, 82 headers, providers and families contiguous
+
+=== model providers ===
+model providers: 67 groups, 3 curated, stealth switchable
+
+=== model selector flow ===
+anthropic.claude-code-2.1.347-darwin-arm64: startup, cache, peer, SDK, live list OK (418 rows)
+
+=== spec line ===
+✅ خطِ کاملِ یک مدلِ اوپن‌کد
+✅ قیمتِ ریز
+✅ مدلِ رایگان
+✅ واحدِ اندازه
+✅ هیچ ردیفِ فارسی/خالی
+✅ همهٔ ردیف‌ها کانتکست دارند
+✅ توضیحِ تبلیغاتی نمانده
+
+سبز — 0 ایراد
+
+=== pin model ===
+✅ پچ اعمال شد
+✅ نشانه یک‌بار
+✅ دستگیرهٔ پیام یک‌بار
+✅ پیام به صفِ چت نرسید
+✅ فایلِ سنجاق‌ها
+✅ بی‌سنجاق شد
+✅ فایلِ خراب نجات یافت
+✅ لنگرِ ناموجود
+✅ دو سنجاق اولِ فهرست
+✅ نشانهٔ سنجاق روی ردیف
+✅ سرتیترِ بلوکِ سنجاق
+✅ زیرسرتیترِ پرووایدر
+✅ بدونِ تکرار
+✅ بقیهٔ فهرست سالم
+✅ تازه‌ترین سنجاق اول
+✅ گروه‌ها پیوسته
+✅ بی‌فایلِ سنجاق
+✅ هیچ بلوکِ سنجاقی
+✅ نشانه روی افزونهٔ نصب‌شده
+✅ پیام به صفِ چتِ نصب‌شده نرسید
+✅ فایلِ سنجاق از کدِ نصب‌شده
+
+سبز — 0 ایراد
+
+=== shomare yekta ===
+✅ moalagh.md: شمارهٔ تکراری ندارد
+✅ Doc/tarif/19_open_tasks.md: شمارهٔ تکراری ندارد
+جمع: ۰ تکرار
+
 === ide nasb ===
 ide_nasb: 6 ok, 0 bad
 
-=== SUMMARY: 35 passed, 2 skipped, 0 failed ===
-SKIPPED: chatgpt folder query
-SKIPPED: chatgpt folder query new
+=== fork code nasb ===
+سبز: server.mjs یکی است
+سبز: mcp_pool.mjs یکی است
+
+=== fork code pool ===
+  ✅ فهرستِ سرورها خوانده شد (6 سرور: hafeze, fork_code_mode, brave-search, exa, negah, cua-driver)
+  ✅ ابزارِ `code` هست
+  ✅ پل: `mcp_pal` ابزارِ یک سرورِ دیگر را صدا زد و جواب آورد
+  ✅ پل: `mcp_tools` فهرستِ ابزارها را داد
+  ✅ خرابکاری ۱: سرورِ ناموجود ⇒ خطای تمیز (نه کرش)
+  ✅ خرابکاری ۲: ابزارِ ناموجود ⇒ خطای تمیز
+
+6 آزمون سبز
+
+=== andaze codemode ===
+سبز · ۱ سشنِ تمیز: ۲۱ فورک + ۱ تست  (rc=0، انتظار=0)
+سبز · ۲ ده grep خام بدون فورک  (rc=1، انتظار=1)
+سبز · ۳ کدِ چاقِ ۵۰۰۰ نویسه‌ای در ورودی  (rc=1، انتظار=1)
+سبز · ۴ پایپِ tail بعد از تست، جزوِ B نشود  (rc=0، انتظار=0)
+سبز · ۵ صفر تقسیم بر صفر کرش نکند  (rc=0، انتظار=0)
+سبز · ۶ python3 -c مثلِ فورک، جزوِ B  (rc=1، انتظار=1)
+
+6 آزمون سبز.
+
+=== masraf jam ===
+۱) اجرای اول — همهٔ ردیف‌ها یک‌بار نوشته می‌شوند
+  ✅ کدِ خروج ۰
+  ✅ تعداد ردیف = تعدادِ خام
+۲) اجرای دوم — هیچ ردیفِ تکراری، حتی با ردیف‌های همسان در منبع
+  ✅ تعداد ثابت ماند
+  ✅ کلیدها یکتا هستند (کلید = سطرِ منبع)
+  ✅ کلید با شمارهٔ سطر می‌خواند
+۳) خلاصه — بی جمعِ کل، دو بخشِ جدا، اعتبارِ زنده
+  ✅ جمعِ کلِ ساختگی در سطحِ اول نیست
+  ✅ دو بخشِ جدا هست
+  ✅ سبدِ سومِ Asari هست
+  ✅ سقفِ Asari از providers.toml
+  ✅ مصرفِ Asari از ردیفِ دروازه
+  ✅ مانده = ۱۰۰ − مصرف
+  ✅ پوشش صادق است
+  ✅ ردیفِ بی‌توکن جدا شمرده شد
+  ✅ اعتبار از APIِ زنده
+  ✅ ساختارِ هزینهٔ هر تماس (فاز ۰٫۶) حاضر و مستند است
+  ✅ هزینهٔ امروز از اختلافِ total_usage است
+  ✅ پولِ نقد به تفکیکِ مدل از APIِ activity
+  ✅ ترتیبِ مدل‌ها گران‌ترین اول
+  ✅ تاریخِ activity «امروز» جا زده نشود
+۳٫۱) خرابکاریِ عمدی: سقفِ Asari عوض شود
+  ✅ سقفِ تازه دیده شد
+  ✅ بی‌سقف ⇒ None با دلیل، نه صفر
+۴) عددِ کهنه نمی‌ماند: total_usage بالا می‌رود ⇒ هزینهٔ امروز بالا می‌رود
+  ✅ هزینهٔ امروز ۰٫۵ شد
+۵) تبِ OpenCode از دروازه — با سقف، بی مدلِ تکراری
+  ✅ مبدأ دروازه است
+  ✅ مدلِ اوپن‌روتری بیرون رانده شد
+  ✅ اسمِ تکراری روی اصلی تا شد
+  ✅ درصدِ مصرف حساب شد
+  ✅ پنجره‌ها رسیدند
+۶) خرابکاریِ عمدی: دروازه بخوابد ⇒ عددِ کهنه نماند
+  ✅ کدِ خروج باز هم ۰ (سرویس نمی‌میرد)
+  ✅ source تهی و خطا نوشته شد
+  ✅ per_model کهنه نماند
+۷) خرابکاریِ عمدی: ردیفِ آخرِ truth پاک شود (کرشِ وسطِ نوشتن)
+  ✅ ردیفِ گم‌شده برگشت
+۸) خرابکاریِ عمدی: فایلِ مصرف غایب
+  ✅ کدِ خروج ۱ (نه سکوت)
+  ✅ خلاصه دست‌نخورده ماند
+۹) خرابکاریِ عمدی: JSON خراب در خلاصه
+  ✅ خلاصه سالم بازنویسی شد
+۱۰) بی‌کلیدِ مدیریت ⇒ اعتبار «—» با دلیل، نه صفر
+  ✅ اعتبار null با دلیل
+  ✅ هزینهٔ امروز هم null، نه ۰ ساختگی
+۱۱) سطرِ نیمه‌نوشته گم نمی‌شود (باگِ ۲۹ نوامبر: continue ⇒ سطرِ N برای همیشه می‌رفت)
+  ✅ سرِ سطرِ خراب ایستاد و بعدی‌اش را ننوشت
+  ✅ سطرِ نیمه‌نوشته هم برگشت، بی فاصله
+۱۲) مرزِ ماه با ساعتِ تهران — نه با رشتهٔ UTC
+  ✅ ردیفِ ماهِ بعد در جمعِ این ماه نیامد
+  ✅ ردیفِ اوپن‌روتر در جمعِ اشتراک نیامد
+۱۳) عنوانِ کش‌شدهٔ «» بعد از انقضا دوباره خوانده می‌شود
+  ✅ عنوانِ تهی دوباره خوانده شد
+  ✅ کشِ تازه دست‌نخورده ماند
+۱۴) پوشهٔ چت از سرآیندِ ردیف، وقتی فایلِ سشن نیست
+  ✅ cwd از سرآیندِ نوبت آمد
+  ✅ پوشه هم همان مسیر شد
+۱۵) فیدِ تبِ Calls و ستونِ اپ (فاز ۱ و ۴ سند ۵۳)
+  ✅ فید ساخته شد و کلِ ردیف‌ها را شمرد
+  ✅ تازه‌ترین اول
+  ✅ اپ از سرآیند ثبت شد
+  ✅ ردیفِ بی‌اپ «before_app_header» می‌ماند
+  ✅ شمارندهٔ ردیف‌های دارای اپ
+  ✅ ردیف‌های بی‌اپ هم شمرده می‌شوند
+
+all passed
+
+=== manba vahid ===
+۱) هیچ خواننده‌ای فایلِ قدیمی را صدا نمی‌زند
+  ✅ خواننده‌ها فقط منبعِ حقیقت را می‌خوانند
+۲) مسیرِ هر دو تبِ اپ همان یک فایل است
+  ✅ OpenCode به truth-summary.json
+  ✅ OpenRouter همان مسیرِ OpenCode
+  ✅ جزئیاتِ چت از chat-detail.json
+۳) تنها نویسندهٔ truth.jsonl یک اسکریپت است
+  ✅ همهٔ باز‌کردن‌ها فقط append یا read
+  ✅ بازسازی فقط با os.replace می‌نویسد
+  ✅ خلاصه اتمیک نوشته می‌شود
+۴) خرابکاریِ عمدی: یک خواننده را به فایلِ قدیمی برگردان
+  ✅ نگهبان خرابکاری را می‌گیرد
+  ✅ نگهبان مسیرِ جدا را هم می‌گیرد
+
+all passed
+
+=== cost panel ===
+cost OK: پارس + جمعِ دقیق + pending + دفترِ قیمت + لاگِ چندقابی
+
+=== dsh yaml ===
+✅ desktop: YAML سالم، 14 ورودی · llm-pi-ai · 4 مدلِ Asari با image
+✅ headless: YAML سالم، 2 ورودی · llm-pi-ai · 4 مدلِ Asari با image
+dsh yaml OK
+
+=== dsh usage sync ===
+dsh usage sync OK: opencode-go + asari + no-duplicate + unknown-null + crash-idempotent
+
+=== dsh atomic ===
+dsh profile atomic OK: rejects broken structure/YAML, keeps 0600
+
+=== usage menubar ===
+۱ هیچ تیک: [] ✅
+۲ فقط OpenCode: ["95%"] ✅
+۳ فقط OpenRouter: ["$5.88"] ✅
+۴ هر دو: ["95%", "$5.88"] ✅
+۵ استقلالِ تیک: ["$5.88"] ✅
+۵ب نوار از سرویس، نه از مدل: ["63%"] ✅
+۶ پوشهٔ آزمون جدا: /var/folders/6p/h39k55cn35j_ct74_b49x3cc0000gn/T/claude-usage-test-93070/truth-summary.json ✅
+۷ فایلِ نبود ⇒ nil:  ✅
+۸ OpenCode نبود ⇒ nil:  ✅
+۹ اعتبار از منبعِ حقیقت: Optional(5.876249) ✅
+۱۰ هزینه از activity و تاریخ‌دار: Optional(0.717245) ✅
+۱۱ مدل‌ها گران‌ترین اول: z-ai/glm-5.2 ✅
+۱۲ مدل و سقفِ OpenCode: Optional(82) ✅
+۱۳ چت‌ها از فایلِ جدا: Optional(1) ✅
+۱۴ فایلِ خراب ⇒ nil:  ✅
+۱۵ هزینهٔ نامعلوم «—» می‌شود: Today — ✅
+۱۶ پولِ خرد دقیق: $0.0056 | $0.042 | $0.00 | $5.88 ✅
+۱۷ تازگیِ عدد: updated 5s ago | stale 10m ago — writer not running ✅
+۱۸ عددِ بی‌زمان نامعلوم است:  ✅
+۱۹ خطای دروازه ⇒ خلاصه تهی نمی‌شود: Optional("URLError") ✅
+۲۰ عددِ قبلی با برچسبِ خطا می‌ماند: Optional(1) ✅
+۲۱ درخواستِ نامعلوم «—»: Spend ⁦$0.0056⁩ · ⁦— req⁩ ✅
+۲۲ فیدِ Calls خوانده شد: Optional(2) ✅
+۲۳ فیلترِ خالی همه را می‌دهد:  ✅
+۲۴ فیلترِ اپ:  ✅
+۲۵ فیلترِ شکست:  ✅
+۲۶ فیلترِ سالم:  ✅
+۲۷ گزینه‌ها از داده: ["vscode", "windsurf"] ✅
+۲۸ فیدِ کهنه صدا می‌دهد:  ✅
+جمع: سبز
+
+=== asari tab ===
+  ✅ بخشِ asari_credit خوانده شد
+  ✅ سقف ۱۰۰ دلار
+  ✅ مانده ۹۴٫۰۹۶۱۸۸
+  ✅ درصدِ مصرف ۵٫۹۰۳۸۱۲
+  ✅ پوشش gateway+dsh_session
+  ✅ هارنس‌های غایب codex
+  ✅ ردیفِ بی‌توکن ۶
+  ✅ ردیفِ بی‌قیمت ۶
+  ✅ متنِ پوشش no-token دارد
+  ✅ متنِ پوشش unpriced دارد
+  ✅ دو شمارندهٔ جدا هر دو می‌آیند
+  ✅ متنِ اعتبار شاملِ ۹۴ و ۱۰۰ است
+  ✅ بی‌سقف ⇒ خرج نمایش داده می‌شود
+  ✅ بی‌بخش ⇒ nil
+asari OK
+
+=== SUMMARY: 77 passed, 0 skipped, 0 failed ===

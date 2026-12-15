@@ -2761,7 +2761,7 @@
     api.postMessage({ type: 'crtl-tik-list', reqId: TIK.last, sath: TIK.sath, kelid: tik_kelid(s), sid: tik_sid(s) || SESSION.sid, channel: SESSION.channel || '', cwd: tik_cwd(s) });
   }
 
-  setInterval(function(){var el=document.getElementById('crtl-page-tik');if(el && !el.hidden && TIK && !Object.keys(TIK.taghir).length)tik_porsidan();},1500);
+  setInterval(function(){var el=document.getElementById('crtl-page-tik');if(el && el.style.display !== 'none' && TIK && !Object.keys(TIK.taghir).length)tik_porsidan();},1500);
   function tik_resid(d) {
     var list = document.getElementById('crtl-tik-list'), hal = document.getElementById('crtl-tik-hal');
     if (!list) return;

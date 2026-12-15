@@ -44,13 +44,20 @@ try {
   //     هر تکهٔ لاتین را در جداسازِ چپ‌به‌راست (LRI…PDI، U+2066…U+2069) بپیچ.
   //     با اندازه‌گیریِ عینیِ جای هر کلمه سنجیده شد (۱۹ نوامبر ۲۰۲۶).
   const hasFa = /[؀-ۿ]/.test(text);
-  const isolateLatin = (s) =>
-    s.replace(/[A-Za-z][A-Za-z0-9_.\/+-]*/g, (w) => '⁦' + w + '⁩');
+  const isolateLatin = (s) => {
+    // XML entity‌ها را ماسک کن تا &amp; به &⁦amp⁩; تبدیل نشود
+    const ents = [];
+    const masked = s.replace(/&[A-Za-z#0-9]+;/g, (m) => {
+      const k = '\u0001' + ents.length + '\u0001'; ents.push(m); return k;
+    });
+    return masked.replace(/[A-Za-z][A-Za-z0-9_.\/+-]*/g, (w) => '⁦' + w + '⁩')
+      .replace(/\u0001(\d+)\u0001/g, (_, k) => ents[+k]);
+  };
   const svg = hasFa
     ? raw
         .split('<text ').join('<text direction="rtl" ')
-        .replace(/(<text\b[^>]*>)([^<]*)(<\/text>)/g,
-                 (m, open, body, close) => open + isolateLatin(body) + close)
+        .replace(/(<text\b[^>]*>)([\s\S]*?)(<\/text>)/g,
+                 (m, open, body, close) => open + body.replace(/[^<]+/g, (seg) => isolateLatin(seg)) + close)
     : raw;
   fs.writeFileSync(process.argv[2], svg);
   process.stdout.write(String(svg.length));

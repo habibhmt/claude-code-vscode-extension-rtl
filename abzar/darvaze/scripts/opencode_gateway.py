@@ -742,17 +742,20 @@ def route(name):
     bare = name.split('[', 1)[0]
     if '@preset/' in bare:
         bare = bare.split('@preset/', 1)[0]
+    # شناسهٔ دقیقِ OpenRouter پیش از حدسِ پیشوندیِ OpenCode: وگرنه مثلاً
+    # openai/gpt-6-luna-pro (OpenRouter) به‌خاطرِ startswith('gpt-6-luna') به
+    # OpenCodeٔ اشتباه می‌رفت (۱۵ دسامبر ۲۰۲۶، بازبینی Gemini).
+    or_ids = {row['id'] for row in openrouter_catalogue()}
+    if name in or_ids:
+        return 'openrouter', name, None
+    if bare in or_ids:
+        return 'openrouter', bare, name
     for candidate in (bare, bare.rsplit('/', 1)[-1]):
         if candidate in oc:
             return 'opencode', candidate, name
         for known in sorted(oc, key=len, reverse=True):
             if candidate.startswith(known):
                 return 'opencode', known, name
-    or_ids = {row['id'] for row in openrouter_catalogue()}
-    if name in or_ids:
-        return 'openrouter', name, None
-    if bare in or_ids:
-        return 'openrouter', bare, name
     return None, name, None
 
 

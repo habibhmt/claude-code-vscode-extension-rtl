@@ -76,8 +76,8 @@ def main():
         g.read_key = asl_key
     rows_asari = g.asari_catalogue()
     # ۱۲ دسامبر ۲۰۲۶: تیرِ فلکس اضافه شد. ۱۴ دسامبر ۲۰۲۶: نسخهٔ ۱۲۱۴ هم آمد
-    # (نسخهٔ ۱۴ دسامبرِ خودِ دیپ‌سیک) ⇒ سه ردیف.
-    sanj('کاتالوگِ asari سه ردیف دارد', len(rows_asari) == 3)
+    # (نسخهٔ ۱۴ دسامبرِ خودِ دیپ‌سیک) ⇒ سه ردیف؛ ۱۵ دسامبر: ۱۲۱۴-فلکس هم آمد ⇒ چهار ردیف.
+    sanj('کاتالوگِ asari چهار ردیف دارد', len(rows_asari) == 4)
     sar = next((r for r in rows_asari
                 if r.get('id') == 'asari/deepseek-v4.1-flash-1017'), {})
     sanj('شناسهٔ asari پیشوند دارد', sar.get('id') == 'asari/deepseek-v4.1-flash-1017')
@@ -142,6 +142,8 @@ def main():
     finally:
         g.pishfarz_ha = asl_tabe
 
+    sanj('شناسهٔ OpenRouter با پیشوندِ مدلِ OpenCode به OpenCode نمی‌رود',
+         g.route('openai/gpt-6-luna-pro')[0] == 'openrouter')
     # ۶) فایلِ خراب/نبود ⇒ سقوط نکردن
     fil = g.PISHFARZ_FILE
     with tempfile.NamedTemporaryFile('w', suffix='.toml', delete=False) as f:

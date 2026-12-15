@@ -84,3 +84,11 @@ test('shared aliases and draft refresh use the same effective frozen policy as e
  assert.equal(resolveTickState({home:dir,cwd:dir,sessionId:'draft',name:'Read',source:'claude',scope:'poshe'}).on,false)
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 })
+test('a symlinked project path matches the pinned policy snapshot (sameCwd)',async()=>{
+ const {captureTickSnapshot,resolveTickState}=await import('../tools-bridge.mjs');const dir=make();try{
+ const conf=path.join(dir,'.claude');fs.mkdirSync(conf);fs.writeFileSync(path.join(conf,'tik_ha.json'),JSON.stringify({kooch:1,poshe:{[dir]:{abzar:{Read:false}}}}))
+ captureTickSnapshot({home:dir,cwd:dir,sessionId:'sym',createdAt:100})
+ const link=path.join(dir,'alias');fs.symlinkSync(dir,link)
+ assert.equal(resolveTickState({home:dir,cwd:link,sessionId:'sym',name:'claude_Read',source:'claude',scope:'chat'}).on,false)
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+})

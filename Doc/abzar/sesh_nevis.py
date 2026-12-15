@@ -20,9 +20,11 @@
 کدِ خروج: ۰ موفق · ۱ خطا · ۲ استفادهٔ غلط
 """
 import argparse
+import copy
 import glob
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -31,8 +33,22 @@ import uuid
 RISHE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB_HERMES = os.path.expanduser('~/.hermes/state.db')
 PROJECTS = os.path.expanduser('~/.claude/projects')
-VERSION = '2.1.327'
+VERSION = '2.1.327'  # fallback if no extension folder is found
 HELP = __doc__
+
+
+def noskhe():
+    """نسخهٔ نصب‌شدهٔ اکستنشن کلود (به‌جای عددِ هاردکد لم‌شده)."""
+    vers = []
+    for f in glob.glob(os.path.expanduser('~/.vscode/extensions/anthropic.claude-code-*')):
+        m = re.match(r'anthropic\.claude-code-([0-9]+\.[0-9]+\.[0-9]+)', os.path.basename(f))
+        if m:
+            vers.append(tuple(int(x) for x in m.group(1).split('.')))
+    return '.'.join(map(str, max(vers))) if vers else VERSION
+
+
+# مدلِ سشنِ ساخته‌شده؛ با متغیرِ محیط هم قابلِ تغییر است (مقدارِ ثابت در کد کافی نیست)
+MODEL_SESH = os.environ.get('SESH_NEVIS_MODEL') or 'deepseek-v4.1-flash'
 
 
 def ghalb():
@@ -105,13 +121,14 @@ def besaz(session, cwd, ghalb_, c):
         for role, content, ts in rows:
             if role not in ('user', 'assistant'):
                 continue
-            q = dict(ghalb_[role])
+            # فقط فیلدهای ساختاری از قالب گرفته می‌شوند؛ نه gitBranch/slug/promptId/... سشنِ دیگری (بازبینی Gemini)
+            q = {'type': role}
             u = str(uuid.uuid4())
             q['uuid'] = u
             q['parentUuid'] = parent
             q['sessionId'] = session_id
             q['cwd'] = pooshe
-            q['version'] = VERSION
+            q['version'] = noskhe()
             q['isSidechain'] = False
             q['userType'] = 'external'
             q['timestamp'] = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime(ts))
@@ -120,7 +137,7 @@ def besaz(session, cwd, ghalb_, c):
             else:
                 q['message'] = {'id': 'msg_' + uuid.uuid4().hex[:20], 'type': 'message',
                                 'role': 'assistant', 'container': None,
-                                'model': 'deepseek-v4.1-flash',
+                                'model': MODEL_SESH,
                                 'content': [{'type': 'text', 'text': content}],
                                 'stop_reason': 'end_turn', 'stop_sequence': None,
                                 'usage': {'input_tokens': 0, 'output_tokens': 0,

@@ -726,7 +726,11 @@ export function apply(ctx) {
           // چتِ همین حالا هم اگر تازه باشد، بی‌بستن دوباره تیک می‌گیرد
           if (draft) {
             applyTik(live, 'baad-az-sabt', { store: saved.store, changes: saved.changes })
-            toolHelp.updateDraftTickSnapshot({home,cwd:fs.realpathSync(cwd),sessionId:parts.sessionId,changes:saved.changes})
+            // cwd می‌تواند خالی باشد (مثلاً تیکِ سراسری از چتِ بی‌مسیر)؛ realpathSync('') یا
+            // ناهم‌خوانیِ snapshot نباید کلِ POST را ۵۰۰ کند (بازبینی Gemini). تیک قبلاً ذخیره شده.
+            try {
+              toolHelp.updateDraftTickSnapshot({home,cwd:cwd ? fs.realpathSync(cwd) : '',sessionId:parts.sessionId,changes:saved.changes})
+            } catch (err) { ctx.logger?.warn?.('draft tick snapshot: ' + (err && err.message || err)) }
           }
           const available = await collectAvailable(ctx, parts.sessionId, parts.cwd, home)
           const policy = sath === 'chat' ? readPolicy(home, parts.sessionId) : null

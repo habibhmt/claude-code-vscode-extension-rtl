@@ -1222,7 +1222,7 @@ ba_motaghayerha = ["neshane_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["fekr_bi_kadr", "jadval_tamas"]
-jaye = ["claude-ui-buttons.js:3774"]
+jaye = ["claude-ui-buttons.js:3779"]
 
 [KELID_JA_AMAR]
 yani = "کلیدِ localStorage که جای جدولِ «تماس‌ها» را نگه می‌دارد"
@@ -1234,7 +1234,7 @@ ba_motaghayerha = ["ja_kuchak_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["fekr_bi_kadr", "jadval_tamas"]
-jaye = ["claude-ui-buttons.js:3774"]
+jaye = ["claude-ui-buttons.js:3779"]
 
 [sotun_amar]
 yani = "ستون‌های جدولِ «تماس‌ها» و اسمِ فارسیِ هر کدام"
@@ -1246,7 +1246,7 @@ ba_motaghayerha = ["radif_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["fekr_bi_kadr", "jadval_bozorg", "jadval_kuchak"]
-jaye = ["claude-ui-buttons.js:3775"]
+jaye = ["claude-ui-buttons.js:3780"]
 
 [radif_amar]
 yani = "ردیف‌های جدولِ «تماس‌ها»: ۱ ساعت، ۲۴ ساعت، کل"
@@ -1258,7 +1258,7 @@ ba_motaghayerha = ["sotun_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["fekr_bi_kadr", "jadval_bozorg", "jadval_kuchak"]
-jaye = ["claude-ui-buttons.js:3777"]
+jaye = ["claude-ui-buttons.js:3782"]
 
 [amar_matn_akhar]
 yani = "آخرین دادهٔ کشیده‌شده؛ بی‌تغییر دوباره کشیده نمی‌شود"
@@ -1270,7 +1270,7 @@ ba_motaghayerha = []
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["amar_bozorgi", "fekr_bi_kadr", "jadval_tamas"]
-jaye = ["claude-ui-buttons.js:3778"]
+jaye = ["claude-ui-buttons.js:3783"]
 
 [amar_bozorg]
 yani = "جدولِ «تماس‌ها» در حالتِ بزرگ است"
@@ -1282,7 +1282,7 @@ ba_motaghayerha = ["ja_kuchak_amar"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 22:08)"
 khanandeha = ["amar_bozorgi", "fekr_bi_kadr", "jadval_tamas"]
-jaye = ["claude-ui-buttons.js:3778"]
+jaye = ["claude-ui-buttons.js:3783"]
 
 [ja_kuchak_amar]
 yani = "جای جدولِ کوچک پیش از بزرگ شدن، تا × یا کلیکِ بیرون آن را همان‌جا برگرداند"
@@ -1294,7 +1294,7 @@ ba_motaghayerha = ["amar_bozorg", "KELID_JA_AMAR"]
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 23:48)"
 khanandeha = ["amar_bozorgi", "fekr_bi_kadr"]
-jaye = ["claude-ui-buttons.js:3778"]
+jaye = ["claude-ui-buttons.js:3783"]
 
 [amar_dar_rah]
 yani = "یک رسمِ دوبارهٔ جدول در فریمِ بعد در راه است (دو تا پشتِ هم نه)"
@@ -1306,7 +1306,7 @@ ba_motaghayerha = []
 tarif = "19"
 tayid = "پیشنهاد — تأییدنشده (آمده 2026-10-26 23:18)"
 khanandeha = ["jadval_tamas"]
-jaye = ["claude-ui-buttons.js:3893"]
+jaye = ["claude-ui-buttons.js:3898"]
 
 [timer]
 yani = "زمان‌سنجِ همان گشتن"
@@ -1318,7 +1318,7 @@ ba_motaghayerha = []
 tarif = "04"
 tayid = "حدس — قبلاً «حبیب ۲۵ اکت … «بله»» بود؛ آن «بله» مالِ قاعدهٔ اسم‌ها بود، نه این متن (حبیب ۲۹ اکت ۰۴:۲۳ «بزن همه رو»)"
 khanandeha = ["baz_shodan_ba_hover", "gloss_nasb", "menu_naghl", "navar_keshidan", "tz_sakht_radif"]
-jaye = ["claude-ui-buttons.js:4194"]
+jaye = ["claude-ui-buttons.js:4199"]
 
 [gorooh_hook]
 yani = "نوع‌های پیامِ هوک که بعد از ریلود از فایلِ چت دوباره به صفحه داده می‌شوند"
@@ -1450,7 +1450,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["jadval_tamas", "neshan_tarjome"]
-jaye = ["claude-ui-buttons.js:3905"]
+jaye = ["claude-ui-buttons.js:3910"]
 
 [tarjome_mt]
 yani = "زمانِ آخرین نسخهٔ فایلِ ترجمه که رسید؛ میزبان فقط اگر عوض شده بفرستد"
@@ -1462,7 +1462,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["jadval_tamas", "neshan_tarjome"]
-jaye = ["claude-ui-buttons.js:3905"]
+jaye = ["claude-ui-buttons.js:3910"]
 
 [tarjome_sid]
 yani = "ترجمه‌ها مالِ کدام چت‌اند؛ چت که عوض شد از نو گرفته می‌شوند"
@@ -1474,7 +1474,7 @@ ba_motaghayerha = []
 tarif = "22"
 tayid = "پیشنهاد — اسم را حبیب هنوز تأیید نکرده"
 khanandeha = ["jadval_tamas", "neshan_tarjome"]
-jaye = ["claude-ui-buttons.js:3905"]
+jaye = ["claude-ui-buttons.js:3910"]
 
 [ravand_akhar]
 yani = "روندهایی که الان در کادر نشان داده می‌شوند؛ هر کدام با حرف‌های عینیِ حبیب"

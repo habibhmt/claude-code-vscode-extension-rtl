@@ -174,30 +174,30 @@
 | 168 | `TIK_GOROOH` | sabet | — | claude-ui-buttons.js:2655 | prv_sakht_safhe, tik_resid | — | — | — |
 | 169 | `TIK_ESM_SATH` | sabet | — | claude-ui-buttons.js:2656 | prv_sakht_safhe, tik_sakht_radif | — | — | — |
 | 170 | `TZ_NOSKHE_PISH` | sabet | کجا: تبِ تنظیمات کلود · چیه: نسخه‌ای که پیش‌فرض‌های فهرست روی آن سنجیده شد، وقتی مهرِ ~/.claude/crtl_pish_sanjide.json هنوز نیست · مثال: روشن (پیش‌فرض نسخهٔ 2.1.318) | claude-ui-buttons.js:3001 | tz_khali, tz_mani | 24 | — | ؟ |
-| 171 | `BARCHASB_FEKR` | sabet | — | claude-ui-buttons.js:3570 | neshan_hook_va_hads, shenavar_fekr | — | — | — |
-| 172 | `fekr_akhar` | vaziat | — | claude-ui-buttons.js:3570 | neshan_hook_va_hads, shenavar_fekr | — | — | — |
-| 173 | `NESHANE_SHENAVAR` | sabet | — | claude-ui-buttons.js:3573 | khandan_khat_shenavar, neshan_hook_va_hads | — | — | — |
-| 174 | `KELID_TARIKHCHE_FEKR_PAYE` | sabet | — | claude-ui-buttons.js:3635 | shenavar_fekr, tarikhche_fekr, zakhire_tarikhche_fekr | — | — | — |
-| 175 | `HAD_TARIKHCHE_FEKR` | sabet | — | claude-ui-buttons.js:3635 | shenavar_fekr | — | — | — |
-| 176 | `tarikhche_bi_shenase` | vaziat | — | claude-ui-buttons.js:3635 | shenavar_fekr, tarikhche_fekr, zakhire_tarikhche_fekr | — | — | — |
-| 177 | `KELID_META_FEKR_PAYE` | sabet | — | claude-ui-buttons.js:3658 | meta_fekr, yeksan_ba_ghabli, zakhire_meta_fekr | — | — | — |
-| 178 | `meta_bi_shenase` | vaziat | — | claude-ui-buttons.js:3658 | meta_fekr, yeksan_ba_ghabli, zakhire_meta_fekr | — | — | — |
-| 179 | `ZAMAN_FEKR` | sabet | — | claude-ui-buttons.js:3671 | matn_shomare_fekr, zakhire_meta_fekr | — | — | — |
-| 180 | `KELID_JA_FEKR` | sabet | — | claude-ui-buttons.js:3711 | ja_fekr, sakhtan_shenavar | — | — | — |
-| 181 | `NESHANE_AMAR` | sabet | همان neshane_amar ِ مود، در صفحه: خطِ پنهانِ دادهٔ جدولِ «تماس‌ها» را پیدا می‌کند | claude-ui-buttons.js:3774 | fekr_bi_kadr, jadval_tamas | 19 | `neshane_amar` | ؟ |
-| 182 | `KELID_JA_AMAR` | sabet | کلیدِ localStorage که جای جدولِ «تماس‌ها» را نگه می‌دارد | claude-ui-buttons.js:3774 | fekr_bi_kadr, jadval_tamas | 19 | `ja_kuchak_amar` | ؟ |
-| 183 | `sotun_amar` | sabet | ستون‌های جدولِ «تماس‌ها» و اسمِ فارسیِ هر کدام | claude-ui-buttons.js:3775 | fekr_bi_kadr, jadval_bozorg, jadval_kuchak | 19 | `radif_amar` | ؟ |
-| 184 | `radif_amar` | sabet | ردیف‌های جدولِ «تماس‌ها»: ۱ ساعت، ۲۴ ساعت، کل | claude-ui-buttons.js:3777 | fekr_bi_kadr, jadval_bozorg, jadval_kuchak | 19 | `sotun_amar` | ؟ |
-| 185 | `amar_matn_akhar` | vaziat | آخرین دادهٔ کشیده‌شده؛ بی‌تغییر دوباره کشیده نمی‌شود | claude-ui-buttons.js:3778 | amar_bozorgi, fekr_bi_kadr, jadval_tamas | 19 | — | ؟ |
-| 186 | `amar_bozorg` | vaziat | جدولِ «تماس‌ها» در حالتِ بزرگ است | claude-ui-buttons.js:3778 | amar_bozorgi, fekr_bi_kadr, jadval_tamas | 19 | `ja_kuchak_amar` | ؟ |
-| 187 | `ja_kuchak_amar` | vaziat | جای جدولِ کوچک پیش از بزرگ شدن، تا × یا کلیکِ بیرون آن را همان‌جا برگرداند | claude-ui-buttons.js:3778 | amar_bozorgi, fekr_bi_kadr | 19 | `amar_bozorg`, `KELID_JA_AMAR` | ؟ |
-| 188 | `amar_dar_rah` | vaziat | یک رسمِ دوبارهٔ جدول در فریمِ بعد در راه است (دو تا پشتِ هم نه) | claude-ui-buttons.js:3893 | jadval_tamas | 19 | — | ؟ |
-| 189 | `tarjome_ha` | motaghayer | ترجمه‌های همین چت، به کلیدِ اولِ متنِ جواب | claude-ui-buttons.js:3905 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
-| 190 | `tarjome_mt` | motaghayer | زمانِ آخرین نسخهٔ فایلِ ترجمه که رسید؛ میزبان فقط اگر عوض شده بفرستد | claude-ui-buttons.js:3905 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
-| 191 | `tarjome_sid` | motaghayer | ترجمه‌ها مالِ کدام چت‌اند؛ چت که عوض شد از نو گرفته می‌شوند | claude-ui-buttons.js:3905 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
-| 192 | `NAVAR` | sabet | — | claude-ui-buttons.js:4003 | navar_bozorgi, navar_ja_pishfarz, navar_jabe, navar_keshidan, navar_porsidan, neshan_tarjome | — | — | — |
-| 193 | `KELID_JA_NAVAR` | sabet | — | claude-ui-buttons.js:4003 | navar_jabe, neshan_tarjome | — | — | — |
-| 194 | `timer` | vaziat | زمان‌سنجِ همان گشتن | claude-ui-buttons.js:4194 | baz_shodan_ba_hover, gloss_nasb, menu_naghl, navar_keshidan, tz_sakht_radif | 04 | — | ✓ |
+| 171 | `BARCHASB_FEKR` | sabet | — | claude-ui-buttons.js:3575 | neshan_hook_va_hads, shenavar_fekr | — | — | — |
+| 172 | `fekr_akhar` | vaziat | — | claude-ui-buttons.js:3575 | neshan_hook_va_hads, shenavar_fekr | — | — | — |
+| 173 | `NESHANE_SHENAVAR` | sabet | — | claude-ui-buttons.js:3578 | khandan_khat_shenavar, neshan_hook_va_hads | — | — | — |
+| 174 | `KELID_TARIKHCHE_FEKR_PAYE` | sabet | — | claude-ui-buttons.js:3640 | shenavar_fekr, tarikhche_fekr, zakhire_tarikhche_fekr | — | — | — |
+| 175 | `HAD_TARIKHCHE_FEKR` | sabet | — | claude-ui-buttons.js:3640 | shenavar_fekr | — | — | — |
+| 176 | `tarikhche_bi_shenase` | vaziat | — | claude-ui-buttons.js:3640 | shenavar_fekr, tarikhche_fekr, zakhire_tarikhche_fekr | — | — | — |
+| 177 | `KELID_META_FEKR_PAYE` | sabet | — | claude-ui-buttons.js:3663 | meta_fekr, yeksan_ba_ghabli, zakhire_meta_fekr | — | — | — |
+| 178 | `meta_bi_shenase` | vaziat | — | claude-ui-buttons.js:3663 | meta_fekr, yeksan_ba_ghabli, zakhire_meta_fekr | — | — | — |
+| 179 | `ZAMAN_FEKR` | sabet | — | claude-ui-buttons.js:3676 | matn_shomare_fekr, zakhire_meta_fekr | — | — | — |
+| 180 | `KELID_JA_FEKR` | sabet | — | claude-ui-buttons.js:3716 | ja_fekr, sakhtan_shenavar | — | — | — |
+| 181 | `NESHANE_AMAR` | sabet | همان neshane_amar ِ مود، در صفحه: خطِ پنهانِ دادهٔ جدولِ «تماس‌ها» را پیدا می‌کند | claude-ui-buttons.js:3779 | fekr_bi_kadr, jadval_tamas | 19 | `neshane_amar` | ؟ |
+| 182 | `KELID_JA_AMAR` | sabet | کلیدِ localStorage که جای جدولِ «تماس‌ها» را نگه می‌دارد | claude-ui-buttons.js:3779 | fekr_bi_kadr, jadval_tamas | 19 | `ja_kuchak_amar` | ؟ |
+| 183 | `sotun_amar` | sabet | ستون‌های جدولِ «تماس‌ها» و اسمِ فارسیِ هر کدام | claude-ui-buttons.js:3780 | fekr_bi_kadr, jadval_bozorg, jadval_kuchak | 19 | `radif_amar` | ؟ |
+| 184 | `radif_amar` | sabet | ردیف‌های جدولِ «تماس‌ها»: ۱ ساعت، ۲۴ ساعت، کل | claude-ui-buttons.js:3782 | fekr_bi_kadr, jadval_bozorg, jadval_kuchak | 19 | `sotun_amar` | ؟ |
+| 185 | `amar_matn_akhar` | vaziat | آخرین دادهٔ کشیده‌شده؛ بی‌تغییر دوباره کشیده نمی‌شود | claude-ui-buttons.js:3783 | amar_bozorgi, fekr_bi_kadr, jadval_tamas | 19 | — | ؟ |
+| 186 | `amar_bozorg` | vaziat | جدولِ «تماس‌ها» در حالتِ بزرگ است | claude-ui-buttons.js:3783 | amar_bozorgi, fekr_bi_kadr, jadval_tamas | 19 | `ja_kuchak_amar` | ؟ |
+| 187 | `ja_kuchak_amar` | vaziat | جای جدولِ کوچک پیش از بزرگ شدن، تا × یا کلیکِ بیرون آن را همان‌جا برگرداند | claude-ui-buttons.js:3783 | amar_bozorgi, fekr_bi_kadr | 19 | `amar_bozorg`, `KELID_JA_AMAR` | ؟ |
+| 188 | `amar_dar_rah` | vaziat | یک رسمِ دوبارهٔ جدول در فریمِ بعد در راه است (دو تا پشتِ هم نه) | claude-ui-buttons.js:3898 | jadval_tamas | 19 | — | ؟ |
+| 189 | `tarjome_ha` | motaghayer | ترجمه‌های همین چت، به کلیدِ اولِ متنِ جواب | claude-ui-buttons.js:3910 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
+| 190 | `tarjome_mt` | motaghayer | زمانِ آخرین نسخهٔ فایلِ ترجمه که رسید؛ میزبان فقط اگر عوض شده بفرستد | claude-ui-buttons.js:3910 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
+| 191 | `tarjome_sid` | motaghayer | ترجمه‌ها مالِ کدام چت‌اند؛ چت که عوض شد از نو گرفته می‌شوند | claude-ui-buttons.js:3910 | jadval_tamas, neshan_tarjome | 22 | — | ؟ |
+| 192 | `NAVAR` | sabet | — | claude-ui-buttons.js:4008 | navar_bozorgi, navar_ja_pishfarz, navar_jabe, navar_keshidan, navar_porsidan, neshan_tarjome | — | — | — |
+| 193 | `KELID_JA_NAVAR` | sabet | — | claude-ui-buttons.js:4008 | navar_jabe, neshan_tarjome | — | — | — |
+| 194 | `timer` | vaziat | زمان‌سنجِ همان گشتن | claude-ui-buttons.js:4199 | baz_shodan_ba_hover, gloss_nasb, menu_naghl, navar_keshidan, tz_sakht_radif | 04 | — | ✓ |
 | 195 | `gorooh_hook` | sabet | نوع‌های پیامِ هوک که بعد از ریلود از فایلِ چت دوباره به صفحه داده می‌شوند | claude-host-hook.js:1081 | khat_ha_ye_hook_dar_file, sakht_khat_hook | 11 | `neshane_hook` | ✓ |
 | 196 | `neshane_hook` | sabet | بایت‌های نشانِ خطِ هوک در فایلِ چت؛ فایل تکه‌تکه گشته می‌شود، نه یک‌جا | claude-host-hook.js:1094 | khat_ha_ye_hook_dar_file, masir_transcript | 11 | `gorooh_hook` | ✓ |
 | 197 | `UPSTREAM` | sabet | کجا: دروازه · چیه: آدرسِ پایهٔ اوپن‌کد که پیام‌ها به آن می‌رود · مثال: پیامِ کلود کد به ⟦UPSTREAM⟧ می‌رسد | abzar/darvaze/scripts/opencode_gateway.py:64 | — | 00 | `PORT`, `MERGED_CACHE` | ؟ |

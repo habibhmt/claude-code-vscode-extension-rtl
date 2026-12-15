@@ -109,5 +109,5 @@ SESSION = "claude-code-opencode-gateway"   # از abzar/darvaze/scripts/opencode
 SOAL_SABR_MS = 250   # از claude-ui-buttons.js:1757
 TZ_CHROME = "claudeInChromeDefaultEnabled"   # از claude-ui-buttons.js:2456
 TZ_NOSKHE_PISH = "2.1.318"   # از claude-ui-buttons.js:3001
-amar_dar_rah = false   # از claude-ui-buttons.js:3893
+amar_dar_rah = false   # از claude-ui-buttons.js:3898
 timer = 0   # از dsh-rtl/client.js:1269

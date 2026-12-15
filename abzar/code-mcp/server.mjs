@@ -102,6 +102,7 @@ function runCommand({ command, cwd, env, timeout, nothrow }) {
       ),
     );
     child.on("close", (code) => {
+      if (settled) return; // بعد از تایم‌اوت قبلاً resolve شده؛ Promise.reject دوم unhandled می‌ساخت
       clearTimeout(timer);
       const merged = stdout + (stderr ? (stdout ? "\n" : "") + stderr : "");
       const out = makeOutput({

@@ -38,6 +38,33 @@ def backup(label):
     return d
 
 
+def good_plist(label):
+    return os.path.expanduser(f'~/.claude/backups/{label}.good.plist')
+
+
+def remember_good(label):
+    """پلیستِ سالم را نگه دار تا «برگشت» به پلیستِ خرابِ همین الان برنگردد."""
+    try:
+        os.makedirs(os.path.dirname(good_plist(label)), exist_ok=True)
+        shutil.copy2(plist_of(label), good_plist(label))
+    except OSError:
+        pass
+
+
+def rollback_source(label, d):
+    g = good_plist(label)
+    if os.path.exists(g):
+        return g
+    return os.path.join(d, os.path.basename(plist_of(label)))
+
+
+def service_loaded(label):
+    """بارگذاریِ سرویس در launchd (برای سرویس‌های غیرِ دروازه معیار همان است)."""
+    r = subprocess.run(['launchctl', 'print', f'gui/{os.getuid()}/{label}'],
+                       capture_output=True, text=True)
+    return r.returncode == 0
+
+
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
     return r.returncode, (r.stdout + r.stderr).strip()[:200]
@@ -92,10 +119,14 @@ def main():
         print('  ', 'will run:' if live else 'plan:', s)
 
     if not live:
-        w = wrapper_salem()
-        print('سلامتِ فعلی — /v1/models:', salamat_gateway())
-        for p, path, ok in w:
-            print(f'  wrapper {"✅" if ok else "❌"} {path}  ({os.path.basename(os.path.dirname(os.path.dirname(p)))})')
+        if label == label_service_gateway:
+            w = wrapper_salem()
+            print('سلامتِ فعلی — /v1/models:', salamat_gateway())
+            for p, path, ok in w:
+                print(f'  wrapper {"✅" if ok else "❌"} {path}  ({os.path.basename(os.path.dirname(os.path.dirname(p)))})')
+        else:
+            # سلامتِ /v1/models و wrapperِ VS Code فقط مالِ دروازه است، نه هر سرویسی
+            print('بارگذاریِ فعلی در launchd:', 'بله' if service_loaded(label) else 'نه')
         print('حالتِ خشک: هیچ سرویسی دست نخورد. برای اجرای واقعی --live بده.')
         return 0
 
@@ -139,26 +170,31 @@ def main():
                 if rc == 0:
                     break
         if cmd[1] == 'bootstrap' and rc != 0:
-            print('❌ bootstrap نشد — برگشت به پشتیبان')
-            shutil.copy2(os.path.join(d, os.path.basename(plist_of(label))), plist_of(label))
+            print('❌ bootstrap نشد — برگشت به آخرین پلیستِ سالم')
+            shutil.copy2(rollback_source(label, d), plist_of(label))
             run(['launchctl', 'bootstrap', f'gui/{uid}', plist_of(label)])
             return 1
         if cmd[1] == 'bootout' and rc not in (0, 3):   # 3 = نبود، عیب نیست
             print('⚠️ bootout با کدِ', rc)
 
     time.sleep(2)
-    code = salamat_gateway()
-    print('سلامت — /v1/models:', code)
-    ok = code == code_salamat_gateway
-    for p, path, wok in wrapper_salem():
-        print(f'  wrapper {"✅" if wok else "❌"} {path}')
-        ok = ok and wok
+    if label == label_service_gateway:
+        code = salamat_gateway()
+        print('سلامت — /v1/models:', code)
+        ok = code == code_salamat_gateway
+        for p, path, wok in wrapper_salem():
+            print(f'  wrapper {"✅" if wok else "❌"} {path}')
+            ok = ok and wok
+    else:
+        ok = service_loaded(label)
+        print('سلامت — بارگذاری در launchd:', 'بله' if ok else 'نه')
     if not ok:
-        print('❌ سلامت رد شد — برگشت به پشتیبان')
-        shutil.copy2(os.path.join(d, os.path.basename(plist_of(label))), plist_of(label))
+        print('❌ سلامت رد شد — برگشت به آخرین پلیستِ سالم')
+        shutil.copy2(rollback_source(label, d), plist_of(label))
         run(['launchctl', 'bootout', f'gui/{uid}/{label}'])
         run(['launchctl', 'bootstrap', f'gui/{uid}', plist_of(label)])
         return 1
+    remember_good(label)
     print('✅ سالم:', label)
     return 0
 

@@ -96,7 +96,12 @@ function scanFile(file, now) {
   };
   const t5 = now - 5 * 3600e3, t7 = now - 7 * 86400e3;
 
+  // رونوشت ممکن است یک پیام را چند بار (اسنپ‌شاتِ تدریجیِ استریم) داشته باشد؛
+  // با message.id یکی می‌شود و آخرین نسخه ملاک است (بازبینی Gemini).
+  const byMsg = new Map();
+  let lineNo = 0;
   for (const line of text.split('\n')) {
+    lineNo++;
     if (!line) continue;
     let e; try { e = JSON.parse(line); } catch { continue; }
     if (e.cwd) d.cwd = e.cwd;
@@ -111,6 +116,11 @@ function scanFile(file, now) {
     d.model = model;
     const ctx = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
     d.ctxTokens = ctx;
+    const mid = msg.id || e.uuid || ('anon-' + lineNo);
+    byMsg.delete(mid);
+    byMsg.set(mid, { ts, model, u });
+  }
+  for (const { ts, model, u } of byMsg.values()) {
     const cost = modelWeight(model) * (
       KIND_W.input * (u.input_tokens || 0) +
       KIND_W.cache_creation * (u.cache_creation_input_tokens || 0) +

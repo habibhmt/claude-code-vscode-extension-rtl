@@ -1700,9 +1700,15 @@ async function ejra_ba_shart($, ev, p) {
 async function p_akhar_nobat($, p) {
   try {
     const f = await fasele_ha($), t = await $.clock.now(), q = { ...p }
+    const sid = await $.session.id()
+    const ak = akharin_har_bakhsh.get(sid) || {}; akharin_har_bakhsh.set(sid, ak)
     let tokens = 0
     if (JSON.stringify(f.val.goruh).includes('chat_bozorg')) try { tokens = (await $.session.usage()).context.tokens || 0 } catch {}
-    for (const k of bakhsh_fasele) if (q[k] && !dar_shart(f.val.goruh[k], { no: 'akhar', t, tokens })) q[k] = false
+    for (const k of bakhsh_fasele) {
+      // akharin هم لازم است: شرطِ «آخر نوبت و هر N دقیقه» بی آن همیشه true می‌شود (بازبینی Gemini)
+      if (q[k] && !dar_shart(f.val.goruh[k], { no: 'akhar', t, tokens, akharin: ak[k] || 0 })) q[k] = false
+    }
+    for (const k of bakhsh_fasele) if (q[k]) ak[k] = t
     return q
   } catch { return p }
 }

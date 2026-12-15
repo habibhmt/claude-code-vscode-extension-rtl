@@ -73,6 +73,7 @@ class Connection {
       for (const [, w] of this.waiting) w.reject(this.dead);
       this.waiting.clear();
       this.child = null;
+      if (pool.get(this.name) === this) pool.delete(this.name); // اتصالِ مرده در استخر نماند
     });
     await this.request("initialize", {
       protocolVersion: "2025-06-18",
@@ -195,9 +196,13 @@ async function connection(name, cwd) {
     throw new Error(`سروری به نامِ «${name}» ثبت نشده. ثبت‌شده‌ها: ${Object.keys(servers).join(", ") || "(هیچ)"}`);
   }
   const conn = new Connection(name, launcher);
-  pool.set(name, conn);
   hookCleanup();
-  await conn.start();
+  try { await conn.start() } catch (e) {
+    try { conn.stop() } catch {}
+    throw e
+  }
+  // فقط اتصالِ سالم وارد استخر می‌شود؛ وگرنه سرورِ مرده تا ری‌استارت در استخر می‌ماند.
+  pool.set(name, conn);
   return conn;
 }
 

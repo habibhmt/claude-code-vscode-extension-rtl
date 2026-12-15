@@ -14,7 +14,7 @@ usage:
   nazer_mojri.py --hame     همهٔ ایرادها از اول (بی‌توجه به دفعهٔ قبل)
 """
 import json, os, re, subprocess, sys, time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 HOME = os.path.expanduser('~')
 REPO = os.environ.get('NAZER_REPO') or os.path.join(HOME, '1-MY-WORK/136th-day-fix-rtl-claude')
@@ -184,7 +184,7 @@ def bi_javab(khat, daghiqe=15):
             if kj['abzar'] or kj['matn']:
                 javab = True
                 break
-        if not javab and ((payan or datetime.now()) - z).total_seconds() > daghiqe * 60:
+        if not javab and ((payan or datetime.now(timezone.utc).replace(tzinfo=None)) - z).total_seconds() > daghiqe * 60:
             bad.append({'noe': 'بی‌جواب', 'ts': k['ts'][11:16],
                         'nagh': k['matn'][:70].replace('\n', ' ')})
     return bad

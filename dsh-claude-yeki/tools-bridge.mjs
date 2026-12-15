@@ -97,7 +97,11 @@ export class SessionToolBridge {
       const real=fs.realpathSync(path.resolve(this.cwd,arg[field]||this.cwd))
       if(!within(this.cwd,real))throw Error('path outside bound project')
       arg[field]=real
-      if(!isRead)assertNoSymlinks(real)
+      // glob/grep جست‌وجوی بازگشتی‌اند و مسیرشان اغلب خودِ ریشهٔ پروژه است؛ گردشِ syncِ کلِ درخت
+      // (با node_modules) فقط چون یک symlink هست خطا می‌داد و event loop را قفل می‌کرد. خودِ
+      // glob/grep به‌طور پیش‌فرض از symlink‌ها عبور نمی‌کنند؛ مسیرِ واقعی همچنان داخل پروژه است.
+      const isSearch = name.toLowerCase()==='glob'||name.toLowerCase()==='grep'
+      if(!isRead && !isSearch)assertNoSymlinks(real)
     }
     if(source==='claude') {
       if(!this.claude)throw Error('Claude connection unavailable')

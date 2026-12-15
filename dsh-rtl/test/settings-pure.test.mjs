@@ -146,6 +146,7 @@ test('appSettingRows: برچسبِ فارسی، شرح، و ردیفِ راز پ
   assert.equal(font.label, 'ظاهر و خوانایی — اندازهٔ متنِ گفتگو')
   assert.equal(font.hint, 'رنگ و اندازهٔ نوشته‌ها.')
   assert.equal(font.secret, false)
+  assert.equal(font.value, 14, 'ردیف باید فقط مقدارِ همان کلید را داشته باشد، نه کل شیء namespace')
   const secret = rows.find((r) => r.key === 'apiKey')
   assert.equal(secret.secret, true, 'راز علامت خورده')
   assert.equal(secret.hint, 'این مقدار راز است و نشان داده نمی‌شود')

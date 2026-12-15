@@ -297,7 +297,7 @@ export function appSettingRows(view, locale) {
       key,
       label: secret ? fieldFa : nsLabel + ' — ' + fieldFa,
       hint: secret ? 'این مقدار راز است و نشان داده نمی‌شود' : (entry.tozih || 'تنظیمِ خودِ برنامه؛ مقدارِ الان را می‌گوید.'),
-      value,
+      value: value[key],  // فقط همین فیلد؛ نه کل شیءِ namespace (که ممکن بود رازِ دیگری هم داشته باشد)
       secret,
     })
   }

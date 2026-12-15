@@ -665,7 +665,7 @@ window.__ModuleLoader__.load({
           key,
           label: secret ? fieldFa : nsLabel + ' — ' + fieldFa,
           hint: secret ? 'این مقدار راز است و نشان داده نمی‌شود' : (entry.tozih || 'تنظیمِ خودِ برنامه؛ مقدارِ الان را می‌گوید.'),
-          value,
+          value: value[key],  // فقط همین فیلد؛ نه کل شیءِ namespace (که ممکن بود رازِ دیگری هم داشته باشد)
           secret,
         })
       }
@@ -2590,15 +2590,16 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
       const form = props.form;
       const [value, setValue] = React.useState(row.value);
       const [busy, setBusy] = React.useState(false);
-      const commit = () => {
+      const commit = (next = value) => {
         setBusy(true);
-        form.set(row.key, value).then((ok) => {
+        form.set(row.key, next).then((ok) => {
           setBusy(false);
           if (!ok) toast('برنامه این مقدار را نپذیرفت');
         }, () => { setBusy(false); toast('ذخیره نشد'); });
       };
       if (typeof value === 'boolean') {
-        return h(Switch, { checked: !!value, label: row.label, onToggle: () => { setValue(!value); commit(); } });
+        // مقدارِ تازه باید همان لحظه به set برود؛ commit() قبلی مقدارِ کهنهٔ closure را می‌فرستاد (بازبینی Gemini)
+        return h(Switch, { checked: !!value, label: row.label, onToggle: () => { const next = !value; setValue(next); commit(next); } });
       }
       if (typeof value === 'number') {
         return h('span', { className: 'dsh-rtl-app-edit' },

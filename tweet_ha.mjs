@@ -3,8 +3,8 @@
 // توییت هاشون رو میخوام همیشه … کلا اگه کسی میتونی در بیاری که نکته های ناب به درد بخور میده برای
 // کلود کد پیدا کن و به این لیست اضافه کن»; window 02:50: «بله، هر روز خودکار»).
 //
-//   node tweet_ha.mjs            read, translate with Haiku, write the report (run by com.habib.tweet-ha)
-//   TWEET_KHOSHK=1 node …        read and write, no Haiku, no notification, seen-file untouched
+//   node tweet_ha.mjs            read, translate with Sonnet, write the report (run by com.habib.tweet-ha)
+//   TWEET_KHOSHK=1 node …        read and write, no model, no notification, seen-file untouched
 //
 // x.com is read in a background tab of this project's Chrome (9226), never brought to the front
 // (browser skill rule 3); the tab is closed after each account and the whole Chrome when this run
@@ -35,11 +35,22 @@ const notif = (onvan, matn) => {
 const khata = (s) => { say('❌ ' + s); notif('توییت‌های Claude Code: خطا', s); process.exitCode = 1 }
 
 async function cdp() {
-  const v = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json()
+  const v = await (await fetch(`http://127.0.0.1:${PORT}/json/version`, { signal: AbortSignal.timeout(10000) })).json()
   const ws = new WebSocket(v.webSocketDebuggerUrl); let id = 0; const pend = new Map()
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id) } }
-  await new Promise((ok, na) => { ws.onopen = ok; ws.onerror = na })
-  const send = (method, params = {}, sessionId) => new Promise((ok) => { const i = ++id; pend.set(i, ok); ws.send(JSON.stringify({ id: i, method, params, sessionId })) })
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id).ok(d); pend.delete(d.id) } }
+  await new Promise((ok, na) => {
+    const t = setTimeout(() => na(new Error('WebSocketِ CDP در ۱۰ ثانیه باز نشد')), 10000)
+    ws.onopen = () => { clearTimeout(t); ok() }
+    ws.onerror = (e) => { clearTimeout(t); na(e) }
+  })
+  // هیچ فرمانی نباید تا ابد معلق بماند (بازبینی Gemini): سقفِ پیش‌فرض ۳۰ ثانیه، برای بعضی بلندتر
+  const send = (method, params = {}, sessionId, ms = 30000) => new Promise((ok, na) => {
+    const i = ++id
+    const timer = setTimeout(() => { pend.delete(i); na(new Error(`CDP timeout (${ms}ms): ${method}`)) }, ms)
+    pend.set(i, { ok: (d) => { clearTimeout(timer); ok(d) }, na })
+    try { ws.send(JSON.stringify({ id: i, method, params, sessionId })) } catch (e) { clearTimeout(timer); pend.delete(i); na(e) }
+  })
+  ws.onclose = () => { for (const [, p] of pend) p.na(new Error('CDP بسته شد')); pend.clear() }
   return { ws, send }
 }
 
@@ -74,16 +85,17 @@ async function khandan(send, user, sabr = sabr_safhe_ms) {
 function tarjome(taze) {
   if (KHOSHK) return Object.fromEntries(taze.map((t) => [t.id, { fa: '(خشک) ' + t.matn.slice(0, 80), kar: '-' }]))
   const ext = join(process.env.HOME, '.vscode/extensions')
-  const C = readdirSync(ext).filter((d) => /^anthropic\.claude-code-[\d.]+-darwin-arm64$/.test(d))
+  // از نسخهٔ ۲.۱.۳۳۲ پسوندِ -darwin-arm64 از نامِ پوشه حذف شده؛ هر دو را بپذیر
+  const C = readdirSync(ext).filter((d) => /^anthropic\.claude-code-[\d.]+(?:-darwin-arm64)?$/.test(d))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((d) => join(ext, d, 'resources/native-binary/claude')).filter(existsSync).pop()
   if (!C) throw new Error('claude پیدا نشد')
   const prompt = `این توییت‌ها از آدم‌های Claude Code است. برای هر کدام یک خلاصهٔ فارسیِ ساده (حداکثر ۲ جمله، اصطلاحِ فنی با توضیحِ ساده در پرانتز) و یک «به کارِ حبیب»: اگر نکته یا ترفندِ عملی برای استفاده از Claude Code است، در چند کلمه بگو چه کند؛ اگر نه «-».
 فقط JSON بده، بی هیچ متنِ دیگر: {"<id>": {"fa": "...", "kar": "..."}, ...}
 ${JSON.stringify(taze.map((t) => ({ id: t.id, user: t.user, matn: t.matn, naghl: t.naghl })))}`
   const env = { ...process.env }; for (const k of ['CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ID', 'CLAUDECODE']) delete env[k]
-  const out = execFileSync(C, ['-p', '--model', 'haiku', '--permission-mode', 'dontAsk', '--strict-mcp-config', '--setting-sources', '',
+  const out = execFileSync(C, ['-p', '--model', 'sonnet', '--permission-mode', 'dontAsk', '--strict-mcp-config', '--setting-sources', '',
     '--allowedTools', '', '--max-budget-usd', had_kharj_usd, prompt], { cwd: GOZARESH_DIR, env, timeout: 300000, encoding: 'utf8' })
-  const m = out.match(/\{[\s\S]*\}/); if (!m) throw new Error('جوابِ Haiku JSON نداشت: ' + out.slice(0, 200))
+  const m = out.match(/\{[\s\S]*\}/); if (!m) throw new Error('جوابِ مدل JSON نداشت: ' + out.slice(0, 200))
   return JSON.parse(m[0])
 }
 
@@ -110,7 +122,12 @@ async function asli() {
       const ghabli = new Set(dide[f.user] || []), aval = !dide[f.user]
       for (const t of khodash) {
         if (ghabli.has(t.id)) continue
-        const j = await joziat(t)
+        let j
+        try { j = await joziat(t) } catch (e) {
+          // یک توییتِ خطادار نباید کلِ اجرا را بیندازد؛ در لاگ بیاید و دورِ بعد دوباره تلاش می‌شود
+          say(`⚠️ joziat ${t.user}/${t.id}: ${String(e && e.message || e).slice(0, 160)}`)
+          continue
+        }
         if (aval && Date.now() - Date.parse(j.iso) > had_roz_aval * 864e5) continue
         taze.push(j)
       }

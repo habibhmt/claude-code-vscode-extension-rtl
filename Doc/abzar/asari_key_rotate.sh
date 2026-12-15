@@ -40,8 +40,9 @@ lines.append("ASARI_API_KEY=" + key)
 # اتمیک + 0600: قطع‌شدنِ وسطِ نوشتن نباید .env (با کلیدِ OpenRouter) را خراب کند
 # و فایلِ تازه هم نباید مجوزِ پیش‌فرض بگیرد (سنجیده ۱۰ دسامبر ۲۰۲۶).
 tmp = p.with_name(".env.tmp")
-tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
-os.chmod(tmp, 0o600)
+fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # از لحظهٔ ساخت 0600
+with os.fdopen(fd, "w", encoding="utf-8") as fh:
+    fh.write("\n".join(lines) + "\n")
 os.replace(tmp, p)
 '
 

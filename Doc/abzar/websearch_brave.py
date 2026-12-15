@@ -11,6 +11,7 @@ import json
 import subprocess
 import sys
 import urllib.parse
+import urllib.request
 
 SVC = "ramz-web:api.search.brave.com"
 
@@ -29,13 +30,17 @@ def kilid():
 def jostojo(porsesh, tedad=8):
     url = "https://api.search.brave.com/res/v1/web/search?" + urllib.parse.urlencode(
         {"q": porsesh, "count": tedad})
-    r = subprocess.run(["curl", "-s", "-H", f"X-Subscription-Token: {kilid()}",
-                        "-H", "Accept: application/json", url],
-                       capture_output=True, text=True)
+    # کلید در argv نرود: urllib هدر را داخل همین پروسه می‌فرستد (نه curl -H).
     try:
-        d = json.loads(r.stdout)
+        req = urllib.request.Request(url, headers={"X-Subscription-Token": kilid(), "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read().decode("utf-8", "replace")
+    except Exception as err:  # noqa: BLE001
+        sys.exit("پاسخِ Brave خوانده نشد: " + str(err)[:200])
+    try:
+        d = json.loads(body)
     except Exception:
-        sys.exit("پاسخِ Brave خوانده نشد: " + r.stdout[:200])
+        sys.exit("پاسخِ Brave خوانده نشد: " + body[:200])
     if "error" in d:
         sys.exit("Brave: " + json.dumps(d["error"], ensure_ascii=False)[:200])
     out = []

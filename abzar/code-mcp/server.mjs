@@ -302,9 +302,20 @@ function withReturnOfLastExpression(code) {
   if (i < 0) return code;
   const last = lines[i].trim();
   if (/^(const|let|var|if|for|while|do|switch|try|throw|return|import|export|class|function|async|\{|\/\/)/.test(last)) return code;
-  if (/[;{}]$/.test(last) && !/^\(/.test(last)) return code;
-  lines[i] = "return (" + last.replace(/;$/, "") + ");";
-  return lines.join("\n");
+  if (/;$/.test(last) && !/^\(/.test(last)) return code;
+  const compiles = (body) => { try { new AsyncFunction(`"use strict";\n${body}`); return true; } catch { return false; } };
+  // تک‌خطی: رفتار قبلی
+  const single = [...lines.slice(0, i), "return (" + last.replace(/;$/, "") + ");"].join("\n");
+  if (compiles(single)) return single;
+  // عبارتِ چندخطی که خطِ آخرش فقط ) یا ] یا } است: از عقب شروع کن و تا جایی که
+  // کامپایل شود خطوط را با هم بردار (مثلاً foo(\n bar\n) به‌جای return ()); ).
+  for (let k = i - 1; k >= 0; k--) {
+    if (lines[k].trim() === "") continue;
+    const expr = lines.slice(k, i + 1).join("\n").trim().replace(/;$/, "");
+    const candidate = [...lines.slice(0, k), "return (" + expr + ");"].join("\n");
+    if (compiles(candidate)) return candidate;
+  }
+  return code;
 }
 
 async function runScript(code) {

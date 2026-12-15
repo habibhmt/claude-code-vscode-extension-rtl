@@ -1388,6 +1388,22 @@ html[data-dsh-rtl="on"][data-platform="darwin"]:not([data-fullscreen]) header[da
 html[data-dsh-rtl="on"][data-platform="darwin"][data-fullscreen] header[data-window-drag] {
   padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px)) !important;
 }
+/* در RTL پنلِ کناریِ راست (Timeline/پنل‌ها) هم به لبهٔ چپ می‌آید و نوارِ تب‌هایش
+ * (data-window-drag داخلِ [data-rightbar-col]) زیرِ چراغ‌ها می‌رود (عکس‌های ۰۲:۲۱).
+ * DSH برای این پنل هیچ فضای خالی‌ای رزرو نکرده چون در LTR سمتِ راست است. */
+html[data-dsh-rtl="on"][data-platform="darwin"] [data-rightbar-col] [data-window-drag] {
+  padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px)) !important;
+}
+html[data-dsh-rtl="on"][data-platform="darwin"]:not([data-fullscreen]) [data-rightbar-col] [data-window-drag] {
+  padding-left: max(84px, var(--dsh-frame-leading-clearance, 0px)) !important;
+}
+/* DSH جای خالی را با padding-inline-start روی .titleRow می‌گذارد؛ آن در RTL به
+ * سمتِ راست می‌رود. چون این‌جا فضای فیزیکی چپ را از خودِ header دادیم، آن
+ * paddingِ سمتِ راست را صفر می‌کنیم تا در حالتِ نوارِ کنارِ جمع (clearance=160)
+ * هر دو طرفِ سرصفحه ۱۶۰+۱۴۰px خالی نشود. */
+html[data-dsh-rtl="on"][data-platform="darwin"] header[data-window-drag] [class*="_titleRow"] {
+  padding-inline-start: 0 !important;
+}
 
 /* --- ۲) فونتِ فارسی ------------------------------------------------ */
 html[data-dsh-rtl-font="on"] body,

@@ -239,4 +239,32 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
       await browser.close()
     }
   })
+
+  test('کروم: پنل کناری چپ‌شده و titleRow هم از چراغ مک فاصله می‌گیرند و فضای راست اضافه ندارند', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 1325, height: 828 } })
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-platform="darwin"><head><style>' +
+        'body{margin:0;width:1325px}header{box-sizing:border-box;width:100%;padding:10px 28px 0 20px;display:block}' +
+        '.x_titleRow{padding-inline-start:160px}#rb{padding-left:8px}</style></head><body>' +
+        '<header id="h" data-window-drag><div class="x_titleRow" id="tr">عنوان</div></header>' +
+        '<div data-rightbar-col id="col"><div id="rb" data-window-drag>Timeline</div></div></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      const read = () => page.evaluate(() => ({
+        headerLeft: getComputedStyle(document.getElementById('h')).paddingLeft,
+        titleRowRight: getComputedStyle(document.getElementById('tr')).paddingRight,
+        rightbarLeft: getComputedStyle(document.getElementById('rb')).paddingLeft,
+      }))
+      let r = await read()
+      assert.equal(r.headerLeft, '84px', 'سرصفحه در RTL از چراغ‌ها فاصله می‌گیرد')
+      assert.equal(r.rightbarLeft, '84px', 'پنل کناری که به چپ آمده هم فاصله می‌گیرد')
+      assert.equal(r.titleRowRight, '0px', 'titleRow دیگر padding راست اضافه ندارد')
+      await page.evaluate(() => document.documentElement.setAttribute('data-fullscreen', ''))
+      r = await read()
+      assert.equal(r.headerLeft, '12px', 'در fullscreen چراغ‌ها نیستند و ۸۴px الکی نیست')
+      assert.equal(r.rightbarLeft, '12px', 'پنل کناری در fullscreen فقط ۱۲px')
+    } finally {
+      await browser.close()
+    }
+  })
 }

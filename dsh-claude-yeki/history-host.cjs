@@ -118,7 +118,27 @@ function watchToolChannel(owner, id, channel, {
  return () => clearInterval(timer);
 }
 function lastMessageIsImported(file){
- const fd=fs.openSync(file,'r');try{const size=fs.fstatSync(fd).size;const length=Math.min(size,1024*1024);const bytes=Buffer.alloc(length);fs.readSync(fd,bytes,0,length,size-length);const lines=bytes.toString('utf8').split('\n');for(let i=lines.length-1;i>=0;i--){try{const row=JSON.parse(lines[i]);if(row.type==='user'||row.type==='assistant')return !!row.dshSource;}catch{}}return false;}finally{fs.closeSync(fd);}
+ // از انتها تکه‌تکه (۱MiB) به عقب؛ قبلاً فقط ۱MiB آخر خوانده می‌شد و در چت‌های بزرگ آخرین پیامِ user/assistant پیدا نمی‌شد.
+ const fd=fs.openSync(file,'r');
+ try{
+  const size=fs.fstatSync(fd).size; if(!size)return false;
+  const CH=1024*1024; let pos=size, tail=Buffer.alloc(0);
+  while(pos>0){
+   const len=Math.min(pos,CH), start=pos-len, buf=Buffer.alloc(len);
+   fs.readSync(fd,buf,0,len,start);
+   const data=Buffer.concat([buf,tail]);
+   let end=data.length;
+   while(end>0){
+    let i=end-1; while(i>=0 && data[i]!==10)i--;
+    if(i<0)break;
+    const line=data.subarray(i+1,end).toString('utf8'); end=i;
+    try{const row=JSON.parse(line);if(row.type==='user'||row.type==='assistant')return !!row.dshSource;}catch{}
+   }
+   tail=Buffer.from(data.subarray(0,end)); pos=start;
+  }
+  if(tail.length){try{const row=JSON.parse(tail.toString('utf8'));if(row.type==='user'||row.type==='assistant')return !!row.dshSource;}catch{}}
+  return false;
+ }finally{fs.closeSync(fd);}
 }
 function wireHistory(webview,{claudeHome=path.join(os.homedir(),'.claude'),folders=[],pollMs=750}={}){
  if(!webview||webview.__dshHistoryHost)return;webview.__dshHistoryHost=true;
@@ -164,4 +184,4 @@ function install(vscode,options={}){
  const reg=window.registerWebviewViewProvider;window.registerWebviewViewProvider=function(id,provider,opts){if(provider?.resolveWebviewView){const resolve=provider.resolveWebviewView;provider.resolveWebviewView=function(view){const result=wire(view.webview);view.onDidDispose?.(()=>result?.dispose());return resolve.apply(this,arguments);};}return reg.call(this,id,provider,opts);};
  const ser=window.registerWebviewPanelSerializer;window.registerWebviewPanelSerializer=function(type,provider){if(provider?.deserializeWebviewPanel){const resolve=provider.deserializeWebviewPanel;provider.deserializeWebviewPanel=function(panel){const result=wire(panel.webview);panel.onDidDispose?.(()=>result?.dispose());return resolve.apply(this,arguments);};}return ser.call(this,type,provider);};
 }
-module.exports={wireHistory,install,launch,sharedEffort,boundToolServer,watchToolChannel};
+module.exports={wireHistory,install,launch,sharedEffort,boundToolServer,watchToolChannel,lastMessageIsImported};

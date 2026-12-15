@@ -253,13 +253,13 @@ enum OpenCode {
         }
     }
 
-    static var statusPath: URL {
+    static let statusPath: URL = {
         if let custom = ProcessInfo.processInfo.environment["CLAUDE_USAGE_DIR"], !custom.isEmpty {
             return URL(fileURLWithPath: custom).appendingPathComponent("status.json")
         }
         return FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("1-MY-WORK/136th-day-fix-rtl-claude/abzar/darvaze/.runtime/opencode-go/status.json")
-    }
+    }()
 
     static func loadStatus() -> Symptom? {
         guard let data = try? Data(contentsOf: statusPath),

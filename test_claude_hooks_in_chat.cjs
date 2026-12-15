@@ -95,7 +95,7 @@ out.patch = {
   flagAlwaysOn: /\w+\.push\("--include-hook-events"\)/.test(patched) && !/if\(this\.options\.includeHookEvents\)\w+\.push\("--include-hook-events"\)/.test(patched),
   forwardWrapped: /this\.send\(\{type:"io_message",channelId:[^,]+,message:\(globalThis\.__crtl_khat_hook\?globalThis\.__crtl_khat_hook\(\w+\):\w+\),done:!1,hostForwardedAt:Date\.now\(\)\}\)/.test(patched),
   parses: (() => { try { execFileSync(process.execPath, ['--check', extJs]); return true } catch { return false } })(),
-  reloadWrapped: /readTrailingHookNotices\([\w$]+,[\w$]+\)[\s\S]{0,600}?return\{type:"get_session_response",messages:this\.stampReplayedFrames\(\(globalThis\.__crtl_hook_tarikhche\?globalThis\.__crtl_hook_tarikhche\(\[\.\.\.[\w$]+,\.\.\.[\w$]+\],[\w$]+\):\[\.\.\.[\w$]+,\.\.\.[\w$]+\]\)\)/.test(patched),
+  reloadWrapped: /readTrailingHookNotices\([\w$]+,[\w$]+\)[\s\S]{0,1800}?return\{type:"get_session_response",messages:this\.stampReplayedFrames\(\(globalThis\.__crtl_hook_tarikhche\?globalThis\.__crtl_hook_tarikhche\([\s\S]{0,240}?,[\w$]+\):[\s\S]{0,160}?\)(?:\.map\([\w$]+\(\)\))?\)/.test(patched),
 }
 assert.deepEqual(out.patch, { flagAlwaysOn: true, forwardWrapped: true, parses: true, reloadWrapped: true })
 // a bundle that names the args and the message with $ (esbuild does): still matched

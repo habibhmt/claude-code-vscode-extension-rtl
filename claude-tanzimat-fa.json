@@ -176,5 +176,8 @@
   "disableWindowsBashCommandSplit": "تکه نکردنِ فرمان در ویندوز: فرمانِ Bash یک‌جا برود (فقط ویندوز، فقط تنظیمِ سازمان)",
   "allowNestedModelAccessUnderForceLogin": "در حالت ورود اجباری، مدل تودرتو هم اجازهٔ دسترسی داشته باشد",
   "desktopMcpServersListScope": "فهرستِ مجاز/مسدودِ MCP در اپِ دسکتاپِ کلود کجا هم اجرا شود (فقط اپِ دسکتاپ)",
-  "downloadsMirrorUrl": "آدرسِ آینهٔ دانلودِ نسخه‌های کلود کد، به‌جای downloads.claude.ai (فقط از تنظیماتِ سیاستی)"
+  "downloadsMirrorUrl": "آدرسِ آینهٔ دانلودِ نسخه‌های کلود کد، به‌جای downloads.claude.ai (فقط از تنظیماتِ سیاستی)",
+  "customHeadersHelper": "دستور تولید هدرهای HTTP برای درخواست‌های مدل (فقط از تنظیمات سیاستی/سازمان)",
+  "inferenceIdpOidc": "ورود از طریق ارائه‌دهندهٔ هویت سازمانی (OIDC) با تنظیمات سازمان",
+  "lockedEffortLevel": "سطح افورت قفل‌شده: مدل نمی‌تواند آن را عوض کند (low، medium، high، xhigh)"
 }

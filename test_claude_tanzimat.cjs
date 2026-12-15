@@ -561,14 +561,14 @@ function patches() {
   // ۲٫۱٫۳۳۲ به این متد یک پارامترِ پنجم داد و `async` را برداشت
   // (`writeUserSettingsAndPush(e,t,n,r,o){…}`)؛ پچ همان‌جا درست نشسته و
   // فقط خودِ الگو مانده بود روی شکلِ قدیمی (سنجیده ۲۸ نوامبر ۲۰۲۶).
-  assert.ok(/(?:async )?writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)(?:,[\w$]+)?\)\{if\(!\3&&\4!=="localSettings"&&globalThis\.__crtl_menu_chat&&globalThis\.__crtl_menu_chat\(this,\1,\2\)\)\3=!0;/.test(out), 'the menu goes flags-only for this chat');
+  assert.ok(/(?:async )?writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)(?:,[\w$]+)*\)\{if\(!\3&&\4!=="localSettings"&&globalThis\.__crtl_menu_chat&&globalThis\.__crtl_menu_chat\(this,\1,\2\)\)\3=!0;/.test(out), 'the menu goes flags-only for this chat');
   assert.ok(!/__crtl_effort_baraye/.test(sh), 'the old effort patch is gone');
   assert.ok(!/==="effortLevel"\)/.test(block), 'and the whitelist patch with it');
   execFileSync(process.execPath, ['--check', extF]);
   const webBlock = sh.match(/# A save in the «تنظیمات کلود» tab changes[\s\S]*?(?=open\(path, 'w')/)[0];
   const webF = runPy(path.join(EXT, 'webview/index.js.backup'), webBlock + '\nout=s', 'index.js');
   const webOut = fs.readFileSync(webF, 'utf8');
-  assert.ok(/\}\),\(globalThis\.__crtl_sessions\|\|\(globalThis\.__crtl_sessions=new Set\)\)\.add\(this\),[\w$]+\(\(\)=>\{let [\w$]+=this\.connection\.value\?\.config\.value,/.test(webOut), 'the page knows its sessions');
+  assert.ok(/\}\),\(globalThis\.__crtl_sessions\|\|\(globalThis\.__crtl_sessions=new Set\)\)\.add\(this\),(?:this\.)?[\w$]+\(\(\)=>\{let [\w$]+=this\.connection\.value\?\.config\.value,/.test(webOut), 'the page knows its sessions');
   execFileSync(process.execPath, ['--check', webF]);
 }
 

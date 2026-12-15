@@ -284,10 +284,12 @@ def dsh_headless():
 
 
 def dsh_fork():
-    p = khane('/Applications/DeepSeek Harness (fork).app')
-    if not os.path.exists(p):
-        return ['DeepSeek Harness (fork).app نصب نیست'], {}
-    return [], {'manba': 'همان ~/.dsh'}
+    # فورک یک زمان نصب بود؛ حالا اپِ رسمی هم همان ~/.dsh را می‌خواند. هر کدام نصب باشد کافی است.
+    for nom in ('/Applications/DeepSeek Harness (fork).app', '/Applications/DeepSeek Harness.app'):
+        p = khane(nom)
+        if os.path.exists(p):
+            return [], {'manba': 'همان ~/.dsh', 'app': os.path.basename(nom)}
+    return ['اپِ DeepSeek Harness نصب نیست (نه fork و نه رسمی)'], {}
 
 
 def ori():

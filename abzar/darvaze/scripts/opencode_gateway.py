@@ -817,7 +817,7 @@ def note(row):
     row.setdefault('provider', None)
     with LOCK:
         RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
-        # قفلِ بین‌پروسه‌ای هم لازم است: dsh_usage_sync.py هم به همین فایل اضافه می‌کند
+        # قفلِ بین‌پروسه‌ای هم لازم است تا نویسندگانِ دیگر (مثل ابزارهای مصرف) با هم قاطی نشوند
         lfd = os.open(str(USAGE) + '.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
             fcntl.flock(lfd, fcntl.LOCK_EX)

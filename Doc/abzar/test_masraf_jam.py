@@ -94,7 +94,10 @@ def run(usage, out, env_file, base, env_extra=None):
                MASAF_CREDITS_URL=base + '/credits',
                MASAF_ACTIVITY_URL=base + '/activity',
                MASAF_SESSIONS=str(out / 'no-sessions'),
-               MASAF_PROJECTS=str(out / 'no-projects'))
+               MASAF_PROJECTS=str(out / 'no-projects'),
+               MASAF_DSH_SESSIONS=str(out / 'no-dsh-sessions'),
+               MASAF_DSH_STATE=str(out / 'dsh-state.json'),
+               MASAF_PRICING=str(out / 'no-pricing.json'))
     env.update(env_extra or {})
     return subprocess.run([sys.executable, str(SCRIPT)], env=env,
                           capture_output=True, text=True, timeout=180)
@@ -186,8 +189,8 @@ def main():
               abs((ac.get('credit_remaining_gateway') or 0) - (100.0 - expected_asari)) < 1e-9,
               str(ac.get('credit_remaining_gateway')))
         check('پوشش صادق است',
-              ac.get('coverage') == 'gateway+dsh_session'
-              and ac.get('missing_harnesses') == ['codex']
+              ac.get('coverage') == 'gateway+dsh_session_readonly'
+              and ac.get('missing_harnesses') == ['opencode', 'codex']
               and 'DSH' in (ac.get('note') or ''),
               json.dumps(ac, ensure_ascii=False)[:200])
         check('ردیفِ بی‌توکن جدا شمرده شد',
@@ -406,6 +409,41 @@ def main():
         check('شمارندهٔ ردیف‌های دارای اپ', s_all['rows_with_app'] >= 1, json.dumps(s_all))
         check('ردیف‌های بی‌اپ هم شمرده می‌شوند', s_all['rows_before_app_header'] >= 1,
               json.dumps(s_all))
+        print('۱۶) خوانندهٔ فقط‌خواندنیِ DSH: بدون دیمن، با req_id یکتا و بی‌تکرار حتی با پاک‌شدن state')
+        try:
+            from compression import zstd
+            dsh_sessions = tmp / 'dsh-sessions'
+            sp = dsh_sessions / '--w--' / 'session-dshtest' / 'session.v4.jsonl.zstd'
+            sp.parent.mkdir(parents=True, exist_ok=True)
+            def dsh_event(seq, inp, out, cache):
+                return json.dumps({'type': 'assistant/message', 'seq': seq, 'time': 1765000000000 + seq,
+                                   'data': {'message': {'role': 'assistant', 'source': {
+                                       'provider': 'asari', 'model': 'deepseek-v4.1-flash-1214'}},
+                                       'usage': {'inputTokens': inp, 'outputTokens': out, 'cacheReadTokens': cache}}})
+            lines = [json.dumps({'type': 'session', 'id': 'session-dshtest', 'cwd': '/w/x'}),
+                     dsh_event(1, 1000000, 1000000, 0),
+                     dsh_event(2, 1000000, 0, 1000000)]
+            sp.write_bytes(zstd.compress(('\n'.join(lines) + '\n').encode()))
+            pricing_file = tmp / 'pricing.json'
+            pricing_file.write_text(json.dumps({'asari': {'deepseek-v4.1-flash-1214': {'in': 0.35, 'cache': 0.007, 'out': 1.4}}}), encoding='utf-8')
+            usage_empty = tmp / 'usage-dsh-empty.jsonl'
+            usage_empty.write_text('', encoding='utf-8')
+            out_dsh = tmp / 'out-dsh'
+            env_dsh = {'MASAF_DSH_SESSIONS': str(dsh_sessions), 'MASAF_DSH_STATE': str(out_dsh / 'dsh-state.json'),
+                       'MASAF_PRICING': str(pricing_file)}
+            res = run(usage_empty, out_dsh, env_file, base, env_dsh)
+            truth_dsh = rows(out_dsh / 'truth.jsonl')
+            check('کد خروج ۰ و دو ردیف از لاگ DSH خوانده شد', res.returncode == 0 and len(truth_dsh) == 2, str(len(truth_dsh)))
+            check('req_id یکتا به شکل dsh:<session>:<seq>', [r['req_id'] for r in truth_dsh] == ['dsh:session-dshtest:1', 'dsh:session-dshtest:2'], str([r.get('req_id') for r in truth_dsh]))
+            check('هزینه از pricing.json حساب شد', abs(truth_dsh[0]['cost_list'] - 1.75) < 1e-9 and abs(truth_dsh[1]['cost_list'] - 0.357) < 1e-9, str([r.get('cost_list') for r in truth_dsh]))
+            run(usage_empty, out_dsh, env_file, base, env_dsh)
+            check('اجرای دوم ردیف تکراری نمی‌سازد', len(rows(out_dsh / 'truth.jsonl')) == 2)
+            (out_dsh / 'dsh-state.json').unlink(missing_ok=True)
+            run(usage_empty, out_dsh, env_file, base, env_dsh)
+            check('با پاک‌شدن state هم از req_idهای truth جلوگیری از تکرار می‌شود', len(rows(out_dsh / 'truth.jsonl')) == 2)
+            check('usage.jsonl دست‌نخورده ماند', usage_empty.read_text() == '')
+        except Exception as e:
+            check('آزمون DSH بدون خطا', False, str(e))
     finally:
         server.shutdown()
         shutil.rmtree(tmp, ignore_errors=True)

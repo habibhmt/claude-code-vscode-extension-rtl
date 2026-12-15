@@ -22,6 +22,8 @@ python3 "$ROOT/abzar/darvaze/scripts/refresh_openrouter_catalog.py" >>"$LOG" 2>&
 say "کاتالوگِ OpenRouter: خروج $?"
 python3 "$ROOT/abzar/darvaze/scripts/saz_model_caps_picker.py" >>"$LOG" 2>&1
 say "caps: خروج $?"
+python3 "$ROOT/abzar/darvaze/scripts/saz_pricing.py" >>"$LOG" 2>&1
+say "قیمت‌ها: خروج $?"
 python3 "$ROOT/abzar/darvaze/scripts/sync_harness_models.py" >>"$LOG" 2>&1
 say "هارنس‌ها: خروج $?"
 python3 "$ROOT/abzar/darvaze/scripts/opencode_picker.py" >>"$LOG" 2>&1

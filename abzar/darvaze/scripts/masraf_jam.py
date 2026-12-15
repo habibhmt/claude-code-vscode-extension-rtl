@@ -16,12 +16,18 @@
 اجرا: هر ۳۰ ثانیه با launchd (com.habib.masraf-jam). دستی هم می‌شود اجرا کرد.
 """
 import datetime
+import fcntl
 import json
 import os
 import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+try:
+    from compression import zstd as _zstd
+except ImportError:  # Python < 3.14
+    _zstd = None
 
 HOME = Path.home()
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +49,10 @@ TITLES = OUT_DIR / 'chat-titles.json'
 CALLS = Path(os.environ.get('MASAF_CALLS') or OUT_DIR / 'calls.json')
 STATE = Path(os.environ.get('MASAF_STATE') or OUT_DIR / 'masraf-jam-state.json')
 FOLDER_CACHE = Path(os.environ.get('MASAF_FOLDER_CACHE') or OUT_DIR / 'folder-map.json')
+DSH_SESSIONS = Path(os.environ.get('MASAF_DSH_SESSIONS') or HOME / '.dsh/sessions')
+DSH_STATE = Path(os.environ.get('MASAF_DSH_STATE') or OUT_DIR / 'dsh-sessions-state.json')
+PRICING = Path(os.environ.get('MASAF_PRICING') or ROOT / 'pricing.json')
+PROVIDER_MAP_DSH = {'opencode-go': 'opencode', 'asari': 'asari'}
 OR_ATTR = Path(os.environ.get('MASAF_OR_ATTR')
                or ROOT / '.runtime/live-request-trace/provider-attribution.jsonl')
 GATEWAY = os.environ.get('MASAF_GATEWAY') or 'http://127.0.0.1:50990'
@@ -259,26 +269,174 @@ def normalize(raw, src, or_costs=None):
 
 
 def last_src():
-    """شمارهٔ سطرِ آخرین ردیفِ نوشته‌شده در truth.jsonl (بدون بازخوانیِ کلِ فایل)."""
+    """شمارهٔ سطرِ آخرین ردیفِ نوشته‌شده در truth.jsonl (بدون بازخوانیِ کلِ فایل).
+
+    ردیف‌های DSH (خوانندهٔ فقط‌خواندنی) هم در همین فایل‌اند ولی src ندارند؛ پس تا
+    رسیدن به ردیفِ srcدار به عقب برمی‌گردیم (پیش‌تر اگر ته فایل ردیفِ بی‌src بود،
+    صفر برمی‌گشت و کل usage دوباره خوانده می‌شد)."""
     try:
         with TRUTH.open('rb') as handle:
             handle.seek(0, os.SEEK_END)
-            size = handle.tell()
-            handle.seek(max(0, size - 65536))
-            tail = handle.read().decode('utf-8', 'replace')
+            pos = handle.tell()
+            rest = b''
+            while pos > 0:
+                step = min(pos, 65536)
+                pos -= step
+                handle.seek(pos)
+                chunk = handle.read(step) + rest
+                lines = chunk.split(b'\n')
+                rest = lines[0]
+                for line in reversed(lines[1:]):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        row = json.loads(line.decode('utf-8', 'replace'))
+                    except ValueError:
+                        continue
+                    src = row.get('src')
+                    if isinstance(src, int):
+                        return src
+            if rest.strip():
+                try:
+                    row = json.loads(rest.decode('utf-8', 'replace'))
+                    src = row.get('src')
+                    if isinstance(src, int):
+                        return src
+                except ValueError:
+                    pass
     except OSError:
         return 0
-    for line in reversed(tail.splitlines()):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError:
-            continue
-        src = row.get('src')
-        return int(src) if isinstance(src, int) else 0
     return 0
+
+
+def _dsh_pricing():
+    try:
+        data = json.loads(PRICING.read_text(encoding='utf-8'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _dsh_cost(provider, model, usage, pricing):
+    tiers = (pricing.get(provider) or {}).get(model) if isinstance(pricing.get(provider), dict) else None
+    if not isinstance(tiers, dict) or not all(isinstance(tiers.get(k), (int, float)) for k in ('in', 'cache', 'out')):
+        return None
+    inp = usage.get('inputTokens')
+    out = usage.get('outputTokens')
+    if not isinstance(inp, (int, float)) or not isinstance(out, (int, float)):
+        return None
+    cached = usage.get('cacheReadTokens') if isinstance(usage.get('cacheReadTokens'), (int, float)) else 0
+    written = usage.get('cacheWriteTokens') if isinstance(usage.get('cacheWriteTokens'), (int, float)) else 0
+    value = ((inp + written) * tiers['in'] + cached * tiers['cache'] + out * tiers['out']) / 1_000_000
+    return round(value, 10)
+
+
+def append_dsh_sessions():
+    """خوانندهٔ فقط‌خواندنیِ لاگِ سشن‌های DSH (عوضِ دیمنِ dsh_usage_sync که به usage می‌نوشت).
+
+    ردیف‌ها را مستقیم به truth.jsonl اضافه می‌کند با req_id یکتای `dsh:<session_id>:<seq>؛
+    قبل از افزودن، req_idهای موجود در truth خوانده می‌شوند تا حتی با پاک‌شدنِ فایلِ state
+    هم ردیف تکراری اضافه نشود.`usage.jsonl` دست‌نخورده می‌ماند.
+    """
+    if _zstd is None or not DSH_SESSIONS.is_dir():
+        return 0
+    pricing = _dsh_pricing()
+    try:
+        state = json.loads(DSH_STATE.read_text(encoding='utf-8'))
+        files = state.get('files') if isinstance(state, dict) and isinstance(state.get('files'), dict) else {}
+    except (OSError, ValueError):
+        files = {}
+    seen = set()
+    try:
+        with TRUTH.open(encoding='utf-8', errors='replace') as handle:
+            for line in handle:
+                if 'dsh:' not in line:
+                    continue
+                try:
+                    rid = json.loads(line).get('req_id')
+                except ValueError:
+                    continue
+                if isinstance(rid, str) and rid.startswith('dsh:'):
+                    seen.add(rid)
+    except OSError:
+        seen = set()
+    rows = []
+    for path in sorted(DSH_SESSIONS.glob('*/session-*/session.v4.jsonl.zstd')):
+        key = str(path)
+        try:
+            st = path.stat()
+            prev = files.get(key) if isinstance(files.get(key), dict) else {}
+            if prev.get('mtime_ns') == st.st_mtime_ns and prev.get('size') == st.st_size:
+                continue
+            text = _zstd.decompress(path.read_bytes()).decode('utf-8', 'replace')
+        except Exception:
+            continue
+        last = int(prev.get('max_seq') or 0)
+        max_seq = last
+        session_id = path.parent.name
+        ws = None
+        for line in text.splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            typ = event.get('type')
+            if typ == 'session':
+                ws = event.get('cwd') or ws
+                session_id = event.get('id') or session_id
+                continue
+            if typ != 'assistant/message':
+                continue
+            seq = int(event.get('seq') or 0)
+            if seq <= last:
+                continue
+            if seq > max_seq:
+                max_seq = seq
+            data = event.get('data') or {}
+            msg = data.get('message') or {}
+            source = msg.get('source') or {}
+            provider = source.get('provider')
+            if provider not in PROVIDER_MAP_DSH:
+                continue
+            u = data.get('usage') or {}
+            if not isinstance(u.get('inputTokens'), (int, float)) and not isinstance(u.get('outputTokens'), (int, float)):
+                continue
+            response = (source.get('replayState') or {}).get('response') or {}
+            model = source.get('model') or response.get('responseModel') or ''
+            ts_ms = event.get('time')
+            if not isinstance(ts_ms, (int, float)):
+                ts_ms = int(now_utc().timestamp() * 1000)
+            ts = datetime.datetime.fromtimestamp(ts_ms / 1000, tz=datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+            rid = f'dsh:{session_id}:{seq}'
+            if rid in seen:
+                continue
+            row = {
+                'ts': ts, 'ts_ms': ts_ms, 'req_id': rid, 'src': None, 'gateway_req_id': None,
+                'provider': PROVIDER_MAP_DSH[provider], 'app': 'dsh', 'profile': 'default',
+                'harness': 'dsh', 'workspace': ws, 'session': session_id, 'chat_title': None,
+                'model_req': model, 'model_sent': model,
+                'tokens_in': u.get('inputTokens'), 'tokens_out': u.get('outputTokens'),
+                'tokens_cache': u.get('cacheReadTokens', 0),
+                'cost_list': _dsh_cost(provider, model, u, pricing), 'cost_allowance': None,
+                'status': 200, 'error': None, 'attribution': 'dsh_session',
+            }
+            rows.append(row)
+            seen.add(rid)
+        files[key] = {'mtime_ns': st.st_mtime_ns, 'size': st.st_size, 'max_seq': max_seq}
+    if rows:
+        TRUTH.parent.mkdir(parents=True, exist_ok=True)
+        with TRUTH.open('a', encoding='utf-8') as out:
+            for row in rows:
+                out.write(json.dumps(row, ensure_ascii=False) + '\n')
+    try:
+        DSH_STATE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = DSH_STATE.with_suffix('.tmp')
+        tmp.write_text(json.dumps({'files': files}, ensure_ascii=False), encoding='utf-8')
+        os.replace(tmp, DSH_STATE)
+    except OSError:
+        pass
+    return len(rows)
 
 
 def append_new():
@@ -873,13 +1031,29 @@ def opencode_block():
 
 def main(argv):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    # یک نویسنده در هر لحظه: launchd و اجرای دستی هم‌زمان نباید ردیف‌های DSH را دوبار اضافه کنند
+    lock_path = OUT_DIR / 'masraf-jam.lock'
+    with lock_path.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            return _main_locked(argv)
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def _main_locked(argv):
     if not USAGE.exists():
         print('masraf-jam: usage.jsonl نیست ⇒ خلاصه ساخته نمی‌شود')
         return 1
     if '--rebuild' in argv:
         count = rebuild()
         print(f'masraf-jam: rebuilt {count} rows')
+        try:
+            DSH_STATE.unlink()
+        except OSError:
+            pass
     added = append_new()
+    added += append_dsh_sessions()
     stats = summarize()
     if stats is None:
         print('masraf-jam: truth.jsonl خوانده نشد')
@@ -974,12 +1148,12 @@ def main(argv):
             'month_cost_list': stats['month_asari']['cost_list'],
             'unpriced_rows': stats['asari_all']['unpriced'],
             'no_token_rows': stats['asari_all']['no_tokens'],
-            'coverage': 'gateway+dsh_session',
-            'missing_harnesses': ['codex'],
-            'note': 'مصرفِ مستقیمِ DSH (opencode-go و asari) از لاگِ سشن‌ها با '
-                    'Doc/abzar/dsh_usage_sync.py به usage.jsonl می‌آید؛ Codexِ مستقیم '
-                    'هنوز در این عدد نیست. ردیف‌های بی‌توکن با $۰ حساب می‌شوند؛ '
-                    'مانده سقفِ خوش‌بینانه است.',
+            'coverage': 'gateway+dsh_session_readonly',
+            'missing_harnesses': ['opencode', 'codex'],
+            'note': 'مصرفِ مستقیمِ DSH (opencode-go و asari) به‌صورت فقط‌خواندنی از لاگِ سشن‌های '
+                    'DSH در masraf_jam خوانده می‌شود و usage.jsonl دست‌نخورده می‌ماند؛ '
+                    'OpenCodeِ مستقیم (بیرون از DSH) و Codex هنوز در این عدد نیستند. '
+                    'ردیف‌های بی‌توکن با $۰ حساب می‌شوند؛ مانده سقفِ خوش‌بینانه است.',
         },
         'opencode': detail,
         'attribution': {

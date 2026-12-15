@@ -3154,7 +3154,7 @@ ba_motaghayerha = ["afzune_claude_code", "autoCompactWindow", "GLOSS_TAZE_MS"]
 tarif = "0"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۲:۵۱ («بزن» — از راهِ ناظر-۱۳۶)"
 khanandeha = []
-jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.332/webview/index.js", "~/.windsurf/extensions/anthropic.claude-code-2.1.332"]
+jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.347-darwin-arm64/webview/index.js", "~/.windsurf/extensions/anthropic.claude-code-2.1.332"]
 
 [harness]
 yani = "کجا: هارنس‌های حبیب · چیه: کارتِ چتر — هر پوسته‌ای که مدل داخلش اجرا می‌شود؛ کارتِ هر کدام جدا آمده: `harness-vscode-…` / `harness-cli-…` / `harness-desktop-…` · مثال: VS Code و Windsurf افزونهٔ ۲٫۱٫۳۲۸، ترمینال ۲٫۱٫۳۲۷"
@@ -3178,7 +3178,7 @@ ba_motaghayerha = ["harness", "afzune_claude_code"]
 tarif = "31"
 tayid = "حبیب ۲۳ نوامبر ۲۰۲۶ ۲۳:۲۶ (از راهِ ناظر-۱۳۶)"
 khanandeha = []
-jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.332"]
+jaye = ["~/.vscode/extensions/anthropic.claude-code-2.1.347-darwin-arm64"]
 
 [harness-windsurf-claude-code-extension]
 yani = "کجا: Windsurf · چیه: همان افزونهٔ کلود کد در پوشهٔ افزونه‌های Windsurf · مثال: نسخهٔ ۲٫۱٫۳۲۸، همان نسخهٔ VS Code"

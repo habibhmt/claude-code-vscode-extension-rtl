@@ -94,7 +94,7 @@ zaman_do_jomle_akhar = 0   # از mods/hads/hooks/register.js:56
 zaman_khandan_hook = 0   # از mods/hads/hooks/register.js:1577
 
 [masraf]
-TITLE_MAX = 60   # از abzar/darvaze/scripts/masraf_jam.py:51
+TITLE_MAX = 60   # از abzar/darvaze/scripts/masraf_jam.py:61
 UNKNOWN_CHAT = "Unattributed (before tracking)"   # از abzar/darvaze/scripts/opencode_usage.py:33
 UNKNOWN_FOLDER = "Unattributed (no path)"   # از abzar/darvaze/scripts/opencode_usage.py:34
 

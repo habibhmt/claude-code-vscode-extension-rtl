@@ -11,6 +11,7 @@
 (`~/.dsh/storages/dsh_usage_sync.json`). ردیفِ بی‌قیمت (مدلِ ناشناخته) با
 `list_cost: null` می‌رود، نه صفرِ ساختگی.
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -190,9 +191,13 @@ def sync(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, providers=PROV
     if out_lines:
         usage = Path(usage)
         usage.parent.mkdir(parents=True, exist_ok=True)
-        with usage.open('a', encoding='utf-8') as f:
-            for line in out_lines:
-                f.write(line + '\n')
+        # همان قفلِ فایلِ gateway (usage.jsonl.lock) تا ردیفِ نصفه/دوباره ساخته نشود
+        with open(str(usage) + '.lock', 'a') as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            with usage.open('a', encoding='utf-8') as f:
+                for line in out_lines:
+                    f.write(line + '\n')
+            fcntl.flock(lk, fcntl.LOCK_UN)
     state_path = Path(state_path)
     state_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = state_path.with_name(state_path.name + '.tmp')

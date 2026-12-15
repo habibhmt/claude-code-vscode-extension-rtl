@@ -46,6 +46,13 @@ assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1214')
 assert.ok(modelChoices().some(m => m.value === 'asari/deepseek-v4.1-flash-1214-flex'),
   'Asari 1214 flex is missing from the picker');
 
+// In gateway mode the «پرووایدرها» tab's hiddenFamilies must reach the picker too (Gemini review).
+const oneId = 'asari/deepseek-v4.1-flash-1214-flex';
+const hiddenGateway = modelChoices(undefined, { filter: { providers: [], hiddenFamilies: [oneId] }, used: new Set() });
+assert.ok(!hiddenGateway.some(m => m.value === oneId), 'a gateway family hidden in the tab still appears');
+const keptGateway = modelChoices(undefined, { filter: { providers: [], hiddenFamilies: [oneId] }, used: new Set([oneId]) });
+assert.ok(keptGateway.some(m => m.value === oneId), 'a gateway model in use was hidden');
+
 /* ---------- the file ---------- */
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'prv-'));

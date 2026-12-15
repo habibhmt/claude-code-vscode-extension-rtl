@@ -211,9 +211,15 @@ function byProviderAndFamily(rows) {
  *  حبیب ۲۶ نوامبر ۰۰:۱۶ («الف»): فقط ردیف‌هایی که مدرکِ توانایی دارند اسلایدر
  *  می‌گیرند (۱۶۰ از ۴۱۱)؛ بقیه بی‌اسلایدر می‌مانند تا اسلایدرِ دروغین ساخته نشود.
  *  سرتیتر = پرووایدر، زیرسرتیتر = خانواده، و پرووایدر روی خودِ ردیف هم می‌آید. */
-function gatewayChoices() {
+function gatewayChoices(options = {}) {
   const rows = readJson(GATEWAY_MERGED);
   if (!Array.isArray(rows) || rows.length === 0) return null;
+  // تیک‌های تبِ «پرووایدرها» در حالتِ زندهٔ دروازه هم باید اثر کنند (بازبینی Gemini):
+  // خانواده‌های تیک‌خورده (کلیدِ مدل یا خانواده) از فهرست حذف می‌شوند، مگر مدلی که
+  // چتِ بازی همین الان رویش است (مثلِ مسیرِ کاتالوگ).
+  const filter = options.filter || readFilter();
+  const hidden = new Set(filter.hiddenFamilies);
+  const used = options.used || usedModels();
   const caps = pickerCaps();
   const labels = providerLabels();
   const out = [];
@@ -225,6 +231,8 @@ function gatewayChoices() {
     const label = labels[provider] || provider;
     const name = row.name || row.id;
     const label2 = gatewayFamilyLabel(name, label);
+    const familyKey = provider + ':' + label2.toLowerCase();
+    if ((hidden.has(row.id) || hidden.has(familyKey) || hidden.has(label2)) && !used.has(row.id)) continue;
     const entry = {
       value: row.id,
       displayName: name.endsWith('· ' + label) ? name : name + ' · ' + label,
@@ -293,7 +301,7 @@ function modelChoices(rows = readJson(catalog), options = {}) {
   // OpenRouter ساخته می‌شوند، نه از فهرستِ دروازه؛ وگرنه با فعال‌بودنِ دروازه
   // هر سه گروهِ curated خالی می‌شدند (آزمونِ ۹ دسامبر نشانش داد).
   if (options.gateway !== false) {
-    const fromGateway = gatewayChoices();
+    const fromGateway = gatewayChoices(options);
     if (fromGateway) return fromGateway;
   }
   if (!Array.isArray(rows) || rows.length === 0) throw Error('Invalid VS Code model catalog');

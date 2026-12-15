@@ -18,6 +18,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { recentLogsAsync, providerStats, createGenerationBook, lastRefOfLog, logPathOf, readLogFile } from './measure.js'
 import { pickEndpoints, planCatalog, sameList, rowForRef, parseRef, pickerItems, contextTokensOfLog, presetSlug } from './picker.js'
 
@@ -429,7 +430,7 @@ function opencodeRow(ctx) {
  *  سرو می‌شود و منوی کلود کد هم از آن می‌خواند. قیمت و خطِ مشخصات از همین می‌آید تا
  *  دو پنجره دو عددِ متفاوت نشان ندهند. مسیر با `MH_GATEWAY_MODELS` عوض می‌شود (آزمون). */
 const GATEWAY_MODELS = process.env.MH_GATEWAY_MODELS
-  || path.join('/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude',
+  || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
     'abzar/darvaze/.runtime/opencode-go/merged-models.json')
 let gatewayCache = { ts: -1, map: {} }
 function gatewayOf() {

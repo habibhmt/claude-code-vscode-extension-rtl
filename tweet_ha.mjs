@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, readdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
+import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const REPO = dirname(fileURLToPath(import.meta.url))
@@ -21,7 +22,7 @@ const DIDE = process.env.TWEET_DIDE || join(REPO, 'tweet_ha.dide.json')
 const GOZARESH_DIR = process.env.TWEET_GOZARESH_DIR || join(REPO, 'Doc/tweet_ha')
 const LOG = process.env.TWEET_LOG || join(REPO, 'tweet_ha.log')
 const KHOSHK = !!process.env.TWEET_KHOSHK
-const BAZ_KON = '/Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar/ers_monshi/chrome_baz_kon.sh'
+const BAZ_KON = process.env.TWEET_BAZ_KON || join(homedir(), '1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar/ers_monshi/chrome_baz_kon.sh')
 const had_roz_aval = 7          // first time an account is read: only its last 7 days
 const had_tweet_har_kas = 8     // newest articles looked at per account
 const sabr_safhe_ms = 12000     // x.com needs ~10 s in a background tab

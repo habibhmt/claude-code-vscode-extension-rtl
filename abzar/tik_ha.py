@@ -53,7 +53,7 @@ ABZAR_PAYE = ["Agent", "AskUserQuestion", "Bash", "CronCreate", "CronDelete", "C
 # the 11 of the old 136 lock (claude_abzar_kam.sh, claude_terminal.zsh, 4 Nov)
 ABZAR_136 = ["Bash", "Read", "Edit", "Write", "ToolSearch", "AskUserQuestion", "SendMessage", "ListAgents", "Skill",
              "WebSearch", "WebFetch"]
-POSHE_136 = "/Users/habib/1-MY-WORK/136th-day-fix-rtl-claude"
+POSHE_136 = os.environ.get("TIK_HA_POSHE") or str(Path(__file__).resolve().parents[1])
 ULTRACODE_BAZ = ("Agent", "Workflow")   # «اولتراکد که میشه ایجنت و ورک فلو» (Habib, 5 Nov)
 
 

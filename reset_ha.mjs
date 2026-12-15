@@ -13,6 +13,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, rmSync, readdirSync } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import { dirname, join } from 'node:path'
+import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const REPO = dirname(fileURLToPath(import.meta.url))
@@ -23,7 +24,7 @@ const LOG = process.env.RESET_LOG || join(REPO, 'reset_ha.log')
 const ALARM_DIR = process.env.RESET_ALARM_DIR || join(REPO, 'abzar/alarm-reset.d')
 const KHOSHK = !!process.env.RESET_KHOSHK
 const BISEDA = KHOSHK || !!process.env.RESET_AZMUN
-const A203 = '/Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar'
+const A203 = process.env.RESET_A203 || join(homedir(), '1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar')
 const BAZ_KON = A203 + '/ers_monshi/chrome_baz_kon.sh'
 const CHAT = 'مجری -۱۳۶- ایمک -نیو'
 const SAFHE = {

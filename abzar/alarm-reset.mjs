@@ -9,12 +9,13 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, readdirSync } from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import { dirname, join } from 'node:path'
+import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const INJA = dirname(fileURLToPath(import.meta.url))
 const DIR = process.env.RESET_ALARM_DIR || join(INJA, 'alarm-reset.d')
 const KHOSHK = !!process.env.RESET_KHOSHK
-const A203 = process.env.RESET_A203 || '/Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar'
+const A203 = process.env.RESET_A203 || join(homedir(), '1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar')
 const CHAT = 'مجری -۱۳۶- ایمک -نیو'
 const alan = +(process.env.RESET_ALAN || Math.floor(Date.now() / 1000))
 // seconds before the deadline, kind. For a 01:30 deadline: a week before at 10:00, the last day at 10:00,

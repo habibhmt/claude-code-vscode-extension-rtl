@@ -20,7 +20,7 @@ EXT_DIR="${KHABAR_EXT_DIR:-$HOME/.vscode/extensions}"
 DONE_FILE="${KHABAR_DONE_FILE:-$REPO_DIR/khabar_noskhe.done}"
 GOZARESH_DIR="${KHABAR_GOZARESH_DIR:-$REPO_DIR/Doc/khabar_noskhe}"
 LOG_FILE="${KHABAR_LOG_FILE:-$REPO_DIR/khabar_noskhe.log}"
-ABZAR_203=/Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar
+ABZAR_203="${KHABAR_A203:-$HOME/1-MY-WORK/203th-day-imac-cpu-tracker/doc/abzar}"
 had_entezar_claude_s=300
 had_kharj_claude_usd="${KHABAR_SAQFE_KHARJ:-2}"   # سقفِ دلاریِ CLI با قیمتِ کلود حساب می‌شود، نه دیپ‌سیک؛ ۰٫۵ زود پر می‌شد
 

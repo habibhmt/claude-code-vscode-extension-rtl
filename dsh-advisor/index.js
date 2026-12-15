@@ -635,6 +635,11 @@ export function createPlayTrigger(deps) {
     pending() {
       return timers.size
     },
+    /** تایمرِ منتظرِ یک چت را لغو کن (اجرای دستی جای آن را می‌گیرد؛ دو بار خرج نشود). */
+    cancel(sessionId) {
+      const handle = timers.get(sessionId)
+      if (handle) { clearTimeout(handle); timers.delete(sessionId) }
+    },
     dispose() {
       for (const handle of timers.values()) clearTimeout(handle)
       timers.clear()
@@ -645,6 +650,7 @@ export function createPlayTrigger(deps) {
 /** اجرای پلی پس از لرزش‌گیر (دوباره سنجیده می‌شود). */
 /** نشانیِ سرورِ اپ که از درخواست‌های کلاینت یاد گرفته می‌شود (رویدادِ session/event نشانی ندارد). */
 let knownOrigin = null
+let playTrigger = null  // برای لغو تایمرِ پلی وقتی کاربر دستی ▶ می‌زند
 
 /** از Host ِ درخواست نشانیِ سرورِ محلی را یاد بگیر. */
 function learnOrigin(req) {
@@ -743,6 +749,7 @@ export function apply(ctx) {
         fire: (sessionId, turnSeq) => schedulePlayRun(sessionId, turnSeq),
         onSkip: (sessionId, reason) => recordPlaySkip(sessionId, reason),
       })
+      playTrigger = trigger
       const off = ctx.on('session/event', (session, event) => {
         try {
           const id = session && (session.id || session.sessionId)
@@ -751,6 +758,7 @@ export function apply(ctx) {
       })
       return () => {
         try { if (typeof off === 'function') off() } catch { /* ignore */ }
+        if (playTrigger === trigger) playTrigger = null
         trigger.dispose()
       }
     }, 'advisor: play trigger')
@@ -834,6 +842,8 @@ export function apply(ctx) {
         if (inFlight.has(sessionId)) { res.statusCode = 409; res.end(JSON.stringify({ error: 'busy', message: 'یک اجرا برای همین چت در جریان است' })); return }
         // اجرای دستی سقف ندارد: حبیب خودش زده. سقفِ ساعتی/روزانه فقط برای پلی است.
         const origin = 'http://' + ((req.headers && req.headers.host) || '127.0.0.1')
+        // اجرای دستی ▶ جای تایمرِ ۴۵ثانیه‌ایِ پلی را می‌گیرد تا همان نوبت دوباره و با خرج دوباره اجرا نشود
+        try { playTrigger?.cancel?.(sessionId) } catch { /* لغو نباید مانع اجرا شود */ }
         inFlight.set(sessionId, true)
         res.statusCode = 202
         res.end(JSON.stringify({ accepted: true }))

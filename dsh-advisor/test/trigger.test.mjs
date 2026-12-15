@@ -87,6 +87,19 @@ test('تریگر: ردهای طبیعی («قبلاً بررسی شد») یاد�
   assert.deepEqual(skips, [])
 })
 
+test('تریگر: cancel تایمرِ منتظر را لغو می‌کند (اجرای دستی ▶ جای آن را می‌گیرد)', async () => {
+  seed(true)
+  const fired = []
+  const trigger = createPlayTrigger({ fire: (id, seq) => fired.push([id, seq]), debounceMs: 15 })
+  assert.equal(trigger.onSessionEvent('s-1', { type: 'turn/end', seq: 77 }), true)
+  assert.equal(trigger.pending(), 1)
+  trigger.cancel('s-1')
+  assert.equal(trigger.pending(), 0)
+  await new Promise((r) => setTimeout(r, 50))
+  assert.deepEqual(fired, [])
+  trigger.dispose()
+})
+
 test('پاک‌سازی', () => {
   fs.rmSync(dir, { recursive: true, force: true })
   assert.ok(true)

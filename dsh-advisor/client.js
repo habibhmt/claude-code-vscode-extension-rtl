@@ -101,7 +101,10 @@ window.__ModuleLoader__.load({
         }
         load()
         const timer = setInterval(load, everyMs || 4000)
-        return () => { alive = false; clearInterval(timer) }
+        // درخواستِ تازه‌سازیِ فوری از دکمه‌ها (refreshSoon قبلاً فقط پیام را پاک می‌کرد و چیزی fetch نمی‌شد)
+        const onRefresh = () => { if (alive) load() }
+        window.addEventListener('dsh-advisor-refresh', onRefresh)
+        return () => { alive = false; clearInterval(timer); window.removeEventListener('dsh-advisor-refresh', onRefresh) }
       }, [url, everyMs, enabled])
       return state
     }
@@ -337,6 +340,7 @@ window.__ModuleLoader__.load({
 
       const refreshSoon = () => {
         // بی‌صبر: تا polling بعدی، خودمان دوباره بخوانیم.
+        window.setTimeout(() => { try { window.dispatchEvent(new Event('dsh-advisor-refresh')) } catch { /* ignore */ } }, 500)
         window.setTimeout(() => setFlash(null), 2500)
       }
 

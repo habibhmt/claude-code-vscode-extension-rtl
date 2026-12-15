@@ -139,7 +139,7 @@ test('متنِ چت: جریانِ خامِ توکن‌ها فقط شمارش م�
   const { text } = renderTranscript(rows)
   // نشانهٔ ASCII/عددِ مستقل از اعراب، تا آزمون به املا گره نخورد.
   assert.ok(text.includes('تکه —'), text.slice(0, 200))
-  assert.ok(/[S+ ?S* ?[۰-۹]+ تکه/.test(text), text.slice(0, 200))
+  assert.ok(/\[جریانِ خام [۰-۹]+ تکه/.test(text), text.slice(0, 200))
   assert.ok(text.length < 1000, 'جریان نباید کلِ حجم را بیاورد')
 })
 

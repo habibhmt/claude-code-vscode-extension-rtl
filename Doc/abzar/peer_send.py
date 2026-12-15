@@ -199,9 +199,20 @@ def befrest(d: dict, matn: str, wait: float = 2.0, priority: str = "next",
             pass
         return {"to": d.get("name"), "pid": pid, "msg_id": payload[1]["msg_id"],
                 "verdict": "not_sent", "error": str(e), "receipts": [], "delivered": False}
-    for row in payload:
-        c.sendall((json.dumps(row, ensure_ascii=False) + "\n").encode("utf-8"))
-    c.shutdown(socket.SHUT_WR)
+    try:
+        for row in payload:
+            c.sendall((json.dumps(row, ensure_ascii=False) + "\n").encode("utf-8"))
+        c.shutdown(socket.SHUT_WR)
+    except OSError as e:
+        # خطای وسطِ فرستادن نباید سوکت و فایلِ سوکتِ موقت را جا بگذارد
+        c.close()
+        shenava.close()
+        try:
+            os.unlink(khodam)
+        except OSError:
+            pass
+        return {"to": d.get("name"), "pid": pid, "msg_id": payload[1]["msg_id"],
+                "verdict": "not_sent", "error": str(e), "receipts": [], "delivered": False}
 
     resul = {"to": d.get("name"), "pid": pid, "socket": masir, "from": from_addr,
              "msg_id": payload[1]["msg_id"], "receipts": []}

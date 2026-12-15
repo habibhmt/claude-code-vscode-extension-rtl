@@ -93,7 +93,9 @@ async function khandan_safhe_ha() {
       if (t.error) { out[nam] = { khata: 'تب باز نشد: ' + JSON.stringify(t.error).slice(0, 150) }; continue }
       const targetId = t.result.targetId
       try {
-        const sid = (await send('Target.attachToTarget', { targetId, flatten: true })).result.sessionId
+        const att = await send('Target.attachToTarget', { targetId, flatten: true })
+        if (att.error || !att.result?.sessionId) { out[nam] = { khata: 'اتصال به تب نشد: ' + JSON.stringify(att.error || att).slice(0, 120) }; continue }
+        const sid = att.result.sessionId
         await send('Emulation.setFocusEmulationEnabled', { enabled: true }, sid)
         let amade = false
         for (let i = 0; i < sabr_safhe_ms / 3000 && !amade; i++) {
@@ -133,7 +135,8 @@ export function tarikh(matn, alan = Date.now()) {
   const m = String(matn).match(/([A-Z][a-z]{2})[a-z]* (\d{1,2})(?:, (\d{4}))?,? (?:at )?(\d{1,2}):(\d{2}) ?(AM|PM)?(?: GMT([+-]\d{1,2})(?::(\d{2}))?)?/)
   if (!m || !(m[1].toLowerCase() in MAH)) return null
   let h = +m[4] % (m[6] ? 12 : 24); if (m[6] === 'PM') h += 12
-  const off = m[7] === undefined ? 210 : Math.sign(+m[7] || 1) * (Math.abs(+m[7]) * 60 + +(m[8] || 0))
+  // علامتِ منفی را از متن بگیر، نه از علامتِ عددِ -0 (GMT-0:30 قبلاً + می‌شد — بازبینی Gemini)
+  const off = m[7] === undefined ? 210 : (m[7].startsWith('-') ? -1 : 1) * (Math.abs(+m[7]) * 60 + +(m[8] || 0))
   const saz = (y) => Date.UTC(y, MAH[m[1].toLowerCase()], +m[2], h, +m[5]) - off * 60000
   if (m[3]) return saz(+m[3])
   const y = new Date(alan).getUTCFullYear()
@@ -155,8 +158,10 @@ export function estekhraj_claude(s, alan) {
   const ha = []
   for (const d of s?.dokme || []) {
     const e = (d.tooltip || '').match(/Expires[^|\n]*/)
-    if (e && ha.some((h) => h.mohlat_matn === e[0].trim())) continue
-    ha.push({ manba: 'claude', nam: d.label, mohlat_matn: e ? e[0].trim() : '', mohlat: e ? tarikh(e[0], alan) : null })
+    // هاورِ ناموفق (tooltip خالی) نباید یک ریستِ جعلی با شناسهٔ «claude|Reset for free» بسازد
+    if (!e) continue
+    if (ha.some((h) => h.mohlat_matn === e[0].trim())) continue
+    ha.push({ manba: 'claude', nam: d.label, mohlat_matn: e[0].trim(), mohlat: tarikh(e[0], alan) })
   }
   // an «Expires …» written on the page itself, with no button of its own
   for (const m of txt.matchAll(/^(.*)\n?(Expires [^\n]+)$/gm)) if (!ha.some((h) => h.mohlat_matn === m[2].trim())) ha.push({ manba: 'claude', nam: (m[1] || 'reset').trim().slice(0, 80) || 'reset', mohlat_matn: m[2].trim(), mohlat: tarikh(m[2], alan) })
@@ -209,7 +214,8 @@ export async function asli() {
     mkdirSync(ALARM_DIR, { recursive: true })
     for (const h of taze) dide.ha[shenase(h)] = { ...h, aval_dide: new Date(alan).toISOString() }
     for (const [k, v] of Object.entries(dide.ha)) if (!v.raft && !kharab.includes(v.manba)) v.nabud = nist.some(([n]) => n === k) ? (v.nabud || 0) + 1 : 0
-    for (const [k] of rafte) dide.ha[k].raft = new Date(alan).toISOString()
+    // ریستِ رفته از دیده‌ها حذف شود؛ تشخیصِ «تازه» !dide.ha[shenase(h)] است و با ماندنِ tombstone ریستِ بازگشته هرگز تازه دیده نمی‌شد
+    for (const [k] of rafte) delete dide.ha[k]
     // one alarm entry per reset that has a deadline; alarm-reset.sh does the rest. Gone ⇒ its entry goes too
     for (const h of hame) if (h.mohlat) {
       const f = join(ALARM_DIR, slug(shenase(h)) + '.json')

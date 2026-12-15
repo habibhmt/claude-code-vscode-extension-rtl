@@ -11,11 +11,14 @@ const alan = Date.UTC(2026, 10, 11, 20, 0)
 assert.equal(R.tarikh('Expires Dec 11, 1:30 AM GMT+3:30', alan), Date.UTC(2026, 11, 10, 22, 0))
 assert.equal(R.tarikh('Expires Jan 3, 11:05 PM GMT+3:30', alan), Date.UTC(2027, 0, 3, 19, 35), 'next year')
 assert.equal(R.tarikh('soon', alan), null)
+// منفیِ نیم‌ساعتی نباید با Math.sign(-0) به مثبت تبدیل شود
+assert.equal(R.tarikh('Expires Dec 11, 1:30 AM GMT-0:30', alan), Date.UTC(2026, 11, 11, 2, 0))
 assert.match(R.mohlat_fa(Date.UTC(2026, 11, 10, 22, 0)), /جمعه ۲۰ آذر.*پنجشنبه ۱۹ آذر/)
 const claude = { txt: 'Usage\nThis week\n\nResets Monday 12:30 PM\n52% used\n', dokme: [{ label: 'Reset for free', tooltip: 'Weekly reset | Expires Dec 11, 1:30 AM GMT+3:30' }, { label: 'Reset for free', tooltip: '' }] }
 const chatgpt = { txt: 'Usage\nWeekly limit\nResets in 4d 4h\n46% left\nUsage limit resets\nUse a reset\nAvailable\n1\nHistory\nFull reset\nExpires Dec 2, 2:05 AM GMT+3:30\nUse reset\nCredits\n0 credits' }
 const c = R.estekhraj_claude(claude, alan), g = R.estekhraj_chatgpt(chatgpt, alan)
 assert.equal(c.ha.filter((h) => h.mohlat).length, 1); assert.equal(c.vaz, '52% used، Resets Monday 12:30 PM')
+assert.equal(c.ha.length, 1, 'دکمه‌ای که هاورش جواب نداده نباید ریستِ جعلی بسازد')
 assert.deepEqual(g.ha.map(R.shenase), ['chatgpt|Expires Dec 2, 2:05 AM GMT+3:30']); assert.match(g.vaz, /ریستِ موجود: 1/)
 assert.equal(R.estekhraj_chatgpt({ txt: 'Log in\nSign up' }, alan).vaz, '', 'a login page has no state')
 

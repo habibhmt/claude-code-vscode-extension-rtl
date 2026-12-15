@@ -7,7 +7,19 @@ import { fileURLToPath } from 'node:url'
 import { StdioMcpClient,SessionToolBridge,deepseekAgentAdapter,buildInventory,saveBridgeInventory,serveSessionBridge,captureTickSnapshot } from './tools-bridge.mjs'
 const safeId = value => /^[\w.-]{1,200}$/.test(value) && !['.','..','__proto__','constructor','prototype'].includes(value)
 const normalizedId=id=>String(id).replace(/^session-([0-9a-f-]{36})$/i,'$1').toLowerCase()
-export function findClaudeBinary(){const base=path.join(os.homedir(),'.vscode','extensions');try{return fs.readdirSync(base).filter(n=>/^anthropic\.claude-code-/.test(n)).sort().reverse().map(n=>path.join(base,n,'resources','native-binary','claude')).find(p=>fs.existsSync(p))}catch{return undefined}}
+export function findClaudeBinary(){
+  // چند ادیتور را بگرد و نسخه‌ها را عددی مقایسه کن (2.1.100 > 2.1.99، نه مرتب‌سازیِ رشته‌ای)
+  const bases=['.vscode','.vscode-insiders','.cursor','.windsurf','.windsurf-next','.devin','.positron']
+    .map(d=>path.join(os.homedir(),d,'extensions'))
+  const names=new Set()
+  for(const base of bases){try{for(const n of fs.readdirSync(base)) if(/^anthropic\.claude-code-/.test(n)) names.add(n)}catch{}}
+  const sorted=[...names].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}))
+  for(const n of sorted) for(const base of bases){
+    const p=path.join(base,n,'resources','native-binary','claude')
+    if(fs.existsSync(p)) return p
+  }
+  return undefined
+}
 export function bridgeInScope(config,home,cwd,id){
  let entries=config.projects
  if(!Object.hasOwn(config,'projects')){try{entries=JSON.parse(fs.readFileSync(path.join(home,'.claude','dsh-history','workspaces.json'),'utf8'))}catch{return false}}

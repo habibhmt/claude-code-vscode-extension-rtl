@@ -253,11 +253,11 @@ MODEL_STAR_CSS='[role="option"][id^="model-selector-list-option-"]{position:rela
 # The button size is handed over as a CSS variable, not an !important rule:
 # the panel's own slider writes that same variable, and an !important
 # font-size here silently outranked it, so the slider did nothing.
+# Headings and their margins are em-based upstream, so a bigger chat font blew
+# the gaps up with it — especially around bold headings. Cap and tighten them.
 UI_SIZE_CSS="[class*=\"messagesContainer_\"]{font-size:${CHAT_FONT_SIZE}!important;line-height:${CHAT_LINE_HEIGHT}!important}
 [class*=\"messagesContainer_\"] p,[class*=\"messagesContainer_\"] li,[class*=\"messagesContainer_\"] [class*=\"markdown\"]{font-size:${CHAT_FONT_SIZE}!important;line-height:${CHAT_LINE_HEIGHT}!important}
 [class*=\"messagesContainer_\"] pre,[class*=\"messagesContainer_\"] code,[class*=\"messagesContainer_\"] table{font-size:${CODE_FONT_SIZE}!important;line-height:1.5!important}
-# Headings and their margins are em-based upstream, so a bigger chat font blew
-# the gaps up with it — especially around bold headings. Cap and tighten them.
 [class*=\"messagesContainer_\"] h1,[class*=\"messagesContainer_\"] h2,[class*=\"messagesContainer_\"] h3,[class*=\"messagesContainer_\"] h4,[class*=\"messagesContainer_\"] h5{font-size:calc(${CHAT_FONT_SIZE} + 2px)!important;line-height:1.35!important;margin:0.55em 0 0.25em!important;padding:0!important}
 [class*=\"messagesContainer_\"] p,[class*=\"messagesContainer_\"] ul,[class*=\"messagesContainer_\"] ol{margin:0.3em 0!important}
 [class*=\"messagesContainer_\"] li{margin:0.1em 0!important}

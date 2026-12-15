@@ -107,6 +107,7 @@ run "caps saz" python3 abzar/darvaze/scripts/saz_model_caps_picker.py
 run "caps asari" python3 Doc/abzar/test_caps_asari.py
 run "model groups" node abzar/darvaze/scripts/test_model_groups.cjs
 run "model providers" node abzar/darvaze/scripts/test_model_providers.cjs
+run "model selector flow" node abzar/darvaze/scripts/test_model_selector_flow.cjs
 # خطِ مشخصاتِ زیرِ هر مدل: قیمت/کانتکست از دفترچهٔ رسمی، بی جملهٔ تبلیغاتی (۲۶ نوامبر)
 run "spec line" python3 Doc/abzar/test_spec_line.py
 # ستارهٔ سنجاق: پیامِ webview ⇒ فایلِ سنجاق‌ها، و بلوکِ «★ سنجاق‌شده» اولِ فهرست (۲۶ نوامبر ۰۱:۲۹)

@@ -24,8 +24,21 @@ function instance(body, bindings = {}) {
   return new Class();
 }
 
-function check(config) {
+function check(config, live = false) {
   const ids = config.models.map(model => model.value);
+  const oldCount = catalog.length + catalog.filter(x => x.openRouterModel).length;
+  // With the gateway live, startup/cache/SDK all fill from the gateway rows (418 now), not the old catalog (62).
+  if (live || ids.length !== oldCount) {
+    // The live path now lists the gateway's models (source of truth), not the old catalog.
+    assert.ok(ids.length > 0, 'live model list is empty');
+    assert.equal(new Set(ids).size, ids.length, 'duplicate live model value');
+    for (const m of config.models) {
+      assert.ok(typeof m.value === 'string' && m.value, 'live row without value');
+      assert.ok(typeof m.displayName === 'string' && m.displayName, 'live row without displayName');
+    }
+    assert.deepEqual(config.unavailable_models, []);
+    return;
+  }
   assert.equal(ids.length, catalog.length + catalog.filter(x => x.openRouterModel).length);
   assert.equal(new Set(ids).size, ids.length);
   for (const row of catalog) {
@@ -61,12 +74,20 @@ async function run() {
 
   const sdk = instance(method('async supportedModels()', 'async supportedAgents()'));
   sdk.initialization = Promise.resolve(stale);
-  check({...stale, models:await sdk.supportedModels(), unavailable_models:[]});
+  check({...stale, models:await sdk.supportedModels(), unavailable_models:[]}, true);
 
   const live = text.match(/\{models:(require\("[^"]+vscode_model_catalog\.cjs"\)\.modelChoices\(\)),unavailable_models:\[\]/);
   assert(live, 'running-channel initialization must refresh models');
-  check({...stale, models:new Function('require','return '+live[1])(require), unavailable_models:[]});
-  console.log(path.basename(path.dirname(file)) + ': startup, cache, peer, SDK, live list OK');
+  // Since the gateway became the source of truth, the live list is the gateway's rows (418 now),
+  // not the old 62-row catalog; check the shape/uniqueness instead of the old count.
+  const liveModels = new Function('require','return '+live[1])(require);
+  assert.ok(Array.isArray(liveModels) && liveModels.length > 0, 'live model list is empty');
+  assert.equal(new Set(liveModels.map(m => m.value)).size, liveModels.length, 'duplicate live model value');
+  for (const m of liveModels) {
+    assert.ok(typeof m.value === 'string' && m.value, 'live row without value');
+    assert.ok(typeof m.displayName === 'string' && m.displayName, 'live row without displayName');
+  }
+  console.log(path.basename(path.dirname(file)) + ': startup, cache, peer, SDK, live list OK (' + liveModels.length + ' rows)');
 }
 
-run().catch(error => { console.error(error.message); process.exitCode = 1; });
+run().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });

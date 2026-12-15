@@ -95,6 +95,7 @@ assert.ok(Math.abs(asariCost({ input: 0, cached: 0, written: 1_000_000, output: 
 // ۲٫۴) مدل‌های تازهٔ Asari هم قیمت دارند: ۱۲۱۴ و فلکس (۱۴ دسامبر ۲۰۲۶)
 assert.deepEqual(asariPriceOf('deepseek-v4.1-flash-1214'), { in: 0.35, cache: 0.007, out: 1.40 })
 assert.deepEqual(asariPriceOf('asari/deepseek-v4.1-flash-1017-flex'), { in: 0.025, cache: 0.00125, out: 0.245 })
+assert.deepEqual(asariPriceOf('deepseek-v4.1-flash-1214-flex'), { in: 0.05, cache: 0.0025, out: 0.49 })
 assert.equal(asariPriceOf('asari/flux-9-unknown'), null)
 assert.ok(Math.abs(asariCost({ input: 1_000_000, cached: 0, output: 0 }, asariPriceOf('deepseek-v4.1-flash-1017-flex')) - 0.025) < 1e-12,
   'flex input price')

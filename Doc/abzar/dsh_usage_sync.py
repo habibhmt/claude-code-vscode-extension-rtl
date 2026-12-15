@@ -101,6 +101,25 @@ def _sync_locked(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, provid
     except (OSError, ValueError):
         state = {}
     files = state.get('files') if isinstance(state.get('files'), dict) else {}
+    # نشانهٔ اجرای نیمه‌کاره: اگر اجرای قبل بین append و ذخیرهٔ state مرده باشد،
+    # ردیف‌های dsh را از usage بخوان تا با همان req_id دوباره نوشته نشوند.
+    pending_marker = Path(state_path).with_name(Path(state_path).name + '.pending')
+    seen_req_ids = None
+    if pending_marker.exists():
+        seen_req_ids = set()
+        try:
+            with open(usage, encoding='utf-8', errors='replace') as uf:
+                for ln in uf:
+                    if '"req_id"' not in ln:
+                        continue
+                    try:
+                        rid = json.loads(ln).get('req_id')
+                    except ValueError:
+                        continue
+                    if isinstance(rid, str) and rid.startswith('dsh-'):
+                        seen_req_ids.add(rid)
+        except OSError:
+            pass
     oc_prices = load_prices() if merged == MERGED else {}
     if merged != MERGED:
         try:
@@ -184,6 +203,8 @@ def _sync_locked(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, provid
                 'req_id': 'dsh-' + hashlib.sha1(f'{key}:{seq}'.encode()).hexdigest()[:32],
                 'source': 'dsh_session',
             }
+            if seen_req_ids is not None and row['req_id'] in seen_req_ids:
+                continue  # از اجرای نیمه‌کارهٔ قبلی همین ردیف در usage هست
             out_lines.append(json.dumps(row, ensure_ascii=False))
             added += 1
         files[key] = {'mtime_ns': st.st_mtime_ns, 'size': st.st_size, 'max_seq': max_seq}
@@ -191,6 +212,8 @@ def _sync_locked(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, provid
     if out_lines:
         usage = Path(usage)
         usage.parent.mkdir(parents=True, exist_ok=True)
+        pending_marker.parent.mkdir(parents=True, exist_ok=True)
+        pending_marker.write_text('\n'.join(out_lines) + '\n', encoding='utf-8')
         # همان قفلِ فایلِ gateway (usage.jsonl.lock) تا ردیفِ نصفه/دوباره ساخته نشود
         lfd = os.open(str(usage) + '.lock', os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         try:
@@ -207,6 +230,10 @@ def _sync_locked(sessions_root=SESSIONS_ROOT, usage=USAGE, merged=MERGED, provid
     tmp = state_path.with_name(state_path.name + '.tmp')
     tmp.write_text(json.dumps({'files': files}, ensure_ascii=False))
     os.replace(tmp, state_path)
+    try:
+        pending_marker.unlink()
+    except OSError:
+        pass
     return added
 
 

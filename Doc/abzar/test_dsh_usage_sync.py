@@ -65,7 +65,23 @@ def main():
         sync_mod.sync(sessions_root=sessions, usage=usage, merged=sync_mod.MERGED,
                       providers=sync_mod.PROVIDERS, state_path=state)
         assert json.loads(usage.read_text().splitlines()[-1])['list_cost'] is None
-    print('dsh usage sync OK: opencode-go + asari + no-duplicate + unknown-null')
+
+        # کرش بین append و ذخیرهٔ state: نشانهٔ pending + stateِ کهنه ⇒ همان ردیف دوباره نوشته نشود
+        old_state = state.read_text()
+        before_rows = len(usage.read_text().splitlines())
+        with sp.open('rb') as f:
+            cur = zstd.decompress(f.read()).decode()
+        write_session(sp, cur.splitlines() + [assistant(5, 'opencode-go', 'deepseek-v4.1-flash', 1000, 500)])
+        assert sync_mod.sync(sessions_root=sessions, usage=usage, merged=sync_mod.MERGED,
+                             providers=sync_mod.PROVIDERS, state_path=state) == 1
+        assert len(usage.read_text().splitlines()) == before_rows + 1
+        state.write_text(old_state)                                  # مثلِ کرش پیش از replace
+        Path(str(state) + '.pending').write_text('pending\n')
+        assert sync_mod.sync(sessions_root=sessions, usage=usage, merged=sync_mod.MERGED,
+                             providers=sync_mod.PROVIDERS, state_path=state) == 0
+        assert len(usage.read_text().splitlines()) == before_rows + 1
+        assert not Path(str(state) + '.pending').exists()
+    print('dsh usage sync OK: opencode-go + asari + no-duplicate + unknown-null + crash-idempotent')
 
 
 if __name__ == '__main__':

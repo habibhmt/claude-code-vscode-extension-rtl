@@ -17,7 +17,10 @@ RUBY = shutil.which('ruby') or '/usr/bin/ruby'
 RUBY_CODE = (
     "require 'yaml'; require 'json'; "
     "d=YAML.load_file(ARGV[0]); abort('not-array') unless d.is_a?(Array); "
-    "puts JSON.generate(d.map { |e| e.is_a?(Hash) ? e['id'] : nil })"
+    "e=d.find { |x| x.is_a?(Hash) && x['id']=='llm-pi-ai' }; "
+    "ms=(e && e.dig('config','providers','asari','models')) || []; "
+    "puts JSON.generate({ids: d.map { |x| x.is_a?(Hash) ? x['id'] : nil }, "
+    "asari: ms.map { |m| {id: m['id'], image: Array(m['input']).include?('image')} } })"
 )
 
 
@@ -31,24 +34,19 @@ def check_profile(profile):
         print(f'❌ {profile}: YAML نمی‌خواند — {proc.stderr.strip()[:300]}')
         return False
     try:
-        ids = json.loads(proc.stdout)
+        parsed = json.loads(proc.stdout)
+        ids = parsed.get('ids', [])
+        asari = parsed.get('asari', [])
     except Exception as err:
         print(f'❌ {profile}: خروجیِ پارسر خراب است — {err}')
         return False
     if 'llm-pi-ai' not in ids:
         print(f'❌ {profile}: بلوکِ llm-pi-ai نیست (idها: {ids[:5]})')
         return False
-    print(f'✅ {profile}: YAML سالم، {len(ids)} ورودی، llm-pi-ai هست')
-    if profile == 'desktop':
-        text = path.read_text()
-        m = re.search(r'^      asari:\n(.*?)(?=^      \S)', text, re.M | re.S)
-        block = m.group(1) if m else ''
-        models = len(re.findall(r'^          - id:', block, re.M))
-        images = len(re.findall(r'^              - image$', block, re.M))
-        if models == 0 or images < models:
-            print(f'❌ desktop: از {models} مدلِ Asari فقط {images} تا image دارند')
-            return False
-        print(f'✅ desktop: هر {models} مدلِ Asari ورودیِ image دارد')
+    if not asari or not all(m.get('image') for m in asari):
+        print(f'❌ {profile}: مدل‌های Asari image ندارند: {asari}')
+        return False
+    print(f'✅ {profile}: YAML سالم، {len(ids)} ورودی · llm-pi-ai · {len(asari)} مدلِ Asari با image')
     return True
 
 

@@ -162,6 +162,12 @@ function listSessions(limits, now = Date.now(), sort = 'recent', limit = 40) {
   };
   const key = keys[sort] || keys.recent;
   out.sort((a, b) => key(b) - key(a));
+  // کشِ فایل‌های قدیمی پاک شود تا در اجرای طولانی حافظه بی‌سقف رشد نکند (بازبینی Gemini)
+  for (const [file, hit] of cache) if (now - hit.mtimeMs > 7 * 86400e3) cache.delete(file);
+  if (cache.size > 2000) {
+    const کهنه = [...cache.entries()].sort((a, b) => a[1].mtimeMs - b[1].mtimeMs).slice(0, cache.size - 2000);
+    for (const [file] of کهنه) cache.delete(file);
+  }
   return Number.isFinite(limit) ? out.slice(0, limit) : out;
 }
 

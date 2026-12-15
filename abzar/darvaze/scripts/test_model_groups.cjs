@@ -322,6 +322,12 @@ function draw(models) {
     mo: { sectionHeader: 'SH' },
     Q: new Set(), p: null, r: null, M: { current: null },
     f: () => {}, B: () => {}, c: null, nle: i => 'row-' + i,
+    // 2.1.347: minified names for the same element factory/CSS map and the
+    // optional MORE_ROW branch. HN is truthy but k is null, so the fixture
+    // always takes the normal row expression.
+    d: make, ia: { sectionHeader: 'SH' }, HN: {}, k: null, b: () => false,
+    UN: i => 'row-' + i, ewn: 'ROW', V: new Set(), m: null, W: null,
+    h: () => {}, N: () => {},
   };
   // ستونِ «ردیفِ قبلی» در باندل از `globalThis.__ccgR` می‌آید (نتیجهٔ مرتب‌سازی).
   globalThis.__ccgR = models;
@@ -493,7 +499,7 @@ assert.ok(bundle.includes('globalThis.__ccgVer=(globalThis.__ccgVer||0)+1'),
   'a pin does not bump the navigation version');
 assert.ok(bundle.includes(',globalThis.__ccgVer])'),
   'the navigation array is not invalidated after a pin');
-assert.ok(bundle.includes('globalThis.__ccgSort(m)'),
+assert.ok(/globalThis\.__ccgSort\([A-Za-z_$][\w$]*\)/.test(bundle),
   'the arrow-key navigation does not follow the pinned order');
 
 // کلیکِ دوم همان ستاره: بی‌سنجاق، و از بالای فهرست برمی‌گردد.

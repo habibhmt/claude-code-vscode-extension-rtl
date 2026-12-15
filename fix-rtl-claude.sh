@@ -503,6 +503,16 @@ if m:
         out = re.sub(r'(readTrailingHookNotices\(([\w$]+),[\w$]+\)[\s\S]{0,600}?return\{type:"get_session_response",messages:this\.stampReplayedFrames\()\[\.\.\.([\w$]+),\.\.\.([\w$]+)\]\)',
                      r'\1(globalThis.__crtl_hook_tarikhche?globalThis.__crtl_hook_tarikhche([...\3,...\4],\2):[...\3,...\4]))',
                      out, count=1)
+        # 2.1.347 merges trailing hook notices with Q3e(messages, notices, uuid) before lD()
+        # maps them. Keep that merge and wrap its result; the old spread-array shape no
+        # longer exists in this build.
+        def _new_reload(m):
+            pre, sid, merge, a, b, c, mapper = m.groups()
+            merged = merge + '(' + a + ',' + b + ',' + c + ')'
+            return (pre + '(globalThis.__crtl_hook_tarikhche?globalThis.__crtl_hook_tarikhche('
+                    + merged + ',' + sid + '):' + merged + ').map(' + mapper + '())')
+        out = re.sub(r'(readTrailingHookNotices\(([\w$]+),[\w$]+\)[\s\S]{0,1600}?return\{type:"get_session_response",messages:this\.stampReplayedFrames\()([\w$]+)\(([\w$]+),([\w$]+),([\w$]+)\)\.map\(([\w$]+)\(\)\)(?=\))',
+                     _new_reload, out, count=1)
     # Remote Control at startup: the extension skips it for a chat that once came over from the
     # web (its file holds "teleported-from"), and no setting opens this; the manual click works on
     # such a chat. Habib, 4 Nov: «تو تنظیمات محکمش کن که ریموت کنترلش همیشه روشن باشه».
@@ -521,7 +531,8 @@ if m:
                  lambda m: 'this.channels.set(' + m.group(1) + ',' + m.group(2) + '),globalThis.__crtl_kanal_taze&&globalThis.__crtl_kanal_taze(this,' + m.group(1) + ',' + m.group(2) + '),this.pendingChannels.delete(' + m.group(1) + ')', out, count=1)
     # ۲٫۱٫۳۳۲ یک پارامترِ پنجم به همین تابع داد؛ امضای چهارپارامتریِ سفت یعنی
     # لنگر بخورد و تبِ «تنظیمات کلود» بی‌صدا از کار بیفتد (۲۵ نوامبر ۲۰۲۶).
-    out = re.sub(r'async writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)(?:,[\w$]+)?\)\{',
+    # 2.1.347 added a sixth parameter (o,s); accept any number of extra parameters.
+    out = re.sub(r'(?:async )?writeUserSettingsAndPush\(([\w$]+),([\w$]+),([\w$]+),([\w$]+)(?:,[\w$]+)*\)\{',
                  lambda m: m.group(0) + 'if(!' + m.group(3) + '&&' + m.group(4) + '!=="localSettings"&&globalThis.__crtl_menu_chat&&globalThis.__crtl_menu_chat(this,' + m.group(1) + ',' + m.group(2) + '))' + m.group(3) + '=!0;', out, count=1)
     open(path, 'w', encoding='utf-8').write(out)
 PYEOF
@@ -556,42 +567,51 @@ PYEOF
 import re, sys
 path = sys.argv[1]
 s = open(path, encoding='utf-8').read()
+_ask_add = r'\1\2.type==="assistant"&&\2.content.some(function(c){return c.content.type==="tool_use"&&c.content.name==="AskUserQuestion"})||\3'
+# 2.1.332: the user branch is two calls; 2.1.347 (verified): three calls/checks.
 s = re.sub(r'([\w$]+=([\w$]+)\.type==="user"\?[\w$]+\(\2\):[\w$]+\(\2\)\|\|)(\2\.type==="assistant"&&\(\2\.isSynthetic\?)',
-           r'\1\2.type==="assistant"&&\2.content.some(function(c){return c.content.type==="tool_use"&&c.content.name==="AskUserQuestion"})||\3',
-           s, count=1)
+           _ask_add, s, count=1)
+s = re.sub(r'([\w$]+=([\w$]+)\.type==="user"\?[\w$]+\(\2\)\|\|[\w$]+\(\2\)\|\|[\w$]+\(\2,t\)!==void 0:[\w$]+\(\2\)\|\|)(\2\.type==="assistant"&&\(\2\.isSynthetic\?)',
+           _ask_add, s, count=1)
 # The question window's preview: the build draws it as markdown only when it holds a ``` line, so a
 # table came out as raw text with | marks (Habib's picture, 4 Nov 22:40). Always markdown now.
 s = re.sub(r'if\([\w$]+\.test\(([\w$]+)\)\)return \1;(let [\w$]+=Math\.max\(2,\.\.\.\(\1\.match\(/`\+/g\))',
            r'return \1;\2', s, count=1)
 # A save in the «تنظیمات کلود» tab changes the running engine from the host: the page re-reads its own effort, model and
 # ultracode labels through this list of its session objects. A new build without this anchor: labels catch up at the next change.
-s = re.sub(r'(\}\),)([\w$]+\(\(\)=>\{let [\w$]+=this\.connection\.value\?\.config\.value,[\w$]+=[\w$]+\?\.claudeSettings\?\.applied)',
+# 2.1.332 calls the callback directly; 2.1.347 (verified) calls it as this.follow(...).
+s = re.sub(r'(\}\),)([\w$.]+\(\(\)=>\{let [\w$]+=this\.connection\.value\?\.config\.value,[\w$]+=[\w$]+\?\.claudeSettings\?\.applied)',
            r'\1(globalThis.__crtl_sessions||(globalThis.__crtl_sessions=new Set)).add(this),\2', s, count=1)
 # After an answer, every option of the question window keeps its preview table, folded; the picked one open
 # (Habib, 7 Nov 03:12 «اون جدول هم کنارشون بمونه بعد از سوال» ⇒ «جدولِ همهٔ گزینه‌ها»). All three anchors or none.
-# نامِ تابعِ ساختِ عنصر (`m` تا ۲٫۱٫۳۲۸، `u` از ۲٫۱٫۳۳۲) دیگر ثابت نیست: مینیفایِر هر بیلد
-# عوضش می‌کند و لنگرِ `m`ِ سفت روی ۲٫۱٫۳۳۲ نخورد (۲۵ نوامبر ۲۰۲۶). از همین‌جا هر لنگر
-# خودش نامِ تابع را برمی‌دارد و همان را در کدِ تزریقی می‌نویسد.
+# نامِ تابعِ ساختِ عنصر (`m` تا ۲٫۱٫۳۲۸، `u` از ۲٫۱٫۳۳۲، `d` از ۲٫۱٫۳۴۷) دیگر ثابت نیست:
+# مینیفایِر هر بیلد عوضش می‌کند و لنگرِ `m`ِ سفت روی ۲٫۱٫۳۳۲ نخورد (۲۵ نوامبر ۲۰۲۶). از همین‌جا هر
+# لنگر نامِ تابع/متغیر را برمی‌دارد و همان را در کدِ تزریقی می‌نویسد. ۲۱٫۳۴۷ توضیحِ گزینه را با
+# typeof سالمه می‌کند و نام‌ها عوض شده‌اند؛ الگو هر دو نسل را می‌گیرد.
 _t = s
 _mm = re.search(r'([\w$]+)\(([\w$]+),\{content:([\w$]+)\(([\w$]+)\),context:e,links:"text"\}\)', _t)
-_n0 = re.search(r'([\w$]+)\(([\w$]+),\{multiSelect:[\w$.]+,label:a\.label,description:a\.description,\.\.\.([\w$]+)\(t,a\.label\)\},l\)', _t)
+_n0 = re.search(r'([\w$]+)\(([\w$]+),\{multiSelect:[\w$.]+,label:([\w$]+)\.label,description:(.+?),\.\.\.([\w$]+)\(t,\3\.label\)\},([\w$]+)\)', _t)
 _n1 = re.search(r'([\w$]+)=([\w$]+)\.length===0\?null:([\w$]+)\(([\w$]+),\{answered:', _t)
 _n2 = re.search(r'function ([\w$]+)\(\{answered:e\}\)\{return ([\w$]+)\("div",\{className:([\w$]+)\.reviewBody', _t)
 if _mm and _n0 and _n1 and _n2:
-    _f = _n0.group(1)                     # factory داخلِ همان تابع
+    _f, _comp, _lab, _desc, _helper, _key = _n0.groups()
     _md, _norm = _mm.group(2), _mm.group(3)
-    _tail = _t[_n0.start():_n0.end()]
-    _pre = _tail[:_tail.index('description:a.description')]
-    _t = _t[:_n0.start()] + _pre + (
-        'description:a.description,...%s(t,a.label),children:typeof a.preview==="string"&&a.preview.trim()!==""&&'
-        '%s("details",{className:"crtl-ans-preview",open:%s(t,a.label).selected,onClick:(ev)=>ev.stopPropagation(),'
-        'children:[%s("summary",{children:"جدول"}),%s("div",{children:%s(%s,{content:%s(a.preview),context:__cx,links:"text"})})]})},l)'
-        % (_n0.group(3), _f, _n0.group(3), _f, _f, _f, _md, _norm)) + _t[_n0.end():]
-    # این دو جایگزینی طولِ متن را عوض می‌کنند، پس باید بعد از برشِ بالا (که با اندیسِ
-    # _n0 کار می‌کند) انجام شوند.
-    _t = _t.replace(_n1.group(0), _n1.group(1) + '=' + _n1.group(2) + '.length===0?null:' + _n1.group(3) + '(' + _n1.group(4) + ',{crtlCtx:e,answered:')
-    _t = _t.replace(_n2.group(0), 'function ' + _n2.group(1) + '({answered:e,crtlCtx:__cx}){return ' + _n2.group(2) + '("div",{className:' + _n2.group(3) + '.reviewBody')
-    s = _t
+    _orig = _n0.group(0)
+    _tail = '},' + _key + ')'
+    if _orig.endswith(_tail):
+        _head = _orig[:-len(_tail)]
+        _inject = (
+            ',children:typeof %s.preview==="string"&&%s.preview.trim()!==""&&'
+            '%s("details",{className:"crtl-ans-preview",open:%s(t,%s.label).selected,onClick:(ev)=>ev.stopPropagation(),'
+            'children:[%s("summary",{children:"جدول"}),%s("div",{children:%s(%s,{content:%s(%s.preview),context:__cx,links:"text"})})]})},%s)'
+            % (_lab, _lab, _f, _helper, _lab, _f, _f, _f, _md, _norm, _lab, _key)
+        )
+        _t = _t[:_n0.start()] + _head + _inject + _t[_n0.end():]
+        # این دو جایگزینی طولِ متن را عوض می‌کنند، پس باید بعد از برشِ بالا (که با اندیسِ
+        # _n0 کار می‌کند) انجام شوند.
+        _t = _t.replace(_n1.group(0), _n1.group(1) + '=' + _n1.group(2) + '.length===0?null:' + _n1.group(3) + '(' + _n1.group(4) + ',{crtlCtx:e,answered:')
+        _t = _t.replace(_n2.group(0), 'function ' + _n2.group(1) + '({answered:e,crtlCtx:__cx}){return ' + _n2.group(2) + '("div",{className:' + _n2.group(3) + '.reviewBody')
+        s = _t
 open(path, 'w', encoding='utf-8').write(s)
 PYEOF
                 if [ "$ide_name" = "VSCode" ] && [ -f "$HOME/.claude/dsh-history/workspaces.json" ]; then

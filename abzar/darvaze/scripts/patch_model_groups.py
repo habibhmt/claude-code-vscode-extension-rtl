@@ -21,17 +21,14 @@ from pathlib import Path
 MARK = '/* project216-model-groups v4 */'
 
 # children:z&&h.map((te,pe)=>m(YFn,{model:te,id:AFt(pe),...},te.value))
-# children:z&&h.map((te,pe)=>m(YFn,{model:te,id:AFt(pe),...},te.value))
-# نامِ تابعِ ساختِ عنصر (`m` در ۲٫۱٫۳۲۸، `u` در ۲٫۱٫۳۳۲) جزءِ لنگر نیست: مینیفایِر
-# هر بیلد عوضش می‌کند و ۲۵ نوامبر ۲۰۲۶ لنگر با `m`ِ ثابت روی ۲٫۱٫۳۳۲ نخورد.
-MAP = re.compile(
-    r'children:(\w+)&&(\w+)\.map\(\((\w+),(\w+)\)=>([\w$]+)\((\w+),\{model:\3,id:(\w+)\(\4\),'
-    r'isUnavailable:(\w+)\.has\(\3\.value\),isActive:\3\.value===(\w+),isCurrent:(\w+)===\3\.value,'
-    r'activeItemRef:(\w+),onHover:\(\)=>(\w+)\(\3\.value\),onPick:\(\)=>(\w+)\(\3\),check:(\w+)\},\3\.value\)\)'
-)
+# 2.1.347 اضافه کرد: یک شاخهٔ MORE_ROW در ابتدای بدنه و propهای rows/id تازه. به‌جای
+# چسبیدن به متنِ بدنه، سرِ map را می‌گیریم و بدنه را با شمارشِ کمان جدا می‌کنیم؛
+# هر بیلد می‌تواند نام‌ها و propها را عوض کند و پچ نمی‌شکند.
+MAP_HEAD = re.compile(r'children:(\w+)&&(\w+)\.map\(\((\w+),(\w+)\)=>')
 
 # m("div",{className:kl.sectionHeader,id:LFt,children:"Select a model"})
-SECTION = re.compile(r'className:(\w+)\.sectionHeader,id:\w+,children:"Select a model"')
+# 2.1.347: children:Ee با Ee=b()?"Model":"Select a model"; فقط همین عنصر پیش از listbox است.
+SECTION = re.compile(r'className:(\w+)\.sectionHeader,id:\w+,children:(?:"Select a model"|[\w$]+)(?=\}\),[\w$]+\("div",\{role:"listbox")')
 
 # آرایهٔ ناوبریِ کلیدهای جهت‌دار: x=ye(()=>[...m.map((Z)=>Z.value),...],[m,y,k,R])
 # اگر این آرایه با فهرستِ دیده‌شده یکی نباشد، کلیدِ جهت‌دار ردیفِ دیگری را انتخاب
@@ -191,6 +188,82 @@ replacement.css = 'kl'
 replacement.api = None
 
 
+def _find_model_map(text):
+    """Return (head match, callback body, index of map closing ')', row element factory)."""
+    for head in MAP_HEAD.finditer(text):
+        map_pos = text.find('.map(', head.start())
+        if map_pos < 0:
+            continue
+        open_pos = map_pos + 4
+        depth = 0
+        i = open_pos
+        quote = None
+        escape = False
+        while i < len(text):
+            ch = text[i]
+            if quote:
+                if escape:
+                    escape = False
+                elif ch == '\\':
+                    escape = True
+                elif ch == quote:
+                    quote = None
+            else:
+                if ch in ('"', "'", '`'):
+                    quote = ch
+                elif ch == '(':
+                    depth += 1
+                elif ch == ')':
+                    depth -= 1
+                    if depth == 0:
+                        break
+            i += 1
+        if depth != 0:
+            raise ValueError('model picker map call is not closed')
+        body = text[head.end():i]
+        if 'isUnavailable:' not in body or '.has(' not in body:
+            continue
+        row = re.search(r'([\w$]+)\([\w$]+,\{model:' + re.escape(head.group(3)) + r',', body)
+        if row is None:
+            continue
+        return head, body, i, row.group(1)
+    return None
+
+
+def replacement_from_body(shown, rows, model, index, body, el):
+    """Keep the build's own row expression (including optional MORE_ROW) inside the new array."""
+    css = replacement.css
+    search = SEARCH.replace('__EL__', el).replace('__API__', replacement.api)
+    tpl = (
+        'children:[' + search + ','
+        '(void(globalThis.__ccgSort||(globalThis.__ccgSort=(__r)=>{'
+        'const __p=globalThis.__ccgPinned||(globalThis.__ccgPinned={}),'
+        '__u=globalThis.__ccgUnpinned||(globalThis.__ccgUnpinned={});'
+        '__r.forEach((__m,__i)=>{if(__m.pinned&&!__u[__m.value]&&__p[__m.value]===undefined)__p[__m.value]=__i});'
+        'const __k=(__v)=>__p[__v]===undefined?1e9:__p[__v];'
+        'return __r.map((__m,__i)=>[__k(__m.value),__i,__m]).sort((__a,__b)=>__a[0]-__b[0]||__a[1]-__b[1]).map((__t)=>__t[2])})),null),'
+        '@@SHOWN@@&&(globalThis.__ccgR=globalThis.__ccgSort?globalThis.__ccgSort(@@ROWS@@):@@ROWS@@).map((@@MODEL@@,@@INDEX@@)=>{'
+        '(globalThis.__ccgIds||(globalThis.__ccgIds={}))[@@INDEX@@]=@@MODEL@@.value;'
+        'const __ccg1=@@MODEL@@.group&&(@@INDEX@@===0||@@MODEL@@.group!==globalThis.__ccgR[@@INDEX@@-1].group),'
+        '__ccg2=@@MODEL@@.familyLabel&&(@@INDEX@@===0||@@MODEL@@.group!==globalThis.__ccgR[@@INDEX@@-1].group'
+        '||@@MODEL@@.familyLabel!==globalThis.__ccgR[@@INDEX@@-1].familyLabel);'
+        'return['
+        '__ccg1?@@EL@@("div",{className:@@CSS@@.sectionHeader,style:{paddingTop:@@INDEX@@?8:2,fontWeight:600,opacity:.8},'
+        'children:@@MODEL@@.group},"ccgh"+@@INDEX@@):null,'
+        '__ccg2?@@EL@@("div",{className:@@CSS@@.sectionHeader,'
+        'style:{paddingInlineStart:18,fontSize:".86em",opacity:.55},children:@@MODEL@@.familyLabel},"ccgf"+@@INDEX@@):null,'
+        '(@@BODY@@)'
+        ']})'
+        ']'
+    )
+    for key, value in {
+        '@@SHOWN@@': shown, '@@ROWS@@': rows, '@@MODEL@@': model, '@@INDEX@@': index,
+        '@@EL@@': el, '@@CSS@@': css, '@@BODY@@': body,
+    }.items():
+        tpl = tpl.replace(key, value)
+    return tpl
+
+
 def patch_nav(text):
     navs = list(NAV_VALUES.finditer(text))
     if len(navs) != 1:
@@ -229,10 +302,13 @@ def patch_text(text):
     replacement.api = 'globalThis.__ccgApi'
     pinned_api = f'{api.group(1)}=(globalThis.__ccgApi=acquireVsCodeApi())'
     text = text[:api.start()] + pinned_api + text[api.end():]
-    hits = list(MAP.finditer(text))
-    if len(hits) != 1:
-        raise ValueError(f'model picker render anchor changed (matched {len(hits)})')
-    patched = text[:hits[0].start()] + replacement(hits[0]) + text[hits[0].end():]
+    found = _find_model_map(text)
+    if found is None:
+        raise ValueError('model picker render anchor changed (matched 0)')
+    head, body, map_end, el = found
+    patched = (text[:head.start()]
+               + replacement_from_body(head.group(1), head.group(2), head.group(3), head.group(4), body, el)
+               + text[map_end + 1:])
     patched = patch_nav(patched)
     patched = patch_thinking(patched)
     # خودِ باندل چند ارجاع دارد (unregister، ترتیبِ منوی «Model»…)؛ فقط دو ارجاعِ

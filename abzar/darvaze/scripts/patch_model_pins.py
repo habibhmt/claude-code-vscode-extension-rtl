@@ -26,14 +26,15 @@ ROOT = Path(__file__).resolve().parents[3]
 PINS = Path(os.environ.get('CCG_PINS') or ROOT / 'abzar' / 'darvaze' / 'claude-api' / 'model-pins.json')
 MARK = '/* project216-model-pins */'
 
-# fromClient(e){this.fromClientStream.enqueue(e)}
+# 2.1.332: fromClient(e){this.fromClientStream.enqueue(e)}
+# 2.1.347: async fromClient(e){ ...interrupt/close handling... this.fromClientStream.enqueue(e)}
 ANCHOR = re.compile(r'fromClient\((\w+)\)\{this\.fromClientStream\.enqueue\(\1\)\}')
+METHOD = re.compile(r'async\s+fromClient\(([\w$]+)\)\{')
 
 
-def handler(ident):
+def guard(ident):
     pins = json.dumps(str(PINS))
     return (
-        f'{MARK}fromClient({ident}){{'
         f'if({ident}&&{ident}.type==="ccg-pin"&&typeof {ident}.id==="string"){{'
         f'try{{const __ccf=require("fs"),__ccp={pins};'
         f'let __ccd=[];try{{__ccd=JSON.parse(__ccf.readFileSync(__ccp,"utf8"))}}catch(__cce){{}}'
@@ -44,18 +45,39 @@ def handler(ident):
         f'const __cct=__ccp+"."+process.pid+".tmp";'
         f'__ccf.writeFileSync(__cct,JSON.stringify({{pins:[...__ccs]}},null,2));'
         f'__ccf.renameSync(__cct,__ccp)}}catch(__cce){{}}'
-        f'return}}this.fromClientStream.enqueue({ident})}}'
+        f'return}}'
     )
+
+
+def handler(ident):
+    # Old shape: replace the tiny method, keeping the marker at its start.
+    return f'{MARK}fromClient({ident}){{{guard(ident)}this.fromClientStream.enqueue({ident})}}'
 
 
 def patch_text(text):
     if MARK in text:
         return text, 'already patched'
     hits = list(ANCHOR.finditer(text))
-    if len(hits) != 1:
-        raise ValueError(f'webview message dispatcher changed (matched {len(hits)})')
-    ident = hits[0].group(1)
-    patched = text[:hits[0].start()] + handler(ident) + text[hits[0].end():]
+    if len(hits) == 1:
+        ident = hits[0].group(1)
+        patched = text[:hits[0].start()] + handler(ident) + text[hits[0].end():]
+    else:
+        # New shape: the method has its own pre-enqueue logic. Keep it and insert
+        # the pin guard immediately before this.fromClientStream.enqueue(<ident>).
+        found = None
+        for m in METHOD.finditer(text):
+            ident = m.group(1)
+            end = text.find('async readFromClient', m.end())
+            if end < 0 or end - m.end() > 2000:
+                end = min(len(text), m.end() + 2000)
+            enq = re.compile(r'this\.fromClientStream\.enqueue\(' + re.escape(ident) + r'\)').search(text, m.end(), end)
+            if enq is not None:
+                found = (m, ident, enq)
+                break
+        if found is None:
+            raise ValueError(f'webview message dispatcher changed (matched {len(hits)})')
+        m, ident, enq = found
+        patched = text[:m.start()] + MARK + text[m.start():enq.start()] + guard(ident) + text[enq.start():]
     # نشانه و شاخهٔ سنجاق هر کدام یک‌بار؛ خودِ رشتهٔ "ccg-pin" ممکن است در جاهای
     # دیگرِ فایل هم باشد، پس شمرده نمی‌شود.
     if (patched.count(MARK) != 1

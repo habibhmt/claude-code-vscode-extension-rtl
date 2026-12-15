@@ -186,7 +186,8 @@ def main():
                     end = i + 1
                     break
         method = bundle[start:end]
-        real = ('class X{constructor(){this.got=[];this.fromClientStream={enqueue:(m)=>{this.got.push(m)}}}'
+        real = ('function UH(){}\n'
+                'class X{constructor(){this.got=[];this.fromClientStream={enqueue:(m)=>{this.got.push(m)}}}'
                 + method + '}\n'
                 'const x=new X();x.fromClient({type:"ccg-pin",id:"openai/gpt-5.2",pinned:true});'
                 'console.log(JSON.stringify(x.got));\n')

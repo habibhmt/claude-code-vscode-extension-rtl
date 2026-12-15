@@ -24,9 +24,19 @@ export const MARHALE = [[7 * 86400 + 55800, 'banner'], [55800, 'banner'], [19800
 mkdirSync(DIR, { recursive: true })
 const say = (s) => KHOSHK ? console.log(s) : appendFileSync(join(DIR, 'log'), `[${new Date().toISOString()}] ${s}\n`)
 const ejra = (f, a) => { try { execFileSync(f, a, { timeout: 60000 }); return true } catch (e) { say(`❌ ${f.split('/').pop()}: ${String(e.message).slice(0, 160)}`); return false } }
+// «موفق» فقط با رویدادِ spawn (اجرای واقعیِ پروسه)؛ نه صرفِ ساخته‌شدنِ شیءِ ChildProcess
+const spawned = (f, a, tag) => new Promise((ok) => {
+  try {
+    const ch = spawn(f, a, { detached: true, stdio: 'ignore' })
+    ch.once('error', (e) => { say(`❌ ${tag}: ${String(e.message).slice(0, 160)}`); ok(false) })
+    ch.once('spawn', () => { ch.unref(); ok(true) })
+  } catch (e) { say(`❌ ${tag}: ${String(e.message).slice(0, 160)}`); ok(false) }
+})
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
 export function mande(s) {
-  const r = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.round((s % 3600) / 60)
+  // از کلِ دقایقِ گردشده حساب کن تا ۵۹:۵۰ به «۶۰ دقیقه» یا «۲۴ ساعت» تبدیل نشود (بازبینی Gemini)
+  const tot = Math.max(0, Math.round(s / 60))
+  const r = Math.floor(tot / 1440), h = Math.floor((tot % 1440) / 60), m = tot % 60
   return [r && `${fa(r)} روز`, h && `${fa(h)} ساعت`, !r && m && `${fa(m)} دقیقه`].filter(Boolean).join(' و ') || 'کمتر از یک دقیقه'
 }
 writeFileSync(join(DIR, 'akharin_ejra'), String(alan))
@@ -55,19 +65,13 @@ for (const f of readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
   if (ejra('/bin/zsh', [A203 + '/notif.sh', 'ریستِ مجانی', matn, 'KhabarNoskhe', 'reset-alarm', `open ${e.url}`])) sent = true
   if (existsSync(join(INJA, 'bale-136.sh')) && i >= 1 && ejra('/bin/zsh', [join(INJA, 'bale-136.sh'), `⏰ ${matn}\n${e.url}`])) sent = true
   if (kind === 'panjere') {
-    try {
-      spawn('/bin/zsh', [A203 + '/alarm_be_saheb.sh', CHAT, `${matn} حبیب هنوز «زدم» نگفته.`], { detached: true, stdio: 'ignore' }).unref()
-      sent = true
-    } catch (x) { say(`❌ پنجرهٔ چت: ${String(x.message).slice(0, 160)}`) }
+    if (await spawned('/bin/zsh', [A203 + '/alarm_be_saheb.sh', CHAT, `${matn} حبیب هنوز «زدم» نگفته.`], 'پنجرهٔ چت')) sent = true
     // the window stays until 5 min before the next stage (the last one: before the deadline) and lives on its
     // own, so one reset's window never holds back another reset's alarm
     const ta = i + 1 < MARHALE.length ? e.mohlat - MARHALE[i + 1][0] : e.mohlat
     const sabr = Math.max(60, ta - alan - 300)
-    try {
-      spawn('/bin/zsh', ['-c', `j=$("$1" 'ریستِ مجانی' "$2" 'زدم=zadam|بعداً یادم بنداز=bad' "$3" 'صفحهٔ Usage ⇐ دکمهٔ Reset' "ltr:$4" 2>/dev/null); [[ $j == zadam ]] && : > "$5.zadam"; print -r -- "[$(date '+%F %T')] جوابِ پنجرهٔ $3: $j" >> "$6"`,
-        'panjere', A203 + '/panjere_dokme', String(sabr), matn, e.url, paye, join(DIR, 'log')], { detached: true, stdio: 'ignore' }).unref()
-      sent = true
-    } catch (x) { say(`❌ پنجرهٔ دکمه: ${String(x.message).slice(0, 160)}`) }
+    if (await spawned('/bin/zsh', ['-c', `j=$("$1" 'ریستِ مجانی' "$2" 'زدم=zadam|بعداً یادم بنداز=bad' "$3" 'صفحهٔ Usage ⇐ دکمهٔ Reset' "ltr:$4" 2>/dev/null); [[ $j == zadam ]] && : > "$5.zadam"; print -r -- "[$(date '+%F %T')] جوابِ پنجرهٔ $3: $j" >> "$6"`,
+      'panjere', A203 + '/panjere_dokme', String(sabr), matn, e.url, paye, join(DIR, 'log')], 'پنجرهٔ دکمه')) sent = true
   }
   if (!sent) { say(`❌ ${e.nam}: هیچ کانالی ارسال نشد؛ دفعهٔ بعد دوباره`); continue }
   for (let j = 0; j <= i; j++) writeFileSync(`${paye}.shod_${j + 1}`, '')

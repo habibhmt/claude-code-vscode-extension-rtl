@@ -261,7 +261,9 @@ function buildGlobals() {
     console: ring,
     glob: async (pattern) => {
       const slash = pattern.lastIndexOf("/");
-      const dirOnly = slash === -1 ? "." : pattern.slice(0, slash) || "/";
+      let dirOnly = slash === -1 ? "." : pattern.slice(0, slash) || "/";
+      // `a/**/*.js`: دایرکتوریِ پایه را ریشهٔ پیش از ** بگیر و ذیلش را بازگشتی بگرد
+      if (dirOnly.includes("**")) dirOnly = dirOnly.split("**")[0].replace(/\/$/, "") || ".";
       const base = resolve(dirOnly);
       const leaf = pattern.split("/").pop();
       const re = new RegExp(

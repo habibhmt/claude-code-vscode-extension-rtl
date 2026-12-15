@@ -5,8 +5,7 @@ const KEYS = ['lines','tableScroll','accent','textColor','lh','opacity','counter
 const object = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 const zaman = v => { const n = Number(v); if (Number.isFinite(n)) return n; const t = Date.parse(v); return Number.isFinite(t) ? t : 0; };
 function cleanPref(k,v) {
- const ranges={lines:[0,12],lh:[11,24],opacity:[10,100],btnSize:[8,20]};
- if(k==='lh'&&v===0)return 16;
+ const ranges={lines:[0,12],lh:[0,30],opacity:[10,100],btnSize:[8,20]};
  if(ranges[k]){if(typeof v!=='number'||!Number.isFinite(v))throw Error('عدد نامعتبر');return Math.max(ranges[k][0],Math.min(ranges[k][1],Math.round(v)));}
  if(['tableScroll','counter','quoteMenu','aaTaze','buttons'].includes(k)){if(typeof v!=='boolean')throw Error('تیک نامعتبر');return v;}
  if(['accent','textColor'].includes(k)){if(typeof v!=='string'||(v!==''&&!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)))throw Error('رنگ نامعتبر');return v;}

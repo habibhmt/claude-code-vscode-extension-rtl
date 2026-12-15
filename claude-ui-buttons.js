@@ -200,7 +200,7 @@
         if(o.side!=='top'&&o.side!=='left'&&o.side!=='right')o.side=ja_mahal[o.label]||'top';
         return o;
       }));
-    } else if(AA_KEYS.indexOf(k)>=0)s[k]=AA.values[k];});return s;
+    } else if(k==='lh' && AA.values[k]===0) { /* DSH: ۰ = پیش‌فرضِ خودِ برنامه؛ Claude مقدار خودش را نگه دارد */ } else if(AA_KEYS.indexOf(k)>=0)s[k]=AA.values[k];});return s;
   }
   function aaSend(type,extra) { try { var api=window.acquireVsCodeApi && window.acquireVsCodeApi.__crtl ? window.acquireVsCodeApi():null; if(api)api.postMessage(Object.assign({type:type,sid:tik_sid(tik_session())||SESSION.sid||tik_kelid(tik_session())||SESSION.channel||'',scope:AA.scope},extra||{})); } catch(e) {} }
   var KEY = 'crtl-sizes';

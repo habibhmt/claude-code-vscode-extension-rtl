@@ -2470,7 +2470,7 @@ ba_motaghayerha = ["provider_jaygozin_harness_1", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام» — از راهِ ناظر-۱۳۶)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:111"]
+jaye = ["abzar/barge_saz.py:130"]
 
 [provider_jaygozin_harness_1]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۱ — کلود کد · مثال: opencode از راهِ دروازهٔ محلی"
@@ -2482,7 +2482,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:112"]
+jaye = ["abzar/barge_saz.py:131"]
 
 [provider_jaygozin_harness_2]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۲ — opencode CLI · مثال: openrouter"
@@ -2494,7 +2494,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:113"]
+jaye = ["abzar/barge_saz.py:132"]
 
 [provider_jaygozin_harness_3]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۳ — codex · مثال: openai"
@@ -2506,7 +2506,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:114"]
+jaye = ["abzar/barge_saz.py:133"]
 
 [provider_jaygozin_harness_4]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۴ — dsh؛ پیش‌فرضش حسابِ دیپ‌سیک است و اوپن کد ندارد (معلق م۳۶) · مثال: deepseek"
@@ -2518,7 +2518,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:115"]
+jaye = ["abzar/barge_saz.py:134"]
 
 [provider_jaygozin_harness_5]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۵ — ori · مثال: openrouter"
@@ -2530,7 +2530,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:116"]
+jaye = ["abzar/barge_saz.py:135"]
 
 [provider_jaygozin_harness_6]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۶ — hermes · مثال: opencode از راهِ دروازهٔ محلی"
@@ -2542,7 +2542,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:117"]
+jaye = ["abzar/barge_saz.py:136"]
 
 [provider_jaygozin_harness_7]
 yani = "کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۷ — cursor-agent · مثال: openai"
@@ -2554,7 +2554,7 @@ ba_motaghayerha = ["provider_pishfarz_kol", "provider"]
 tarif = "49"
 tayid = "حبیب ۲۴ نوامبر ۲۰۲۶ ۲۰:۱۳ («بله، هر هشت نام»)"
 khanandeha = []
-jaye = ["abzar/barge_saz.py:118"]
+jaye = ["abzar/barge_saz.py:137"]
 
 [client_harness]
 yani = "کجا: ردیفِ usage.jsonl · چیه: کدام برنامه فراخوانی را فرستاد (کلود کد · هرمس · dsh) · مثال: claude-code"

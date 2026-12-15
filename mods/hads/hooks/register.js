@@ -1582,6 +1582,7 @@ export const hook_transcript_grep = '"attachment":\\{"type":"hook_|"type":"user"
 // one line each: the Shamsi date and time first (~۲۰ characters), then the hook
 export const had_hook_kuchak_harf = 100
 let masir_transcript = ''
+let masir_transcript_sid = ''  // مسیرِ transcript مالِ کدام چت است؛ после /clear نباید خوانده شود
 let hook_ha = { list: [], for: '' }
 let zaman_khandan_hook = 0
 export function khandan_hook_ha(text) {
@@ -1624,9 +1625,10 @@ export const had_hook_kuchak_radif = 6
 export const had_hook_bozorg_radif = 3
 export const had_hook_bozorg_harf = 600
 async function masir_file_transcript($) {
-  if (masir_transcript) return masir_transcript
+  const sid = String(await $.session.id())
+  if (masir_transcript && masir_transcript_sid === sid) return masir_transcript
   const slug = String(await $.session.cwd()).replace(/[^a-zA-Z0-9]/g, '-')
-  return (await $.env.get('HOME')) + '/.claude/projects/' + slug + '/' + (await $.session.id()) + '.jsonl'
+  return (await $.env.get('HOME')) + '/.claude/projects/' + slug + '/' + sid + '.jsonl'
 }
 async function khandan_hook_az_transcript($) {
   try {
@@ -1832,7 +1834,7 @@ export function register(on) {
   // resume / fork: Claude Code says how long the chat was idle and whether its cache expired
   on('classic.SessionStart', async ($, e, next) => {
     try {
-      if (typeof e.transcript_path === 'string') masir_transcript = e.transcript_path
+      if (typeof e.transcript_path === 'string') { masir_transcript = e.transcript_path; masir_transcript_sid = String(await $.session.id()) }
       if (typeof e.seconds_since_last_response === 'number') zaman_akharin_kar = (await $.clock.now()) - e.seconds_since_last_response * 1000
       cache_sard_shod = e.prompt_cache_likely_expired === true
     } catch {}
@@ -1909,7 +1911,7 @@ export function register(on) {
 
   on('classic.UserPromptSubmit', async ($, e, next) => {
     try {
-      if (typeof e.transcript_path === 'string') masir_transcript = e.transcript_path
+      if (typeof e.transcript_path === 'string') { masir_transcript = e.transcript_path; masir_transcript_sid = String(await $.session.id()) }
       $.clock.after(1500, async () => { if ((await khandan_file_chat($))?.hook) { zaman_khandan_hook = 0; await khandan_hook_az_transcript($) } })
     } catch {}
     return next(e)
@@ -2096,7 +2098,8 @@ export function register(on) {
       Box({ flexDirection: 'row', columnGap: 1, children: [
         Text({ dimColor: true, children: ['هوک‌ها (' + adad_farsi(hkAll.length) + (hkAll.length > hk.length ? '، ' + adad_farsi(hk.length) + ' تای آخر' : '') + '):'] }),
         Button({ key: 'hads-hook-size', label: p.hook_bozorg ? 'کوچک' : 'بزرگ', onPress: async () => {
-          const q = await khandan_file_chat($); if (!q) return
+          // فایلِ خامِ همین چت خوانده شود، نه نتیجهٔ اعمالِ خاموشی‌های سراسری؛ وگرنه -part داخل فایل چت حک می‌شود (بازبینی Gemini)
+          const q = await khandan_file_chat_kham($); if (!q) return
           q.hook_bozorg = !q.hook_bozorg; await $.fs.write(await masir_file_chat($), kalame_ha_ye_file(q)); $.ui.invalidate('ui.render')
         } }),
       ] }),

@@ -421,14 +421,15 @@ def main():
     try:
         if len(sys.argv) < 2:
             raise PilotError('برنامهٔ کلود کد داده نشد (آرگومانِ اول خالی است).')
-        argv, env = prepare([sys.argv[1], *sys.argv[2:]])
-        claude_json_guard.drop()
-        if is_subcommand(argv):
+        raw = [sys.argv[1], *sys.argv[2:]]
+        if is_subcommand(raw):
             # `auth status`, `--version`, `mcp list` …: the IDE is only asking
-            # a question. Any extra flag here is rejected by the CLI and the
-            # extension shows it as a broken sign-in (measured ۲۲ نوامبر ۱۹:۱۵).
-            picker.log(f'subcommand بدونِ modelPicker: {argv[1:3]}')
-            return exec_previous(argv, env)
+            # a question. پیش از prepare: نباید به دروازه/کلید وابسته باشد
+            # (بازبینی Gemini: خطای کلید/دروازه «--version» را هم می‌شکست).
+            picker.log(f'subcommand بدونِ modelPicker: {raw[1:3]}')
+            return exec_previous(raw, dict(os.environ))
+        argv, env = prepare(raw)
+        claude_json_guard.drop()
         # The picker list is OpenCode's own: real ids, real names, seeded from
         # the gateway right before the CLI reads its config (حبیب ۲۲ نوامبر).
         picker.seed()

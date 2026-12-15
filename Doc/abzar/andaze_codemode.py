@@ -59,16 +59,25 @@ def first_token(cmd: str) -> str:
 
 
 def classify(cmd: str) -> str:
-    """search · allow · other — فقط شروعِ دستور ملاک است، نه واژه‌های وسطِ آن."""
-    fw = first_token(cmd)
-    base = os.path.basename(fw)
-    if fw in ('python3', 'python', 'node') and re.search(r'\s-(c|e)\b', cmd):
-        return 'search'          # اجرای کدِ درون‌خطی همان کارِ فورک است
-    if fw in SEARCH or base in SEARCH:
-        return 'search'
-    if fw in ALLOW or base in ALLOW:
-        return 'allow'
-    return 'other'
+    """search · allow · other — هر بخشِ دستورِ مرکب (&&، ||، |، ;) سنجیده می‌شود.
+
+    اگر یکی از بخش‌ها جست‌وجو باشد، کل دستور search است (مثلاً `echo ok && grep …`).
+    """
+    # زنجیره (&&، ||، ;) به دستورهای جدا می‌شکند، ولی پایپ (| tail) فیلترِ خروجی است نه جست‌وجو
+    segments = [seg.strip() for seg in re.split(r'\|\||&&|[;\n]', strip_prefix(cmd)) if seg.strip()]
+    if not segments:
+        return 'other'
+    found_allow = False
+    for seg in segments:
+        fw = first_token(seg)
+        base = os.path.basename(fw)
+        if fw in ('python3', 'python', 'node') and re.search(r'\s-(c|e)\b', seg):
+            return 'search'          # اجرای کدِ درون‌خطی همان کارِ فورک است
+        if fw in SEARCH or base in SEARCH:
+            return 'search'
+        if fw in ALLOW or base in ALLOW:
+            found_allow = True
+    return 'allow' if found_allow else 'other'
 
 
 # ── اندازه‌گیری ───────────────────────────────────────────────────
@@ -98,13 +107,14 @@ def measure(path: str) -> dict:
                 continue
             if block.get('type') == 'tool_use':
                 name = block.get('name') or '?'
-                if block.get('id') not in tool_name:      # هر فراخوانی یک بار، با شناسه
+                first_seen = block.get('id') not in tool_name
+                if first_seen:                            # هر فراخوانی یک بار، با شناسه
                     calls[name] += 1
+                    payload = block.get('input') or {}
+                    in_chars[name] += len(json.dumps(payload, ensure_ascii=False))
+                    if name == 'Bash':
+                        bash_cmds.append((str(payload.get('command') or ''), payload.get('description') or ''))
                 tool_name[block.get('id')] = name
-                payload = block.get('input') or {}
-                in_chars[name] += len(json.dumps(payload, ensure_ascii=False))
-                if name == 'Bash':
-                    bash_cmds.append((str(payload.get('command') or ''), payload.get('description') or ''))
             elif block.get('type') == 'tool_result':
                 name = tool_name.get(block.get('tool_use_id'), '?')
                 body = block.get('content')

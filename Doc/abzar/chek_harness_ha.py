@@ -49,9 +49,13 @@ def yaftan(t, *pat):
     return None
 
 
+_ASARI_DAR_DARVAZE = []  # نتیجهٔ همین اجرا؛ دروازه یک بار پرسیده می‌شود نه ۴ بار
+
 def asari_dar_darvaze():
     """آیا مدلِ Asari در کاتالوگِ زندهٔ دروازه هست؟ (حبیب ۹ دسامبر ۲۰۲۶:
     «عین اوپن‌گت که همه‌جا هست، اینم باید همه‌جا باشه»). فقط بله/خیر؛ نه قیمت."""
+    if _ASARI_DAR_DARVAZE:
+        return _ASARI_DAR_DARVAZE[0]
     import time
     import urllib.request
     # سه تلاش: یک کندیِ لحظه‌ایِ دروازه نباید «جواب نداد» را جعل کند
@@ -68,8 +72,10 @@ def asari_dar_darvaze():
     if data is None:
         return None
     rows = data.get('models') if isinstance(data, dict) else data
-    return any(str(x.get('id', '')).startswith('asari/') for x in (rows or [])
-               if isinstance(x, dict))
+    out = any(str(x.get('id', '')).startswith('asari/') for x in (rows or [])
+              if isinstance(x, dict))
+    _ASARI_DAR_DARVAZE.append(out)
+    return out
 
 
 # ── الف) اپ‌هایی که از دروازه رد می‌شوند ──────────────────────────────────────

@@ -26,7 +26,10 @@
     overflow: hidden;
     display: flex; flex-direction: column;
   }
-  #bars { padding: 10px 12px 8px; -webkit-app-region: drag; }
+  /* دستهٔ جدا برای جابه‌جاییِ پنجره؛ نوارِ اعداد دیگر drag نیست تا کلیکِ بازکردن با کشیدن تداخل نکند */
+  #drag { height: 14px; -webkit-app-region: drag; cursor: move; display: flex; align-items: center; justify-content: center; flex: none; }
+  #drag::before { content: ''; width: 28px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
+  #bars { padding: 0 12px 8px; }
   .row { margin-bottom: 9px; }
   .row:last-child { margin-bottom: 0; }
   .top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -73,6 +76,7 @@
   body.compact:not(.open) #bars { padding: 8px 12px; }
 </style>
 <div id="shell">
+  <div id="drag" title="جابه‌جایی"></div>
   <div id="bars"></div>
   <div id="stale"></div>
   <div id="sort">

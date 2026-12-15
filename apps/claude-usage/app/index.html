@@ -123,15 +123,29 @@
     d.rows.forEach((r, i) => {
       if ((Number(r.percent) || 0) > (Number(d.rows[worst]?.percent) || 0)) worst = i;
     });
-    bars.innerHTML = d.rows.map((r, i) => {
+    // In-place bar update: rebuilding innerHTML every refresh killed the width transition.
+    let rowEls = bars.querySelectorAll('.row');
+    if (rowEls.length !== d.rows.length) {
+      bars.innerHTML = d.rows.map(() => `
+      <div class="row">
+        <div class="top"><span class="pct"></span><span class="reset"></span></div>
+        <div class="track"><div class="fill"></div></div>
+      </div>`).join('');
+      rowEls = bars.querySelectorAll('.row');
+    }
+    d.rows.forEach((r, i) => {
       const pct = Number(r.percent) || 0;
-      return `
-      <div class="row${i === worst ? ' worst' : ''}">
-        <div class="top"><span class="pct">${esc(pct)}%</span><span class="reset">${esc(left(r.resets_at))}</span></div>
-        <div class="track"><div class="fill ${cls(pct)}" style="width:${Math.min(100, pct)}%"></div></div>
-      </div>`;
-    }).join('');
+      const el = rowEls[i];
+      el.classList.toggle('worst', i === worst);
+      el.querySelector('.pct').textContent = pct + '%';
+      el.querySelector('.reset').textContent = left(r.resets_at);
+      const fill = el.querySelector('.fill');
+      fill.className = 'fill ' + cls(pct);
+      fill.style.width = Math.min(100, pct) + '%';
+    });
 
+    // Keeping the scroll position: the list is rebuilt on each refresh
+    const scrollTop = list.scrollTop;
     list.innerHTML = d.sessions.length ? d.sessions.map(s => `
       <div class="chat">
         <div class="h">
@@ -145,6 +159,7 @@
           <span>~<b>${s.share.session.toFixed(1)}</b>/<b>${s.share.weekly.toFixed(1)}</b>/<b>${s.share.fable.toFixed(1)}</b></span>
         </div>
       </div>`).join('') : '<div id="empty">چتی نیست</div>';
+    list.scrollTop = scrollTop;
   }
 
   sortBar.addEventListener('click', e => {

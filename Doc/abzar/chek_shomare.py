@@ -65,14 +65,17 @@ def check(path):
         num = m.group(1)
         v = value(num)
         # «م۱۲» همیشه سنجیده می‌شود؛ عددِ بی‌حرف فقط اگر بزرگ باشد (دفتر)
-        if num.startswith('م') or num.startswith('M'):
-            pass
-        elif v is None or v < 50:
+        prefixed = num[:1] in ('م', 'M')
+        if not prefixed and (v is None or v < 50):
             continue
-        seen[m.group(1)].append((i, line.strip()[:70]))
-    for num, hits in seen.items():
+        if v is None:
+            continue
+        # ارقامِ فارسی و لاتین یکی‌اند: ۱۰۷ و 107 یک کلید‌اند (بازبینی Gemini)
+        key = ('m' if prefixed else '') + str(v)
+        seen[key].append((i, line.strip()[:70], num))
+    for key, hits in seen.items():
         if len(hits) > 1:
-            bad.append((num, hits))
+            bad.append((hits[0][2], hits))
     return bad
 
 
@@ -94,7 +97,8 @@ def main():
         for num, hits in bad:
             total += 1
             print(f'❌ {rel}: «{num}» {len(hits)} بار — خط‌های ' + ' · '.join(str(h[0]) for h in hits))
-            for ln, text in hits:
+            for hit in hits:
+                ln, text = hit[0], hit[1]
                 print(f'     {ln}: {text}')
     if total:
         print(f'جمع: {total} تکرار — یک شماره را عوض کن، نه دو ردیف را حذف')

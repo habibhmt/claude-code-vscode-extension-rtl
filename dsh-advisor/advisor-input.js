@@ -135,7 +135,12 @@ export function buildAdvisorInput(input) {
   const minDrop = minimalDrop(costs, room)
   // قاعده: یا همه‌چیز می‌ماند، یا دست‌کم یک بلوکِ کامل می‌رود. اگر بلوک بیشتر از کلِ چت باشد،
   // کلِ چت می‌افتد جز چند ردیفِ آخر (بی آخرین رخداد اصلاً چیزی برای بررسی نیست).
-  const drop = minDrop === 0 ? 0 : Math.min(roundUpToBlock(minDrop), Math.max(0, rendered.length - 1))
+  // برشِ بلوکی برای حفظ کش خوب است، ولی در چتِ کوچکِ پرحجم (مثلاً ۱۰۰ ردیف) بلوکِ ۵۰۰تایی
+  // تقریباً همه را می‌انداخت و فقط ۱ ردیف می‌ماند (بازبینی Gemini). در این حالت فقط به‌اندازهٔ
+  // لازم (minDrop) برش بده و دست‌کم ۲۰٪ ردیف‌ها را نگه دار.
+  const blockDrop = Math.min(roundUpToBlock(minDrop), Math.max(0, rendered.length - 1))
+  const minKeep = Math.max(1, Math.min(rendered.length - 1, Math.ceil(rendered.length * 0.2)))
+  const drop = minDrop === 0 ? 0 : (blockDrop <= rendered.length - minKeep ? blockDrop : Math.min(minDrop, rendered.length - minKeep))
   const firstKept = drop
   let used = 0
   for (let i = firstKept; i < costs.length; i += 1) used += costs[i]

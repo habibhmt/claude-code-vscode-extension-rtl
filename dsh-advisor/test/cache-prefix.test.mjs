@@ -70,6 +70,13 @@ test('(الف) رشدِ کوچک: پیشوندِ قبلی پیشوندِ جدی�
   }
 })
 
+test('(هـ) چتِ کوچکِ پرحجم: برشِ بلوکی تقریباً همهٔ ردیف‌ها را نیندازد', () => {
+  const heavy = build(rows(100, 0, 12000))
+  assert.ok(heavy.dropped > 0, 'این چت باید از جا بزرگ‌تر باشد')
+  assert.ok(heavy.dropped < 50, 'باید بخشی از ردیف‌ها بماند؛ افتاد: ' + heavy.dropped)
+  assert.ok(heavy.firstKeptSeq < 100)
+})
+
 test('(ب) رشدِ بزرگ: برش یک‌دفعه به‌اندازهٔ یک بلوک جلو می‌رود', () => {
   const base = build(rows(3000))
   const grown = build(rows(3400))

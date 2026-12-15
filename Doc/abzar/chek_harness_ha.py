@@ -163,11 +163,27 @@ def _opencode_config_check():
     cfg = khandan('~/.config/opencode/opencode.json')
     if not cfg:
         return ['~/.config/opencode/opencode.json نیست'], {}
+    # پارسِ واقعیِ JSON، نه جست‌وجوی زیررشته‌ای (بازبینی Gemini): «darvaze» یا آدرس در هر جای متن نباید رد/تأیید جعلی بسازد
+    try:
+        data = json.loads(cfg)
+    except ValueError:
+        return ['~/.config/opencode/opencode.json JSON نامعتبر است'], {}
+    prov = data.get('provider') if isinstance(data, dict) else None
+    prov = prov if isinstance(prov, dict) else {}
+    darvaze = False
+    for name, blok in prov.items():
+        if 'darvaze' in str(name).lower() or 'gateway' in str(name).lower():
+            darvaze = True
+        if isinstance(blok, dict):
+            base = str(((blok.get('options') or {}) if isinstance(blok.get('options'), dict) else {}).get('baseURL') or '')
+            if str(PORTE_DARVAZE) in base or '127.0.0.1' in base:
+                darvaze = True
     bad = []
-    darvaze = bool('"darvaze"' in cfg or PORTE_DARVAZE in cfg)
     if darvaze:
-        bad.append('بلوکِ دروازه/darvaze دوباره در ~/.config/opencode/opencode.json هست')
-    asari = bool('"asari"' in cfg and 'api.asari.ai/api/v1/serving' in cfg)
+        bad.append('پرووایدرِ دروازه/محلی دوباره در ~/.config/opencode/opencode.json هست')
+    asari_blok = prov.get('asari') if isinstance(prov.get('asari'), dict) else {}
+    asari_base = str(((asari_blok.get('options') or {}) if isinstance(asari_blok.get('options'), dict) else {}).get('baseURL') or '')
+    asari = 'api.asari.ai/api/v1/serving' in asari_base
     if not asari:
         bad.append('پرووایدرِ مستقیمِ asari (api.asari.ai) در ~/.config/opencode/opencode.json نیست')
     return bad, {'darvaze_dar_config': darvaze, 'asari_mostaghim': asari}

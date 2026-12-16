@@ -186,7 +186,9 @@ def main():
                     end = i + 1
                     break
         method = bundle[start:end]
-        real = ('function UH(){}\n'
+        # 2.1.348's fromClient starts with another minified helper call (QK(e));
+        # the real extension has it in scope, this standalone harness needs a stub.
+        real = ('function UH(){}\nfunction QK(){}\n'
                 'class X{constructor(){this.got=[];this.fromClientStream={enqueue:(m)=>{this.got.push(m)}}}'
                 + method + '}\n'
                 'const x=new X();x.fromClient({type:"ccg-pin",id:"openai/gpt-5.2",pinned:true});'

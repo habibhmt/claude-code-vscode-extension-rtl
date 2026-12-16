@@ -9,7 +9,8 @@
     var fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
     var HOME = path.join(os.homedir(), '.claude');
     // ریشهٔ مخزن ۱۳۶: با CRTL_REPO قابل تغییر است؛ پیش‌فرض زیرِ خانهٔ کاربر، نه نامِ کاربرِ hardcode.
-    var REPO_ROOT = process.env.CRTL_REPO || path.join(os.homedir(), '1-MY-WORK/136th-day-fix-rtl-claude');
+    var REPO_ROOT = process.env.CRTL_REPO || path.join(process.env.HOME || os.homedir(), '1-MY-WORK/136th-day-fix-rtl-claude');
+    globalThis.__crtlRepoRoot = REPO_ROOT;
 
     // This chat's row in ~/.claude/sessions. Read fresh every time: the remote
     // id is only trusted while it is in the file right now — a stale one would
@@ -1369,7 +1370,7 @@
 // Independent of Aa: observe only the transcript registered by this webview.
 try {
   if (!process.env.CRTL_HOST_TEST) {
-    var historyHost = require(process.env.CRTL_HISTORY_HOST || path.join(REPO_ROOT, 'dsh-claude-yeki/history-host.cjs'));
+    var historyHost = require(process.env.CRTL_HISTORY_HOST || require('path').join(globalThis.__crtlRepoRoot, 'dsh-claude-yeki/history-host.cjs'));
     globalThis.__crtlHistoryLaunch = historyHost.launch;
     globalThis.__crtlHistoryWatchChannel = historyHost.watchToolChannel;
     historyHost.install(require('vscode'));

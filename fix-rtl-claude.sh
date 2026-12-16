@@ -5,6 +5,9 @@
 
 set -e
 
+# launchd runs with a minimal PATH; the Homebrew node is what the model-list patches need.
+if [ -x /opt/homebrew/bin/node ]; then export PATH="/opt/homebrew/bin:$PATH"; fi
+
 # Log rotation: keep autofix.log under 1MB, keep one previous copy
 LOG_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/autofix.log"
 LOG_MAX_BYTES=1048576

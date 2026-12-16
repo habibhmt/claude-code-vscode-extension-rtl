@@ -328,6 +328,8 @@ function draw(models) {
     d: make, ia: { sectionHeader: 'SH' }, HN: {}, k: null, b: () => false,
     UN: i => 'row-' + i, ewn: 'ROW', V: new Set(), m: null, W: null,
     h: () => {}, N: () => {},
+    // 2.1.348: same roles under the freshly minified names.
+    da: { sectionHeader: 'SH' }, Rwn: 'ROW', YN: i => 'row-' + i, VN: {}, J: new Set(),
   };
   // ستونِ «ردیفِ قبلی» در باندل از `globalThis.__ccgR` می‌آید (نتیجهٔ مرتب‌سازی).
   globalThis.__ccgR = models;

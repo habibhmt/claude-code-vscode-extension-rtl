@@ -232,8 +232,3 @@ export async function mcpCall(server, tool, args = {}, opts = {}) {
   return conn.callTool(tool, args, opts.timeout || CALL_LIMIT_MS);
 }
 
-/** همهٔ اتصال‌ها را ببند (پایانِ اسکریپت خودش می‌بندد؛ برای آزمون لازم است). */
-export function mcpStopAll() {
-  for (const c of pool.values()) c.stop();
-  pool.clear();
-}

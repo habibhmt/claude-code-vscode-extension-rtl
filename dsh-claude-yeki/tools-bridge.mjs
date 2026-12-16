@@ -68,7 +68,6 @@ export class StdioMcpClient {
   call(name,args){return this.request('tools/call',{name,arguments:args})}
   close(){this.child.stdin.end();this.child.kill();this.lines.close()}
 }
-export async function discoverClaudeTools(options){const client=await new StdioMcpClient({...options,args:['mcp','serve']}).initialize();try{return await client.list()}finally{client.close()}}
 
 /** Identity comes from a bound local channel, never from model-provided tool arguments. */
 export class SessionToolBridge {

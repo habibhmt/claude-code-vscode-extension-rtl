@@ -14,7 +14,6 @@ import urllib.request
 from pathlib import Path
 
 REPO = 'deepseek-ai/DeepSeek-V4.1-Flash-1017'
-REVISION = '08c8657f02291e11b6f6b63e0e16014f8e748518'
 DEST = Path(__file__).resolve().parents[1] / 'claude-api' / 'deepseek-v41'
 # The repo does not serve ordinary files under a pinned revision, so fetch from
 # main and treat the sha256 table below as the pin: any upstream change fails loudly.

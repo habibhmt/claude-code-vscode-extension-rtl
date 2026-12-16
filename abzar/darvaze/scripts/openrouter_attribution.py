@@ -1,4 +1,5 @@
 """Per-project OpenRouter headers; no credentials, routing, or session mutation."""
+import os
 from pathlib import Path
 import re
 
@@ -11,7 +12,7 @@ _OWN = {'x-openrouter-title', 'x-title', 'http-referer', 'x-openrouter-app-visib
 _HEADER = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 
 
-PROJECTS_ROOT = Path('/Users/habib/1-MY-WORK')
+PROJECTS_ROOT = Path(os.environ.get('OPENROUTER_PROJECTS_ROOT') or Path.home() / '1-MY-WORK')
 
 
 def project_number(cwd, *, projects_root=PROJECTS_ROOT):

@@ -130,6 +130,7 @@ test('ردیفِ چتِ عادی: [پوشه] / [چت]، بی ساب‌ایجنت
   assert.equal(triggers.length, 2, 'دو تکه: پوشه و چت')
   assert.equal(triggers[0].textContent.includes('136th-day-fix-rtl-claude'), true, 'نامِ پوشه')
   assert.equal(triggers[1].textContent.includes('اپوس-۱۳۶'), true, 'نامِ چت')
+  assert.equal(triggers[0].querySelector('.dsh-nav-title').getAttribute('dir'), 'auto', 'عنوانِ ناوبری جهت را از متن خودش می‌گیرد (فارسی راست، انگلیسی چپ)')
   assert.equal(document.querySelector('[data-dsh-nav-subagent]'), null, 'بی ساب‌ایجنت ⇒ بی تکهٔ سوم')
   const seps = [...document.querySelectorAll('.dsh-nav-sep')].map(s => s.textContent)
   assert.deepEqual(seps, ['/'], 'یک جداکننده بین پوشه و چت')

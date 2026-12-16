@@ -398,7 +398,7 @@ window.__ModuleLoader__.load({
           if (event.key === 'ArrowDown') { event.preventDefault(); dropdown.setOpen(true) }
         },
       },
-        h('span', { className: CLS.title }, title),
+        h('span', { className: CLS.title, dir: 'auto' }, title),
         h(ChevronSwitcherIcon, null))
     }
 

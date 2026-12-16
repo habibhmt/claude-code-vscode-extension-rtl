@@ -79,6 +79,8 @@ test('CSS: منوهای portal مشترک در RTL با anchor راست/چپ آ�
   assert.match(source, /\[data-anchor-side="left"\][^{]*\{[^}]*left:\s*max\(12px,\s*calc\(anchor\(right\) \+ 4px\)\)/s, 'زیرمنوی left قرینه است')
   assert.match(source, /\[data-read\] \[class\*="_gutter"\]/, 'شمارهٔ خطِ ReadBlock هم چپ‌به‌راست می‌شود')
   assert.match(source, /\.shiki,/, 'بلوکِ شیکی هم پوشش دارد')
+  assert.match(source, /\[class\*="_list"\]\[class\*="_surface"\]:not\(\[data-anchor-side\]\)\s*\{[^}]*right:\s*0/s, 'منوی غیرportal پیش‌فرض به لبهٔ راست دکمه می‌چسبد')
+  assert.match(source, /\[class\*="_list"\]\[class\*="_surface"\]\[class\*="_alignEnd"\]\s*\{[^}]*left:\s*0/s, 'منوی غیرportal alignEnd در RTL به لبهٔ چپ دکمه می‌چسبد')
   // نباید !important بگذاریم وگرنه @position-tryهای خود DSH نمی‌توانند منو را داخل صفحه نگه دارند
   const block = source.slice(source.indexOf('[data-anchor-side="bottom"][data-anchor-align="start"]'), source.indexOf('/* --- ۵) صفحهٔ تنظیمات'))
   assert.doesNotMatch(block, /!important/, 'قواعد منوی مشترک بدون !important هستند')

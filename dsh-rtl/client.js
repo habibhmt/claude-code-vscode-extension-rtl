@@ -1853,6 +1853,19 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
   left: max(12px, calc(anchor(right) + 4px));
   justify-self: end;
 }
+/* منوهای غیر-portal (portal=false) داخل ریشهٔ relative له می‌شوند: DSH .list را
+ * با left:0 (و .alignEnd را با right:0) می‌چیند. در RTL آینه می‌شویم: منوی
+ * پیش‌فرض (align=start) لبهٔ راستش به لبهٔ راست دکمه می‌چسبد، و alignEnd
+ * (در RTL یعنی انتهای خواندن = چپ) لبهٔ چپش به لبهٔ چپ دکمه. نشانه: wrapper
+ * هم‌زمان _list و _surface است. */
+html[data-dsh-rtl="on"] [class*="_list"][class*="_surface"]:not([data-anchor-side]) {
+  left: auto;
+  right: 0;
+}
+html[data-dsh-rtl="on"] [class*="_list"][class*="_surface"][class*="_alignEnd"] {
+  right: auto;
+  left: 0;
+}
 
 /* --- ۵) صفحهٔ تنظیمات ---------------------------------------------- */
 .dsh-rtl-page {

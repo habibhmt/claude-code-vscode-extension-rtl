@@ -60,41 +60,41 @@
 | `hads_zade_shode` | حدس‌هایی که در کادرِ نوشتن گذاشته شدند، تا با Enter معلوم شود کدام رفت | ☑ hads_zade_shode: `mods/hads/hooks/register.js:494` |
 | `do_jomle_ha_ye_nobat` | همهٔ «دو جمله»‌های نوبتِ در جریان، برای جمع‌بندیِ آخرِ جواب | ☑ do_jomle_ha_ye_nobat: `mods/hads/hooks/register.js:497` |
 | `mah_miladi` | اسمِ کوتاهِ ماه‌های میلادی، مثلِ تاریخ‌نویسیِ حبیب («۲۴ اکت ۱۸:۵۷») | ☑ mah_miladi: `mods/hads/hooks/register.js:509` |
-| `mah_shamsi` | اسمِ ماه‌های شمسی برای تاریخِ خطِ هوک‌ها (در مود و در وصلهٔ میزبان، دو جا) | ☑ mah_shamsi: `mods/hads/hooks/register.js:521`؛ `claude-host-hook.js:1013` |
+| `mah_shamsi` | اسمِ ماه‌های شمسی برای تاریخِ خطِ هوک‌ها (در مود و در وصلهٔ میزبان، دو جا) | ☑ mah_shamsi: `mods/hads/hooks/register.js:521`؛ `claude-host-hook.js:1014` |
 | `had_do_jomle_harf` | کجا: «دو جمله» · چیه: بیشترین حرف · مثال: بلندتر از 300 حرف با … کوتاه می‌شود | ☑ had_do_jomle_harf: `mods/hads/hooks/register.js:541` |
 | `had_tamas_riz` | کجا: حالتِ بزرگِ جدولِ «تماس‌ها» · چیه: چند تماسِ آخر ریز به ریز · مثال: 300 تای آخر | ☑ had_tamas_riz: `mods/hads/hooks/register.js:576` |
 | `neshane_amar` | نشانهٔ اولِ خطِ پنهانی که دادهٔ جدولِ «تماس‌ها» را به صفحه می‌برد | ☑ neshane_amar: `mods/hads/hooks/register.js:577` |
 | `amar_cache` | دادهٔ جدولِ «تماس‌ها» که چند ثانیه نگه داشته می‌شود تا هر رسمِ کادر فایل را دوباره نخواند | ☑ amar_cache: `mods/hads/hooks/register.js:578` |
-| `had_kamtarin_do_jomle_jambandi` | کجا: آخرِ جواب · چیه: با کمتر از این «دو جمله» در نوبت جمع‌بندی ساخته نمی‌شود · مثال: 1 | ☑ had_kamtarin_do_jomle_jambandi: `mods/hads/hooks/register.js:808` |
-| `abzar_ha_ye_nobat` | ابزارهایی که در نوبتِ در جریان صدا زده شدند | ☑ abzar_ha_ye_nobat: `mods/hads/hooks/register.js:810` |
-| `khaste_habib_nobat` | پیامِ خودِ حبیب که نوبت را شروع کرد | ☑ khaste_habib_nobat: `mods/hads/hooks/register.js:812` |
-| `khodkar_ferestade_har_chat` | «خودکار»ها و «نکرده»‌هایی که به چت فرستاده شدند، با شمارِ هر کار | ☑ khodkar_ferestade_har_chat: `mods/hads/hooks/register.js:1117` |
-| `baraye_ferestadan_har_chat` | «خودکار»هایی که در صفِ فرستادن به چت‌اند | ☑ baraye_ferestadan_har_chat: `mods/hads/hooks/register.js:1118` |
-| `had_ferestadan_kar` | کجا: «خودکار» · چیه: یک کار چند بار به چت برود؛ بارِ آخر با درخواستِ کمک از حبیب، بعدش دیگر نه · مثال: 3 بار | ☑ had_ferestadan_kar: `mods/hads/hooks/register.js:1135` |
-| `matn_bar_sevom` | متنی که بارِ آخرِ فرستادنِ یک کار اضافه می‌شود: «اول به زبانِ ساده به حبیب توضیح بده و کمک بخواه» | ☑ matn_bar_sevom: `mods/hads/hooks/register.js:1136` |
-| `matn_porsesh_montazer` | پیامِ کادر وقتی «پرسش» باید تا جوابِ بعدی صبر کند | ☑ matn_porsesh_montazer: `mods/hads/hooks/register.js:1310` |
-| `matn_dalil_bi_javab` | دلیلِ ساده‌ای که کادر وقتی fork جواب نداد نشان می‌دهد | ☑ matn_dalil_bi_javab: `mods/hads/hooks/register.js:1311` |
-| `had_harf_dokme_prompt` | کجا: دکمه‌های پرومپتِ «پرسش» · چیه: بیشترین حرفِ روی دکمه · مثال: بلندتر از 18 حرف با … | ☑ had_harf_dokme_prompt: `mods/hads/hooks/register.js:1329` |
-| `bakhsh_ha` | بخش‌های کادرِ حدس و اسمِ فارسیِ هر کدام (تیک‌ها) | ☑ bakhsh_ha: `mods/hads/hooks/register.js:1418` |
-| `esm_bakhsh` | همان، به شکلِ جدولِ اسم ⇐ واژه | ☑ esm_bakhsh: `mods/hads/hooks/register.js:1421` |
-| `dayere_ha` | دایره‌های سرچِ حافظه: همین چت، همین پروژه، همهٔ پروژه‌ها | ☑ dayere_ha: `mods/hads/hooks/register.js:1426` |
-| `esm_dayere` | اسمِ فارسیِ هر دایره | ☑ esm_dayere: `mods/hads/hooks/register.js:1427` |
-| `dayere_har_chat` | دایرهٔ سرچِ حافظه برای هر چت | ☑ dayere_har_chat: `mods/hads/hooks/register.js:1430` |
-| `akharin_zakhire` | آخرین وضعی که برای هر چت در فایل نوشته شد (حدس‌ها، نکرده‌ها …)، برای برگرداندن بعد از ریلود | ☑ akharin_zakhire: `mods/hads/hooks/register.js:1469` |
-| `akharin_bargashte` | چت‌هایی که وضعشان بعد از ریلود یک بار برگردانده شد | ☑ akharin_bargashte: `mods/hads/hooks/register.js:1476` |
-| `kalame_khamush` | کلمهٔ هر بخشِ خاموش در فایلِ چت (مثلِ -hads)؛ کامل نوشته شده تا با grep پیدا شود | ☑ kalame_khamush: `mods/hads/hooks/register.js:1520` |
-| `kalame_tanzim` | کلمه‌های دیگرِ فایلِ چت: حالتِ کادر و تنظیم‌ها | ☑ kalame_tanzim: `mods/hads/hooks/register.js:1521` |
-| `ghablia_baz` | «قبلی‌ها» باز است | ☑ ghablia_baz: `mods/hads/hooks/register.js:1551` |
-| `had_hook_transcript_khat` | کجا: «هوک‌ها» · چیه: چند خطِ آخرِ فایلِ چت برای پیدا کردنِ هوک‌ها خوانده شود · مثال: 400 خط | ☑ had_hook_transcript_khat: `mods/hads/hooks/register.js:1559` |
-| `had_hook_transcript_byte` | همان، به بایت: بیش از این از تهِ فایل خوانده نمی‌شود | ☑ had_hook_transcript_byte: `mods/hads/hooks/register.js:1560` |
-| `hook_transcript_grep` | الگوی خط‌های هوک در فایلِ چت | ☑ hook_transcript_grep: `mods/hads/hooks/register.js:1561` |
-| `had_hook_kuchak_harf` | کجا: «هوک‌ها» · چیه: بیشترین حرفِ هر خطِ کوچک · مثال: 100 حرف | ☑ had_hook_kuchak_harf: `mods/hads/hooks/register.js:1563` |
-| `masir_transcript` | مسیرِ فایلِ چتِ همین چت | ☑ masir_transcript: `mods/hads/hooks/register.js:1564` |
-| `hook_ha` | هوک‌هایی که برای کادر خوانده شد، و چتش | ☑ hook_ha: `mods/hads/hooks/register.js:1566` |
-| `zaman_khandan_hook` | ساعتِ آخرین خواندنِ هوک‌ها | ☑ zaman_khandan_hook: `mods/hads/hooks/register.js:1567` |
-| `had_hook_kuchak_radif` | کجا: «هوک‌ها» · چیه: چند هوکِ آخر در حالتِ کوچک · مثال: 6 ردیف | ☑ had_hook_kuchak_radif: `mods/hads/hooks/register.js:1604` |
-| `had_hook_bozorg_radif` | همان در حالتِ بزرگ | ☑ had_hook_bozorg_radif: `mods/hads/hooks/register.js:1605` |
-| `had_hook_bozorg_harf` | بیشترین حرفِ هر هوک در حالتِ بزرگ | ☑ had_hook_bozorg_harf: `mods/hads/hooks/register.js:1606` |
+| `had_kamtarin_do_jomle_jambandi` | کجا: آخرِ جواب · چیه: با کمتر از این «دو جمله» در نوبت جمع‌بندی ساخته نمی‌شود · مثال: 1 | ☑ had_kamtarin_do_jomle_jambandi: `mods/hads/hooks/register.js:804` |
+| `abzar_ha_ye_nobat` | ابزارهایی که در نوبتِ در جریان صدا زده شدند | ☑ abzar_ha_ye_nobat: `mods/hads/hooks/register.js:806` |
+| `khaste_habib_nobat` | پیامِ خودِ حبیب که نوبت را شروع کرد | ☑ khaste_habib_nobat: `mods/hads/hooks/register.js:808` |
+| `khodkar_ferestade_har_chat` | «خودکار»ها و «نکرده»‌هایی که به چت فرستاده شدند، با شمارِ هر کار | ☑ khodkar_ferestade_har_chat: `mods/hads/hooks/register.js:1113` |
+| `baraye_ferestadan_har_chat` | «خودکار»هایی که در صفِ فرستادن به چت‌اند | ☑ baraye_ferestadan_har_chat: `mods/hads/hooks/register.js:1114` |
+| `had_ferestadan_kar` | کجا: «خودکار» · چیه: یک کار چند بار به چت برود؛ بارِ آخر با درخواستِ کمک از حبیب، بعدش دیگر نه · مثال: 3 بار | ☑ had_ferestadan_kar: `mods/hads/hooks/register.js:1131` |
+| `matn_bar_sevom` | متنی که بارِ آخرِ فرستادنِ یک کار اضافه می‌شود: «اول به زبانِ ساده به حبیب توضیح بده و کمک بخواه» | ☑ matn_bar_sevom: `mods/hads/hooks/register.js:1132` |
+| `matn_porsesh_montazer` | پیامِ کادر وقتی «پرسش» باید تا جوابِ بعدی صبر کند | ☑ matn_porsesh_montazer: `mods/hads/hooks/register.js:1306` |
+| `matn_dalil_bi_javab` | دلیلِ ساده‌ای که کادر وقتی fork جواب نداد نشان می‌دهد | ☑ matn_dalil_bi_javab: `mods/hads/hooks/register.js:1307` |
+| `had_harf_dokme_prompt` | کجا: دکمه‌های پرومپتِ «پرسش» · چیه: بیشترین حرفِ روی دکمه · مثال: بلندتر از 18 حرف با … | ☑ had_harf_dokme_prompt: `mods/hads/hooks/register.js:1325` |
+| `bakhsh_ha` | بخش‌های کادرِ حدس و اسمِ فارسیِ هر کدام (تیک‌ها) | ☑ bakhsh_ha: `mods/hads/hooks/register.js:1414` |
+| `esm_bakhsh` | همان، به شکلِ جدولِ اسم ⇐ واژه | ☑ esm_bakhsh: `mods/hads/hooks/register.js:1417` |
+| `dayere_ha` | دایره‌های سرچِ حافظه: همین چت، همین پروژه، همهٔ پروژه‌ها | ☑ dayere_ha: `mods/hads/hooks/register.js:1422` |
+| `esm_dayere` | اسمِ فارسیِ هر دایره | ☑ esm_dayere: `mods/hads/hooks/register.js:1423` |
+| `dayere_har_chat` | دایرهٔ سرچِ حافظه برای هر چت | ☑ dayere_har_chat: `mods/hads/hooks/register.js:1426` |
+| `akharin_zakhire` | آخرین وضعی که برای هر چت در فایل نوشته شد (حدس‌ها، نکرده‌ها …)، برای برگرداندن بعد از ریلود | ☑ akharin_zakhire: `mods/hads/hooks/register.js:1465` |
+| `akharin_bargashte` | چت‌هایی که وضعشان بعد از ریلود یک بار برگردانده شد | ☑ akharin_bargashte: `mods/hads/hooks/register.js:1472` |
+| `kalame_khamush` | کلمهٔ هر بخشِ خاموش در فایلِ چت (مثلِ -hads)؛ کامل نوشته شده تا با grep پیدا شود | ☑ kalame_khamush: `mods/hads/hooks/register.js:1516` |
+| `kalame_tanzim` | کلمه‌های دیگرِ فایلِ چت: حالتِ کادر و تنظیم‌ها | ☑ kalame_tanzim: `mods/hads/hooks/register.js:1517` |
+| `ghablia_baz` | «قبلی‌ها» باز است | ☑ ghablia_baz: `mods/hads/hooks/register.js:1547` |
+| `had_hook_transcript_khat` | کجا: «هوک‌ها» · چیه: چند خطِ آخرِ فایلِ چت برای پیدا کردنِ هوک‌ها خوانده شود · مثال: 400 خط | ☑ had_hook_transcript_khat: `mods/hads/hooks/register.js:1555` |
+| `had_hook_transcript_byte` | همان، به بایت: بیش از این از تهِ فایل خوانده نمی‌شود | ☑ had_hook_transcript_byte: `mods/hads/hooks/register.js:1556` |
+| `hook_transcript_grep` | الگوی خط‌های هوک در فایلِ چت | ☑ hook_transcript_grep: `mods/hads/hooks/register.js:1557` |
+| `had_hook_kuchak_harf` | کجا: «هوک‌ها» · چیه: بیشترین حرفِ هر خطِ کوچک · مثال: 100 حرف | ☑ had_hook_kuchak_harf: `mods/hads/hooks/register.js:1559` |
+| `masir_transcript` | مسیرِ فایلِ چتِ همین چت | ☑ masir_transcript: `mods/hads/hooks/register.js:1560` |
+| `hook_ha` | هوک‌هایی که برای کادر خوانده شد، و چتش | ☑ hook_ha: `mods/hads/hooks/register.js:1562` |
+| `zaman_khandan_hook` | ساعتِ آخرین خواندنِ هوک‌ها | ☑ zaman_khandan_hook: `mods/hads/hooks/register.js:1563` |
+| `had_hook_kuchak_radif` | کجا: «هوک‌ها» · چیه: چند هوکِ آخر در حالتِ کوچک · مثال: 6 ردیف | ☑ had_hook_kuchak_radif: `mods/hads/hooks/register.js:1600` |
+| `had_hook_bozorg_radif` | همان در حالتِ بزرگ | ☑ had_hook_bozorg_radif: `mods/hads/hooks/register.js:1601` |
+| `had_hook_bozorg_harf` | بیشترین حرفِ هر هوک در حالتِ بزرگ | ☑ had_hook_bozorg_harf: `mods/hads/hooks/register.js:1602` |
 | `ERRORS` | خطاهای خودِ اسکریپتِ صفحه، برای دکمهٔ «تست» ِ پنل | ☑ ERRORS: `claude-ui-buttons.js:22` |
 | `SESSION` | چتِ این برگه: شناسه، اسم، تیتر (بعد از /clear یا resume عوض می‌شود) | ☑ SESSION: `claude-ui-buttons.js:37` |
 | `DEFAULT_COMMANDS` | دکمه‌های پیش‌فرضِ نوارِ بالا | ☑ DEFAULT_COMMANDS: `claude-ui-buttons.js:145` |
@@ -123,8 +123,8 @@
 | `ja_kuchak_amar` | جای جدولِ کوچک پیش از بزرگ شدن، تا × یا کلیکِ بیرون آن را همان‌جا برگرداند | ☑ ja_kuchak_amar: `claude-ui-buttons.js:3783` |
 | `amar_dar_rah` | یک رسمِ دوبارهٔ جدول در فریمِ بعد در راه است (دو تا پشتِ هم نه) | ☑ amar_dar_rah: `claude-ui-buttons.js:3898` |
 | `timer` | زمان‌سنجِ همان گشتن | ☑ timer: `claude-ui-buttons.js:4199` |
-| `gorooh_hook` | نوع‌های پیامِ هوک که بعد از ریلود از فایلِ چت دوباره به صفحه داده می‌شوند | ☑ gorooh_hook: `claude-host-hook.js:1083` |
-| `neshane_hook` | بایت‌های نشانِ خطِ هوک در فایلِ چت؛ فایل تکه‌تکه گشته می‌شود، نه یک‌جا | ☑ neshane_hook: `claude-host-hook.js:1096` |
+| `gorooh_hook` | نوع‌های پیامِ هوک که بعد از ریلود از فایلِ چت دوباره به صفحه داده می‌شوند | ☑ gorooh_hook: `claude-host-hook.js:1084` |
+| `neshane_hook` | بایت‌های نشانِ خطِ هوک در فایلِ چت؛ فایل تکه‌تکه گشته می‌شود، نه یک‌جا | ☑ neshane_hook: `claude-host-hook.js:1097` |
 | `had_tedad_kamtarin_zaban_harf` | کجا: آخرِ جواب، بخشِ «زبان» · چیه: جوابِ کوتاه‌تر از این تعداد حرف (فارسی + لاتین، بی کد و لینک) سنجیده نمی‌شود · مثال: 40 | ☑ had_tedad_kamtarin_zaban_harf: `mods/hads/hooks/register.js:663` |
 | `matn_yadavari_zaban` | متنی که «زبان» بعد از جوابِ انگلیسی به چت می‌فرستد تا مدل فارسی حرف بزند | ☑ matn_yadavari_zaban: `mods/hads/hooks/register.js:664` |
 | `zaban_yadavari_shod` | برای هر چت: آیا همین الان یادآوریِ زبان فرستاده شد؛ اگر بله، جوابِ بعدی دوباره یادآوری نمی‌گیرد (حلقه نشود) | ☑ zaban_yadavari_shod: `mods/hads/hooks/register.js:750` |
@@ -152,7 +152,7 @@
 | `had_payam_zakhire_harf` | سقفِ جمعِ حرفِ پیام‌های نگه‌داشته‌شده، زیرِ محدودیتِ فایل: 1500000 | ☑ had_payam_zakhire_harf: `mods/hads/hooks/register.js:310` |
 | `payam_zakhire_har_chat` | حرف‌های نگه‌داشته‌شدهٔ حبیب برای هر چت، در حافظهٔ برنامه | ☑ payam_zakhire_har_chat: `mods/hads/hooks/register.js:317` |
 | `saf_payam_har_chat` | نوشتن‌های پشتِ سرِ همِ فایلِ حرف‌های حبیب برای هر چت، تا روی هم نیفتند | ☑ saf_payam_har_chat: `mods/hads/hooks/register.js:318` |
-| `had_kelid_ravand_kamtarin_harf` | نقلِ کوتاه‌تر از 20 حرف به‌تنهایی روندِ تازه را نمی‌بندد؛ این مرز را ایجنت انتخاب کرده و از داده نیامده | ☑ had_kelid_ravand_kamtarin_harf: `mods/hads/hooks/register.js:1148` |
+| `had_kelid_ravand_kamtarin_harf` | نقلِ کوتاه‌تر از 20 حرف به‌تنهایی روندِ تازه را نمی‌بندد؛ این مرز را ایجنت انتخاب کرده و از داده نیامده | ☑ had_kelid_ravand_kamtarin_harf: `mods/hads/hooks/register.js:1144` |
 | `matn_vazhe_nasanjide` | کجا: پرامپتِ «خودکار» · چیه: کلمه‌هایی مثلِ «نسنجیدم» و «حدسم» را در جوابِ ایجنت می‌گردد و با نگاه به معنی، برای آنچه باز است خودکار می‌سازد | ☑ matn_vazhe_nasanjide: `mods/hads/hooks/register.js:210` |
 | `TZ` | کجا: تبِ تنظیمات کلود · چیه: وضعیتِ تب بیرون از پنل، تا با ساختنِ دوبارهٔ پنل گم نشود: کدام تب باز است، آخرین جوابِ میزبان، ردیف‌ها | ☑ TZ: `claude-ui-buttons.js:39` |
 | `SOAL_SABR_MS` | کجا: پنجرهٔ سؤال · چیه: کلیک روی متنِ یک جواب این‌قدر صبر می‌کند تا اگر کلیکِ دوم آمد، جواب زده نشود و فقط کلمه انتخاب شود · مثال: 250 میلی‌ثانیه | ☑ SOAL_SABR_MS: `claude-ui-buttons.js:1757` |
@@ -172,25 +172,23 @@
 | `RUNTIME` | کجا: دروازه · چیه: پوشهٔ دادهٔ دروازه (فایلِ مصرف، سقف، وضعیت، کشِ مدل‌ها) · مثال: ⟦RUNTIME⟧/usage.jsonl | ☑ RUNTIME: `abzar/darvaze/scripts/opencode_gateway.py:69` |
 | `USAGE` | کجا: دروازه · چیه: فایلِ مصرف؛ هر درخواست یک ردیف با provider و مدل و هزینه و زمان‌ها · مثال: ⟦USAGE⟧ | ☑ USAGE: `abzar/darvaze/scripts/opencode_gateway.py:75` |
 | `CAPS` | کجا: دروازه · چیه: فایلِ سقفِ ماهانهٔ هر مدل که از کنسولِ اوپن‌کد خوانده می‌شود · مثال: ⟦CAPS⟧ | ☑ CAPS: `abzar/darvaze/scripts/opencode_gateway.py:76` |
-| `DROP` | کجا: دروازه · چیه: هدرهایی که پیش از فرستادن به اوپن‌کد حذف می‌شوند (کلیدِ آنتروپیک و همانندها) · مثال: x-api-key همیشه می‌افتد | ☑ DROP: `abzar/darvaze/scripts/opencode_gateway.py:78` |
-| `TRACE_STATE` | کجا: دروازه · چیه: فایلِ وضعیتِ پروکسیِ اوپن‌روتر که توکنِ محلی از آن خوانده می‌شود · مثال: ⟦TRACE_STATE⟧ | ☑ TRACE_STATE: `abzar/darvaze/scripts/opencode_gateway.py:86` |
-| `OPENROUTER_CATALOGUE` | کجا: دروازه · چیه: کاتالوگِ شناسه‌های اوپن‌روتر که برای تشخیصِ مسیر و فهرستِ منو استفاده می‌شود · مثال: ⟦OPENROUTER_CATALOGUE⟧ | ☑ OPENROUTER_CATALOGUE: `abzar/darvaze/scripts/opencode_gateway.py:87` |
-| `OPENCODE_CACHE` | کجا: دروازه · چیه: کشِ شناسه‌های خودِ اوپن‌کد تا فهرستِ منو با قطعیِ سرویس خالی نشود · مثال: ⟦OPENCODE_CACHE⟧ | ☑ OPENCODE_CACHE: `abzar/darvaze/scripts/opencode_gateway.py:88` |
-| `MERGED_CACHE` | کجا: دروازه · چیه: فهرستِ ادغام‌شدهٔ هر دو سرویس که منوی مدلِ افزونه از آن خوانده می‌شود · مثال: ⟦MERGED_CACHE⟧ | ☑ MERGED_CACHE: `abzar/darvaze/scripts/opencode_gateway.py:89` |
-| `STATUS` | کجا: دروازه · چیه: فایلِ وضعیتِ قرمز؛ خطای سرویس در آن نوشته و با اولین پاسخِ سالمِ همان سرویس پاک می‌شود · مثال: ⟦STATUS⟧ | ☑ STATUS: `abzar/darvaze/scripts/opencode_gateway.py:90` |
-| `MESSAGE_TIMEOUT` | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ استریم پس از رسیدنِ بایتِ اول · مثال: ⟦MESSAGE_TIMEOUT⟧ ثانیه | ☑ MESSAGE_TIMEOUT: `abzar/darvaze/scripts/opencode_gateway.py:97` |
-| `FIRST_BYTE_TIMEOUT` | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ انتظارِ بایتِ اول برای پیام‌ها؛ پس از آن استریم سقفِ بلند را می‌گیرد · مثال: ⟦FIRST_BYTE_TIMEOUT⟧ ثانیه | ☑ FIRST_BYTE_TIMEOUT: `abzar/darvaze/scripts/opencode_gateway.py:103` |
-| `RETRY_PAUSE` | کجا: دروازه · چیه: مکثِ ثانیه‌ای پیش از تلاشِ مجددِ خطای انتقال · مثال: ⟦RETRY_PAUSE⟧ ثانیه | ☑ RETRY_PAUSE: `abzar/darvaze/scripts/opencode_gateway.py:104` |
-| `ALARM_STATUSES` | کجا: دروازه · چیه: کدهای HTTP که وضعیتِ قرمز می‌نویسند · مثال: ۵۰۲ و ۵۰۴ هر دو در آن هستند | ☑ ALARM_STATUSES: `abzar/darvaze/scripts/opencode_gateway.py:111` |
-| `OPENROUTER_URL` | کجا: دروازه · چیه: آدرسی که کاتالوگِ اوپن‌روتر از آن خوانده می‌شود · مثال: ⟦OPENROUTER_URL⟧ | ☑ OPENROUTER_URL: `abzar/darvaze/scripts/opencode_gateway.py:112` |
-| `CATALOGUE_TTL` | کجا: دروازه · چیه: عمرِ کشِ کاتالوگ پیش از خواندنِ دوباره · مثال: یک ساعت | ☑ CATALOGUE_TTL: `abzar/darvaze/scripts/opencode_gateway.py:113` |
-| `HUNTER_PATTERN` | کجا: دروازه · چیه: الگوی مصرفِ کالیبرهٔ شکارچیِ مدل: توکنِ کش، ورودی و خروجیِ هر درخواست · مثال: (کش، ورودی، خروجی) | ☑ HUNTER_PATTERN: `abzar/darvaze/scripts/opencode_gateway.py:116` |
-| `OR_HEADERS` | کجا: دروازه · چیه: هدرهایی که فقط در مسیرِ اوپن‌روتر معنا دارند و بقیه حذف می‌شوند · مثال: anthropic-beta | ☑ OR_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:119` |
-| `AUTH_HEADERS` | کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦GATEWAY_AUTH_KEY⟧ | ☑ AUTH_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:148` |
-| `OPENER` | کجا: دروازه · چیه: بازکنندهٔ HTTP با پروکسیِ خالی؛ بدونِ آن، پروکسیِ سیستم مسیر را عوض می‌کند · مثال: ⟦OPENER⟧ | ☑ OPENER: `abzar/darvaze/scripts/opencode_gateway.py:151` |
-| `LOCK` | کجا: دروازه · چیه: قفلِ نوشتنِ فایلِ مصرف تا دو رشته هم‌زمان یک ردیف را خراب نکنند · مثال: ⟦LOCK⟧ | ☑ LOCK: `abzar/darvaze/scripts/opencode_gateway.py:152` |
-| `KNOWN_LOCK` | کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧ | ☑ KNOWN_LOCK: `abzar/darvaze/scripts/opencode_gateway.py:405` |
-| `KNOWN` | کجا: دروازه · چیه: کشِ شناسه‌های اوپن‌کد با لحظهٔ خواندن؛ یک دقیقه معتبر است · مثال: {ids، at} | ☑ KNOWN: `abzar/darvaze/scripts/opencode_gateway.py:406` |
+| `TRACE_STATE` | کجا: دروازه · چیه: فایلِ وضعیتِ پروکسیِ اوپن‌روتر که توکنِ محلی از آن خوانده می‌شود · مثال: ⟦TRACE_STATE⟧ | ☑ TRACE_STATE: `abzar/darvaze/scripts/opencode_gateway.py:84` |
+| `OPENROUTER_CATALOGUE` | کجا: دروازه · چیه: کاتالوگِ شناسه‌های اوپن‌روتر که برای تشخیصِ مسیر و فهرستِ منو استفاده می‌شود · مثال: ⟦OPENROUTER_CATALOGUE⟧ | ☑ OPENROUTER_CATALOGUE: `abzar/darvaze/scripts/opencode_gateway.py:85` |
+| `OPENCODE_CACHE` | کجا: دروازه · چیه: کشِ شناسه‌های خودِ اوپن‌کد تا فهرستِ منو با قطعیِ سرویس خالی نشود · مثال: ⟦OPENCODE_CACHE⟧ | ☑ OPENCODE_CACHE: `abzar/darvaze/scripts/opencode_gateway.py:86` |
+| `MERGED_CACHE` | کجا: دروازه · چیه: فهرستِ ادغام‌شدهٔ هر دو سرویس که منوی مدلِ افزونه از آن خوانده می‌شود · مثال: ⟦MERGED_CACHE⟧ | ☑ MERGED_CACHE: `abzar/darvaze/scripts/opencode_gateway.py:87` |
+| `STATUS` | کجا: دروازه · چیه: فایلِ وضعیتِ قرمز؛ خطای سرویس در آن نوشته و با اولین پاسخِ سالمِ همان سرویس پاک می‌شود · مثال: ⟦STATUS⟧ | ☑ STATUS: `abzar/darvaze/scripts/opencode_gateway.py:88` |
+| `MESSAGE_TIMEOUT` | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ استریم پس از رسیدنِ بایتِ اول · مثال: ⟦MESSAGE_TIMEOUT⟧ ثانیه | ☑ MESSAGE_TIMEOUT: `abzar/darvaze/scripts/opencode_gateway.py:95` |
+| `FIRST_BYTE_TIMEOUT` | کجا: دروازه · چیه: سقفِ ثانیه‌ایِ انتظارِ بایتِ اول برای پیام‌ها؛ پس از آن استریم سقفِ بلند را می‌گیرد · مثال: ⟦FIRST_BYTE_TIMEOUT⟧ ثانیه | ☑ FIRST_BYTE_TIMEOUT: `abzar/darvaze/scripts/opencode_gateway.py:101` |
+| `RETRY_PAUSE` | کجا: دروازه · چیه: مکثِ ثانیه‌ای پیش از تلاشِ مجددِ خطای انتقال · مثال: ⟦RETRY_PAUSE⟧ ثانیه | ☑ RETRY_PAUSE: `abzar/darvaze/scripts/opencode_gateway.py:102` |
+| `ALARM_STATUSES` | کجا: دروازه · چیه: کدهای HTTP که وضعیتِ قرمز می‌نویسند · مثال: ۵۰۲ و ۵۰۴ هر دو در آن هستند | ☑ ALARM_STATUSES: `abzar/darvaze/scripts/opencode_gateway.py:109` |
+| `OPENROUTER_URL` | کجا: دروازه · چیه: آدرسی که کاتالوگِ اوپن‌روتر از آن خوانده می‌شود · مثال: ⟦OPENROUTER_URL⟧ | ☑ OPENROUTER_URL: `abzar/darvaze/scripts/opencode_gateway.py:110` |
+| `CATALOGUE_TTL` | کجا: دروازه · چیه: عمرِ کشِ کاتالوگ پیش از خواندنِ دوباره · مثال: یک ساعت | ☑ CATALOGUE_TTL: `abzar/darvaze/scripts/opencode_gateway.py:111` |
+| `OR_HEADERS` | کجا: دروازه · چیه: هدرهایی که فقط در مسیرِ اوپن‌روتر معنا دارند و بقیه حذف می‌شوند · مثال: anthropic-beta | ☑ OR_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:116` |
+| `AUTH_HEADERS` | کجا: دروازه · چیه: هدرِ احرازِ مسیرِ اوپن‌کد که کلید را از Keychain می‌گذارد · مثال: Bearer ⟦GATEWAY_AUTH_KEY⟧ | ☑ AUTH_HEADERS: `abzar/darvaze/scripts/opencode_gateway.py:145` |
+| `OPENER` | کجا: دروازه · چیه: بازکنندهٔ HTTP با پروکسیِ خالی؛ بدونِ آن، پروکسیِ سیستم مسیر را عوض می‌کند · مثال: ⟦OPENER⟧ | ☑ OPENER: `abzar/darvaze/scripts/opencode_gateway.py:148` |
+| `LOCK` | کجا: دروازه · چیه: قفلِ نوشتنِ فایلِ مصرف تا دو رشته هم‌زمان یک ردیف را خراب نکنند · مثال: ⟦LOCK⟧ | ☑ LOCK: `abzar/darvaze/scripts/opencode_gateway.py:149` |
+| `KNOWN_LOCK` | کجا: دروازه · چیه: قفلِ کشِ فهرستِ مدل‌ها · مثال: ⟦KNOWN_LOCK⟧ | ☑ KNOWN_LOCK: `abzar/darvaze/scripts/opencode_gateway.py:398` |
+| `KNOWN` | کجا: دروازه · چیه: کشِ شناسه‌های اوپن‌کد با لحظهٔ خواندن؛ یک دقیقه معتبر است · مثال: {ids، at} | ☑ KNOWN: `abzar/darvaze/scripts/opencode_gateway.py:399` |
 | `GATEWAY` | کجا: رَپر · چیه: مسیرِ فایلِ دروازه که رَپر در نبودش بالا می‌آورد · مثال: ⟦GATEWAY⟧ | ☑ GATEWAY: `abzar/darvaze/scripts/vscode_opencode_wrapper.py:43` |
 | `BASE` | کجا: رَپر و پیکر · چیه: آدرسِ محلیِ دروازه که به کلود کد داده می‌شود · مثال: ⟦BASE⟧ | ☑ BASE: `abzar/darvaze/scripts/vscode_opencode_wrapper.py:45`؛ `abzar/darvaze/scripts/opencode_picker.py:34` |
 | `MODEL` | کجا: رَپر · چیه: مدلِ پیش‌فرض و مدلِ همهٔ نام‌های مستعار (opus/sonnet/haiku) · مثال: deepseek-v4.1-flash | ☑ MODEL: `abzar/darvaze/scripts/vscode_opencode_wrapper.py:46` |
@@ -226,23 +224,23 @@
 | `provider_jaygozin_harness_5` | کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۵ — ori · مثال: openrouter | ☑ provider_jaygozin_harness_5: `abzar/barge_saz.py:135` |
 | `provider_jaygozin_harness_6` | کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۶ — hermes · مثال: opencode از راهِ دروازهٔ محلی | ☑ provider_jaygozin_harness_6: `abzar/barge_saz.py:136` |
 | `provider_jaygozin_harness_7` | کجا: فهرستِ پرووایدرها · چیه: جایگزینِ هارنسِ ۷ — cursor-agent · مثال: openai | ☑ provider_jaygozin_harness_7: `abzar/barge_saz.py:137` |
-| `client_harness` | کجا: ردیفِ usage.jsonl · چیه: کدام برنامه فراخوانی را فرستاد (کلود کد · هرمس · dsh) · مثال: claude-code | ☑ client_harness: `abzar/darvaze/scripts/opencode_gateway.py:1088` |
-| `masir_workspace` | کجا: ردیفِ usage.jsonl · چیه: پوشهٔ همان فراخوانی، از سرآیندِ X-Workspace · مثال: /Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker | ☑ masir_workspace: `abzar/darvaze/scripts/opencode_gateway.py:1072` |
+| `client_harness` | کجا: ردیفِ usage.jsonl · چیه: کدام برنامه فراخوانی را فرستاد (کلود کد · هرمس · dsh) · مثال: claude-code | ☑ client_harness: `abzar/darvaze/scripts/opencode_gateway.py:1067` |
+| `masir_workspace` | کجا: ردیفِ usage.jsonl · چیه: پوشهٔ همان فراخوانی، از سرآیندِ X-Workspace · مثال: /Users/habib/1-MY-WORK/203th-day-imac-cpu-tracker | ☑ masir_workspace: `abzar/darvaze/scripts/opencode_gateway.py:1051` |
 | `chek_takhmin` | کجا: Doc/abzar · چیه: ابزاری که می‌سنجد هیچ عددِ دلاریِ تخمینی در تعریف‌ها نمانده · مثال: کدِ ۰ یعنی پاک | ☑ chek_takhmin: `Doc/abzar/chek_takhmin.py:1` |
 | `fekr_shenavar` | کجا: claude-ui-buttons.js · چیه: لایهٔ شفافِ بالای کارتِ حدس که واژه‌های مود را یکی‌یکی نشان می‌دهد · مثال: شناسهٔ crtl-fekr-shenavar | ☑ fekr_shenavar: `claude-ui-buttons.js:372` |
 | `radif_fekr_shenavar` | کجا: claude-ui-buttons.js · چیه: سه ردیفی که در حالتِ تک‌دکمه داخلِ کارت پنهان می‌مانند و واژه‌هایشان به لایهٔ شناور می‌رود · مثال: کلاسِ crtl-fekr-radif | ☑ radif_fekr_shenavar: `claude-ui-buttons.js:3592` |
-| `aval_byte_pasokh` | کجا: ردیفِ usage.jsonl · چیه: ۶۰ بایتِ اولِ پاسخِ سرویس، تا معلوم شود آن ۲۱ بایتِ بی‌مصرف جواب بود یا خطا · مثال: دادهٔ ۲۱ بایتی در end_reason=usage_missing | ☑ aval_byte_pasokh: `abzar/darvaze/scripts/opencode_gateway.py:1430` |
+| `aval_byte_pasokh` | کجا: ردیفِ usage.jsonl · چیه: ۶۰ بایتِ اولِ پاسخِ سرویس، تا معلوم شود آن ۲۱ بایتِ بی‌مصرف جواب بود یا خطا · مثال: دادهٔ ۲۱ بایتی در end_reason=usage_missing | ☑ aval_byte_pasokh: `abzar/darvaze/scripts/opencode_gateway.py:1409` |
 | `model` | کجا: ردیفِ مصرف · چیه: شناسه‌ای که دروازه واقعاً به سرویس فرستاد · مثال: deepseek-v4.1-flash | ☑ model: `mods/hads/hooks/register.js:2` |
-| `requested` | کجا: ردیفِ مصرف · چیه: شناسه‌ای که کلاینت فرستاد، پیش از هر نگاشت · مثال: deepseek-v4.1-flash-1017@preset/… | ☑ requested: `abzar/darvaze/scripts/opencode_gateway.py:1103` |
-| `mapped_from` | کجا: ردیفِ مصرف · چیه: املای دیگری که به همین مدل رسیده؛ نبود ⇒ نگاشتی نبوده · مثال: opus | ☑ mapped_from: `abzar/darvaze/scripts/opencode_gateway.py:720` |
-| `list_cost` | کجا: ردیفِ مصرف · چیه: پولی که سرویس برای همان درخواست حساب کرد (دلار) · مثال: 0.0021 | ☑ list_cost: `claude-host-hook.js:1296` |
-| `monthly_cap` | کجا: per_model در opencode-go.json · چیه: سقفِ ماهانهٔ همان مدل (دلار) · مثال: 200 | ☑ monthly_cap: `abzar/darvaze/scripts/opencode_gateway.py:1528` |
-| `remaining` | کجا: per_model · چیه: سقف منهای مصرف؛ کمتر از صفر ⇒ صفر · مثال: 193.18 | ☑ remaining: `abzar/darvaze/scripts/opencode_gateway.py:1529` |
-| `request_bytes` | کجا: ردیفِ مصرف · چیه: اندازهٔ بدنهٔ درخواست (بایت) · مثال: 280452 | ☑ request_bytes: `abzar/darvaze/scripts/opencode_gateway.py:1108` |
-| `upload_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ خواندنِ بدنه و آماده‌سازی تا لحظهٔ ارسال · مثال: 4 | ☑ upload_ms: `abzar/darvaze/scripts/opencode_gateway.py:1158` |
-| `wait_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ انتظار تا بایتِ اول · مثال: 6709 | ☑ wait_ms: `abzar/darvaze/scripts/opencode_gateway.py:1403` |
-| `stream_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ استریم پس از بایتِ اول · مثال: 1157 | ☑ stream_ms: `abzar/darvaze/scripts/opencode_gateway.py:1404` |
-| `duration_ms` | کجا: ردیفِ مصرف · چیه: مدتِ کلِ درخواست، مستقل از سه جزءِ دیگر سنجیده می‌شود · مثال: 7870 | ☑ duration_ms: `abzar/darvaze/scripts/opencode_gateway.py:1197` |
+| `requested` | کجا: ردیفِ مصرف · چیه: شناسه‌ای که کلاینت فرستاد، پیش از هر نگاشت · مثال: deepseek-v4.1-flash-1017@preset/… | ☑ requested: `abzar/darvaze/scripts/opencode_gateway.py:1082` |
+| `mapped_from` | کجا: ردیفِ مصرف · چیه: املای دیگری که به همین مدل رسیده؛ نبود ⇒ نگاشتی نبوده · مثال: opus | ☑ mapped_from: `abzar/darvaze/scripts/opencode_gateway.py:699` |
+| `list_cost` | کجا: ردیفِ مصرف · چیه: پولی که سرویس برای همان درخواست حساب کرد (دلار) · مثال: 0.0021 | ☑ list_cost: `claude-host-hook.js:1297` |
+| `monthly_cap` | کجا: per_model در opencode-go.json · چیه: سقفِ ماهانهٔ همان مدل (دلار) · مثال: 200 | ☑ monthly_cap: `abzar/darvaze/scripts/opencode_gateway.py:1507` |
+| `remaining` | کجا: per_model · چیه: سقف منهای مصرف؛ کمتر از صفر ⇒ صفر · مثال: 193.18 | ☑ remaining: `abzar/darvaze/scripts/opencode_gateway.py:1508` |
+| `request_bytes` | کجا: ردیفِ مصرف · چیه: اندازهٔ بدنهٔ درخواست (بایت) · مثال: 280452 | ☑ request_bytes: `abzar/darvaze/scripts/opencode_gateway.py:1087` |
+| `upload_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ خواندنِ بدنه و آماده‌سازی تا لحظهٔ ارسال · مثال: 4 | ☑ upload_ms: `abzar/darvaze/scripts/opencode_gateway.py:1137` |
+| `wait_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ انتظار تا بایتِ اول · مثال: 6709 | ☑ wait_ms: `abzar/darvaze/scripts/opencode_gateway.py:1382` |
+| `stream_ms` | کجا: ردیفِ مصرف · چیه: میلی‌ثانیهٔ استریم پس از بایتِ اول · مثال: 1157 | ☑ stream_ms: `abzar/darvaze/scripts/opencode_gateway.py:1383` |
+| `duration_ms` | کجا: ردیفِ مصرف · چیه: مدتِ کلِ درخواست، مستقل از سه جزءِ دیگر سنجیده می‌شود · مثال: 7870 | ☑ duration_ms: `abzar/darvaze/scripts/opencode_gateway.py:1176` |
 | `chat_cost` | کجا: opencode-go.json · چیه: بلوکِ هزینهٔ هر چت و فولدر برای تبِ OpenCode · مثال: {schema, total, sessions, folders} | ☑ chat_cost: `abzar/darvaze/scripts/opencode_usage.py:159` |
 | `schema` | کجا: chat_cost · چیه: نسخهٔ ساختار؛ کلیدهای تازه نسخه را بالا نمی‌برند تا اپِ قدیمی نشکند · مثال: 1 | ☑ schema: `claude-ui-buttons.js:2455` |
 | `total` | کجا: chat_cost · چیه: جمعِ دلارِ همهٔ چت‌ها؛ باید با جمعِ per_model یکی باشد · مثال: 8.148 | ☑ total: `abzar/darvaze/scripts/opencode_usage.py:134` |
@@ -301,27 +299,27 @@
 | `code_salamat_gateway` | کجا: ری‌استارت · چیه: کدِ HTTPِ سالم برای دروازه · مثال: 200 | ☑ code_salamat_gateway: `Doc/abzar/restart_service.py:24` |
 | `gozaresh_service_khabide` | کجا: گزارشِ سرویسِ خفته · چیه: فایلی که وضعیتِ همهٔ سرویس‌های com.habib در آن می‌نشیند · مثال: Doc/service_ha.md | ☑ gozaresh_service_khabide: `Doc/abzar/chek_service_ha.py:18` |
 | `workflow` | کجا: تعریف ۳۳ · چیه: ابزارِ Workflow — دو agent در یک اجرا و model روی همان فراخوانی؛ دو claude -p جدا ورک‌فلو نیست | ☑ workflow: `Doc/tarif/33_tarif_workflow_rayegan_v1.md:31` |
-| `barge` | کجا: تعریف ۳۵ · چیه: برگه — «مقدار فعلی در برگه»ی کارتِ هاور، ساخته‌شده از خودِ کد | ☑ barge: `claude-host-hook.js:878` |
+| `barge` | کجا: تعریف ۳۵ · چیه: برگه — «مقدار فعلی در برگه»ی کارتِ هاور، ساخته‌شده از خودِ کد | ☑ barge: `claude-host-hook.js:879` |
 | `shenasname` | کجا: ریشه · چیه: شناسنامهٔ متغیرها — یک بلوک برای هر متغیر، با اسمِ فارسی و شرطِ باطل | ☑ shenasname: `claude-ui-buttons.js:1001` |
 | `kharabkari` | کجا: ریشه · چیه: خرابکاریِ عمدی — همان خط را بشکن؛ اگر قرمز نداد، آزمون خراب است | ☑ kharabkari: `CLAUDE.md:26` |
 | `zanjire_azmoon` | کجا: ریشه · چیه: زنجیرهٔ آزمون — test_all.sh؛ همه را اجرا می‌کند، حتی بعد از شکست | ☑ zanjire_azmoon: `test_all.sh:2` |
 | `skill` | کجا: ~/.claude/skills · چیه: اسکیل — دستورِ کارِ تکراری که ایجنتِ بعدی می‌خواند | ☑ skill: `mods/hads/hooks/register.js:215` |
 | `nazer` | کجا: جفتِ ناظر و مجری · چیه: ناظر — می‌خواند و می‌سنجد و پیام می‌دهد؛ به هیچ فایلی دست نمی‌زند | ☑ nazer: `mods/hads/hooks/register.js:180` |
 | `mojri` | کجا: جفتِ ناظر و مجری · چیه: مجری — کارِ اجرایی با اوست و گزارش به ناظر می‌دهد | ☑ mojri: `Doc/tarif/39_gozaresh_hadese_rename_v1.md:3` |
-| `darvaze` | کجا: ریشه · چیه: دروازهٔ محلی — 127.0.0.1:50990 که مدل‌ها را به اوپن کد/اوپن‌روتر می‌رساند | ☑ darvaze: `claude-host-hook.js:823` |
+| `darvaze` | کجا: ریشه · چیه: دروازهٔ محلی — 127.0.0.1:50990 که مدل‌ها را به اوپن کد/اوپن‌روتر می‌رساند | ☑ darvaze: `claude-host-hook.js:824` |
 | `PISHFARZ_FILE` | کجا: دروازه · چیه: تنها فهرستِ پرووایدرها (`abzar/darvaze/providers.toml`) · مثال: ⟦PISHFARZ_FILE⟧ | ☑ PISHFARZ_FILE: `abzar/darvaze/scripts/opencode_gateway.py:73` |
-| `UA_OPENCODE` | کجا: دروازه · چیه: نامِ کلاینتی که به اوپن کد فرستاده می‌شود · مثال: ⟦UA_OPENCODE⟧ | ☑ UA_OPENCODE: `abzar/darvaze/scripts/opencode_gateway.py:147` |
+| `UA_OPENCODE` | کجا: دروازه · چیه: نامِ کلاینتی که به اوپن کد فرستاده می‌شود · مثال: ⟦UA_OPENCODE⟧ | ☑ UA_OPENCODE: `abzar/darvaze/scripts/opencode_gateway.py:144` |
 | `APP_BUNDLES` | کجا: رپرِ کلود کد · چیه: نقشهٔ شناسهٔ باندلِ مک به نامِ اپ تا هر تماس بگوید از کدام اپ آمده · مثال: ⟦APP_BUNDLES⟧ | ☑ APP_BUNDLES: `abzar/darvaze/scripts/vscode_opencode_wrapper.py:100` |
 | `had_faseleh_kohnagi_s` | کجا: اپِ ClaudeUsage · چیه: چند ثانیه بی‌نوشتن یعنی عدد کهنه است (نویسنده هر ۳۰ ثانیه می‌نویسد) · مثال: 120 | ☑ had_faseleh_kohnagi_s: `apps/claude-usage/swift/Sources/OpenCode.swift:57` |
-| `had_fasele` | کجا: هوکِ حدس (mods/hads/hooks/register.js) · چیه: هر چند تماسِ ابزار یک‌بار بخش‌های حدس اجرا شوند · مثال: 50 · صفر = فقط آخرِ نوبت | ☑ had_fasele: `mods/hads/hooks/register.js:862` |
-| `bakhsh_fasele` | کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧ | ☑ bakhsh_fasele: `mods/hads/hooks/register.js:860` |
-| `bakhsh_fork_vasat` | کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧ | ☑ bakhsh_fork_vasat: `mods/hads/hooks/register.js:861` |
+| `had_fasele` | کجا: هوکِ حدس (mods/hads/hooks/register.js) · چیه: هر چند تماسِ ابزار یک‌بار بخش‌های حدس اجرا شوند · مثال: 50 · صفر = فقط آخرِ نوبت | ☑ had_fasele: `mods/hads/hooks/register.js:858` |
+| `bakhsh_fasele` | کجا: هوکِ حدس · چیه: نامِ بخش‌هایی که تریگرِ «هر N ابزار» دارند · مثال: ⟦bakhsh_fasele⟧ | ☑ bakhsh_fasele: `mods/hads/hooks/register.js:856` |
+| `bakhsh_fork_vasat` | کجا: هوکِ حدس · چیه: زیرمجموعه‌ای از بخش‌ها که چند تای‌شان با هم یک فورک می‌شوند · مثال: ⟦bakhsh_fork_vasat⟧ | ☑ bakhsh_fork_vasat: `mods/hads/hooks/register.js:857` |
 | `DOKME_HA_COPILOT` | کجا: نوار بالای کادر چت کپایلوت در وی‌اس‌کد · چیه: فهرست دکمه‌هایی که متن‌شان در خط تازه کادر می‌نشیند و فرستاده نمی‌شود · مثال: ⟦DOKME_HA_COPILOT⟧ | ☑ DOKME_HA_COPILOT: `copilot-rtl.js:5` |
 | `NAM_RADIF_COPILOT` | کجا: نوار دکمه‌های کپایلوت · چیه: نام کلاس همان ردیف تا دوبار ساخته نشود · مثال: crtl-copilot-top | ☑ NAM_RADIF_COPILOT: `copilot-rtl.js:103` |
 | `NAM_GHALEB_CHAT` | کجا: صفحه وی‌اس‌کد · چیه: انتخابگر پنل چت؛ بیرون از این پنل راست‌چین و دکمه نمی‌نشیند · مثال: .chat-widget | ☑ NAM_GHALEB_CHAT: `copilot-rtl.js:104` |
-| `QUEUE_WAIT` | کجا: دروازه · چیه: سقفِ ثانیه‌ای انتظار برای جای هم‌زمانی نوبت · مثال: ⟦QUEUE_WAIT⟧ ثانیه | ☑ QUEUE_WAIT: `abzar/darvaze/scripts/opencode_gateway.py:108` |
-| `RETRY_429_MAX` | کجا: دروازه · چیه: بیشترین تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_MAX⟧ بار | ☑ RETRY_429_MAX: `abzar/darvaze/scripts/opencode_gateway.py:109` |
-| `RETRY_429_WAIT_MAX` | کجا: دروازه · چیه: سقف انتظار پیش از تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_WAIT_MAX⟧ ثانیه | ☑ RETRY_429_WAIT_MAX: `abzar/darvaze/scripts/opencode_gateway.py:110` |
-| `GATEWAY_AUTH_KEY` | کجا: دروازه · چیه: کلیدِ OpenCode که از Keychain خوانده و فقط در حافظه نگه داشته می‌شود (در فایل نوشته نمی‌شود) · مثال: ⟦GATEWAY_AUTH_KEY⟧ | ☑ GATEWAY_AUTH_KEY: `abzar/darvaze/scripts/opencode_gateway.py:144` |
+| `QUEUE_WAIT` | کجا: دروازه · چیه: سقفِ ثانیه‌ای انتظار برای جای هم‌زمانی نوبت · مثال: ⟦QUEUE_WAIT⟧ ثانیه | ☑ QUEUE_WAIT: `abzar/darvaze/scripts/opencode_gateway.py:106` |
+| `RETRY_429_MAX` | کجا: دروازه · چیه: بیشترین تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_MAX⟧ بار | ☑ RETRY_429_MAX: `abzar/darvaze/scripts/opencode_gateway.py:107` |
+| `RETRY_429_WAIT_MAX` | کجا: دروازه · چیه: سقف انتظار پیش از تلاش دوباره پس از ۴۲۹ · مثال: ⟦RETRY_429_WAIT_MAX⟧ ثانیه | ☑ RETRY_429_WAIT_MAX: `abzar/darvaze/scripts/opencode_gateway.py:108` |
+| `GATEWAY_AUTH_KEY` | کجا: دروازه · چیه: کلیدِ OpenCode که از Keychain خوانده و فقط در حافظه نگه داشته می‌شود (در فایل نوشته نمی‌شود) · مثال: ⟦GATEWAY_AUTH_KEY⟧ | ☑ GATEWAY_AUTH_KEY: `abzar/darvaze/scripts/opencode_gateway.py:141` |
 | `GATEWAY_SESSION` | کجا: دروازه · چیه: شناسهٔ ثابتِ نشستِ دروازه که در هدر x-opencode-session به OpenCode می‌رود · مثال: claude-code-opencode-gateway | ☑ GATEWAY_SESSION: `abzar/darvaze/scripts/opencode_gateway.py:77` |
 | `PICKER_CACHE_KEY` | کجا: opencode_picker · چیه: کلیدِ فیلدِ مدل‌ها در فایلِ additionalModelOptionsCacheِ ~/.claude.json · مثال: additionalModelOptionsCache | ☑ PICKER_CACHE_KEY: `abzar/darvaze/scripts/opencode_picker.py:35` |

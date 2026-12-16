@@ -762,10 +762,6 @@ async function chek_zaban($) {
   } catch {}
 }
 
-async function chat_kuchak($) {
-  try { return ((await $.session.usage()).context.tokens || 0) <= had_fork_context_token } catch { return false }
-}
-
 // The end of an answer. «دو جمله»: Sonnet on the last messages, every answer (cheap).
 // The guesses: one fork over the whole chat (its own model, the cache this answer just
 // warmed) every hads_har_chand_javab answers; no usable reply leaves the last lists as they were.

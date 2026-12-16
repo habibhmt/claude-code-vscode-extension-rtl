@@ -75,8 +75,6 @@ PISHFARZ_FILE = Path(os.environ.get('OPENCODE_PROVIDERS_FILE')
 USAGE = RUNTIME / 'usage.jsonl'
 CAPS = RUNTIME / 'model-caps.json'
 GATEWAY_SESSION = 'claude-code-opencode-gateway'
-DROP = {'authorization', 'x-api-key', 'host', 'content-length', 'connection',
-        'accept-encoding', 'transfer-encoding'}
 
 # --- مسیرِ دوم: OpenRouter، از راهِ پروکسیِ موجودِ ۵۰۹۶۷ -----------------------
 # ناظر-۱۳۶ (۲۲ نوامبر ۱۹:۴۲): مسیرِ OpenRouter از نو ساخته نشود. همان
@@ -113,7 +111,6 @@ OPENROUTER_URL = 'https://openrouter.ai/api/v1/models?endpoints=/api/v1/messages
 CATALOGUE_TTL = 3600
 # الگوی مصرفِ کالیبرهٔ شکارچیِ مدل (abzar/model-hunter/docs/DETAIL.md):
 # ۳۱۰٬۹۶۰ توکنِ کش + ۲۷٬۰۴۰ ورودی + ۶۹۸ خروجی در هر درخواست.
-HUNTER_PATTERN = (310960, 27040, 698)
 
 # هدرهایی که فقط در مسیرِ OpenRouter معنا دارند.
 OR_HEADERS = {'anthropic-version', 'anthropic-beta', 'content-type', 'accept',
@@ -171,10 +168,6 @@ def upstream(path, body=None, method='GET'):
             return error.code, error.read()
     except (OSError, urllib.error.URLError):
         return 502, b'{"error":"gateway transport error"}'
-
-
-def redistribute(items):
-    return [{**m, 'id': PREFIX + m['id']} for m in items]
 
 
 def _adad(value):
@@ -604,20 +597,6 @@ def provider_rows(nom, blok):
         out = [r for r in out
                if r['id'] in allowed or r['id'].split('/', 1)[-1] in allowed]
     return out
-
-
-def hunter_cost(row):
-    """هزینهٔ هر درخواست با الگوی کالیبرهٔ شکارچیِ مدل — نه تخفیفِ اعلامی.
-
-    از ۲۶ نوامبر ردیف‌ها قیمتِ رسمی را بر میلیون نگه می‌دارند؛ این تابع همان
-    عددها را به «دلار بر میلیون» برمی‌گرداند و الگو را روی آن می‌بندد.
-    """
-    prompt = row.get('price_in')
-    if prompt is None:
-        return None
-    cache = row.get('price_cache') if row.get('price_cache') is not None else prompt
-    cache_t, input_t, output_t = HUNTER_PATTERN
-    return cache_t * cache + input_t * prompt + output_t * (row.get('price_out') or 0)
 
 
 def pishfarz_ha():

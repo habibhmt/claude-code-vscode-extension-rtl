@@ -1352,7 +1352,7 @@ window.__ModuleLoader__.load({
       else {
         clearAlignPass();
         /* جهتِ عنوان‌های نوار بالا به کلیدِ plaintext وابسته نیست. */
-        if (prefs.rtl) headerDirPass();
+        if (prefs.rtl) { headerDirPass(); darwinTrafficPass(); }
       }
       listeners.forEach((fn) => {
         try {
@@ -1374,33 +1374,20 @@ html[data-dsh-rtl="on"] body {
   text-align: right;
 }
 
-/* --- چراغ‌های مک و سرصفحهٔ گفتگو ------------------------------------- *
- * با آینه‌شدنِ ردیفِ گرید در RTL، نوارِ کنار به راست می‌رود و پنلِ اصلی به
- * لبهٔ چپِ پنجره می‌چسبد. DSH فقط وقتی نوارِ کنار جمع شده باشد
- * (data-sidebar-collapsed) متغیرِ --dsh-frame-leading-clearance را ست می‌کند و
- * جای خالیِ چراغ‌ها را در padding-inline-start می‌گذارد؛ در RTL آن padding به
- * سمتِ راست می‌رود و دکمه‌های نوارِ بالا (Computer use، دستیار، ...) زیرِ
- * چراغ‌های قرمز/زرد/سبز می‌افتند (عکس‌های ۰۰:۱۸ و ۰۱:۴۰). این‌جا همان فضای
- * خالی را برای لبهٔ چپِ سرصفحه، در هر دو حالتِ نوارِ کنار، برمی‌گردانیم.  */
-html[data-dsh-rtl="on"][data-platform="darwin"]:not([data-fullscreen]) header[data-window-drag] {
-  padding-left: max(84px, var(--dsh-frame-leading-clearance, 0px)) !important;
-}
-html[data-dsh-rtl="on"][data-platform="darwin"][data-fullscreen] header[data-window-drag] {
-  padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px)) !important;
-}
-/* در RTL پنلِ کناریِ راست (Timeline/پنل‌ها) هم به لبهٔ چپ می‌آید و نوارِ تب‌هایش
- * (data-window-drag داخلِ [data-rightbar-col]) زیرِ چراغ‌ها می‌رود (عکس‌های ۰۲:۲۱).
- * DSH برای این پنل هیچ فضای خالی‌ای رزرو نکرده چون در LTR سمتِ راست است. */
-html[data-dsh-rtl="on"][data-platform="darwin"] [data-rightbar-col] [data-window-drag] {
-  padding-left: max(12px, var(--dsh-frame-leading-clearance, 0px)) !important;
-}
-html[data-dsh-rtl="on"][data-platform="darwin"]:not([data-fullscreen]) [data-rightbar-col] [data-window-drag] {
-  padding-left: max(84px, var(--dsh-frame-leading-clearance, 0px)) !important;
+/* --- چراغ‌های مک: فقط عنصری که واقعاً به گوشهٔ چپ چسبیده فاصله می‌گیرد ----- *
+ * با آینه‌شدن گرید در RTL، پنل اصلی/پنل کناری ممکن است به لبهٔ چپ بیایند و
+ * نوار بالایشان زیر چراغ‌ها برود. دادن padding ثابت به هر header یا rightbar
+ * باعث می‌شود وقتی آن المان وسطِ صفحه است فضای الکی بگیرد. برعکس، داروین‌پس
+ * (darwinTrafficPass) هر [data-window-drag] واقعاً چسبیده به بالا-چپ را
+ * اندازه می‌گیرد و pad لازم را در --dsh-rtl-traffic-pad می‌گذارد. این‌جا همان
+ * را به padding-left می‌دهیم؛ همهٔ پنجره‌ها (Settings، PluginManager، ...) هم
+ * خودکار پوشش داده می‌شوند.                                        */
+html[data-dsh-rtl="on"][data-platform="darwin"] [data-dsh-rtl-traffic="1"] {
+  padding-left: var(--dsh-rtl-traffic-pad, 0px) !important;
 }
 /* DSH جای خالی را با padding-inline-start روی .titleRow می‌گذارد؛ آن در RTL به
- * سمتِ راست می‌رود. چون این‌جا فضای فیزیکی چپ را از خودِ header دادیم، آن
- * paddingِ سمتِ راست را صفر می‌کنیم تا در حالتِ نوارِ کنارِ جمع (clearance=160)
- * هر دو طرفِ سرصفحه ۱۶۰+۱۴۰px خالی نشود. */
+ * سمت راست می‌رود. چون فضای فیزیکی چپ را از خودِ header می‌دهیم، padding راست
+ * را صفر می‌کنیم تا در حالت نوار کنار جمع فضای دوبل ساخته نشود. */
 html[data-dsh-rtl="on"][data-platform="darwin"] header[data-window-drag] [class*="_titleRow"] {
   padding-inline-start: 0 !important;
 }
@@ -1571,6 +1558,44 @@ html[data-dsh-rtl-plaintext="on"] input:not([type]) {
   text-align: start !important;
 }
 html[data-dsh-rtl-plaintext="on"] table { direction: rtl; }
+
+/* --- جدول‌های مارک‌داون در RTL: ستون آخر از لبهٔ چپ بریده نشود ------------- *
+ * DSH برای جدول‌های چندان‌ستونی .tableScroll را عمداً max-content می‌کند و
+ * تا هاور اسکرول را پنهان می‌گذارد؛ در RTL اسکرول از راست شروع می‌شود و
+ * آخرین ستون سمت چپ نصفه می‌ماند (عکس ۱۹:۴۶: «معادل دلاری» بریده). هم‌چنین
+ * padding-left:0 روی اولین فرزند و padding-right:0 روی آخرین فرزند برای
+ * چپ‌به‌راست نوشته شده بود و در RTL جای دندانه‌ها را عوض می‌کرد. این‌جا
+ * جدول را ۱۰۰٪ عرض می‌کنیم، حداقل عرض خانه‌ها را کم و شکستنِ واژه را باز
+ * می‌گذاریم تا ستون‌ها جا شوند؛ اگر باز هم جا نشد، اسکرول افقی در دسترس
+ * می‌ماند. */
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] {
+  overflow-x: auto !important;
+}
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] table {
+  display: table !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+}
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] th,
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td {
+  min-width: 64px !important;
+  max-width: none !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  padding: 10px 8px !important;
+}
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] th:first-child,
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td:first-child {
+  padding-right: 0 !important;
+  padding-left: 8px !important;
+}
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] th:last-child,
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td:last-child {
+  padding-left: 0 !important;
+  padding-right: 8px !important;
+}
 html[data-dsh-rtl-plaintext="on"] ul,
 html[data-dsh-rtl-plaintext="on"] ol { padding-inline-start: 1.5em; }
 
@@ -2021,10 +2046,11 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
     const BLOCKS = 'p, li, div, span, td, th, h1, h2, h3, h4, h5, h6, blockquote, label';
 
     function alignPass() {
-      if (!prefs.rtl) return;
+      if (!prefs.rtl) { clearDarwinTraffic(); return; }
       /* عنوان‌های نوار بالا (پوشه / چت / ساب‌ایجنت) باید جهتشان از متنِ خودشان
          باشد، حتی اگر کاربر «هر بلوک از متنِ خودش» (plaintext) را خاموش کند. */
       headerDirPass();
+      darwinTrafficPass();
       if (!prefs.plaintext) return;
       let touched = 0;
       const nodes = document.querySelectorAll(BLOCKS);
@@ -2066,6 +2092,49 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
         if (!/[A-Za-z\u0600-\u06FF]/.test(el.textContent || '')) continue;
         el.setAttribute('dir', 'auto');
         el.setAttribute('data-dsh-rtl-auto', '');
+      }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * darwinTrafficPass — چراغ‌های مک
+     *
+     * در RTL ممکن است پنل اصلی یا پنل کناری به لبهٔ چپ بیایند و نوارِ بالایی‌شان
+     * (هر [data-window-drag] که بالای صفحه است) زیر چراغ‌ها برود. هر عنصری که
+     * rect.left آن از فاصلهٔ لازم کمتر و top آن در نوار بالاست، مقدار pad لازم را
+     * می‌گیرد: needed - rect.left. پس اگر پنل کناری چپ است فقط همان pad
+     * می‌گیرد و سرصفحهٔ وسطِ صفحه هیچ‌چیز اضافه نمی‌گیرد. در fullscreen چراغ‌ها
+     * نیستند و فقط جای دکمه‌های seat (clearance) مهم است.
+     * ------------------------------------------------------------------ */
+    const TRAFFIC_SEL = '[data-dsh-rtl-traffic="1"]';
+    function clearDarwinTraffic() {
+      if (typeof document === 'undefined') return;
+      const old = document.querySelectorAll(TRAFFIC_SEL);
+      for (let i = 0; i < old.length; i += 1) {
+        old[i].removeAttribute('data-dsh-rtl-traffic');
+        old[i].style.removeProperty('--dsh-rtl-traffic-pad');
+      }
+    }
+    function darwinTrafficPass() {
+      clearDarwinTraffic();
+      if (!prefs.rtl || typeof document === 'undefined') return;
+      const root = document.documentElement;
+      if (!root || root.getAttribute('data-platform') !== 'darwin') return;
+      const nodes = document.querySelectorAll('[data-window-drag]');
+      if (!nodes.length) return;
+      let clearance = 0;
+      try { clearance = parseFloat(window.getComputedStyle(nodes[0]).getPropertyValue('--dsh-frame-leading-clearance')) || 0; } catch (err) { clearance = 0; }
+      const fullscreen = root.hasAttribute('data-fullscreen');
+      const needed = Math.max(fullscreen ? 12 : 84, clearance);
+      for (let i = 0; i < nodes.length; i += 1) {
+        const el = nodes[i];
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        if (r.top >= 44) continue;
+        if (r.left >= needed) continue;
+        const pad = Math.ceil(needed - r.left);
+        if (pad <= 0) continue;
+        el.style.setProperty('--dsh-rtl-traffic-pad', pad + 'px');
+        el.setAttribute('data-dsh-rtl-traffic', '1');
       }
     }
 
@@ -2178,6 +2247,7 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
         auto[i].removeAttribute('dir');
         auto[i].removeAttribute('data-dsh-rtl-auto');
       }
+      clearDarwinTraffic();
     }
 
     /* ------------------------------------------------------------------ *
@@ -3725,9 +3795,12 @@ html[data-dsh-rtl="on"] [data-anchor-side="left"] {
           alignPass();
           const observer = new MutationObserver(schedule);
           observer.observe(document.body, { childList: true, subtree: true });
+          const onResize = () => darwinTrafficPass();
+          window.addEventListener('resize', onResize);
           return () => {
             window.clearTimeout(timer);
             observer.disconnect();
+            window.removeEventListener('resize', onResize);
             clearAlignPass();
           };
         }, 'dsh-rtl:alignment');

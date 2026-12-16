@@ -84,6 +84,15 @@ test('CSS: منوهای portal مشترک در RTL با anchor راست/چپ آ�
   assert.doesNotMatch(block, /!important/, 'قواعد منوی مشترک بدون !important هستند')
 })
 
+/** کدِ تابعِ هندسی darwinTrafficPass را از client.js برمی‌دارد و در صفحه اجرا می‌کند. */
+const TRAFFIC_CODE = source.slice(source.indexOf('const TRAFFIC_SEL'), source.indexOf('    function ltrPass()'))
+async function runTrafficPass(page) {
+  await page.evaluate((code) => {
+    const prefs = { rtl: true }
+    new Function('prefs', code + '\ndarwinTrafficPass();')(prefs)
+  }, TRAFFIC_CODE)
+}
+
 if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')) {
   test('کروم نیست ⇒ آزمونِ رفتاری رد شد', { skip: true }, () => {})
 } else {
@@ -232,34 +241,39 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
     }
   })
 
-  test('کروم: در مک، سرصفحهٔ راست‌به‌چپ از چراغ‌های ترافیکی فاصله می‌گیرد', async () => {
+  test('کروم: داروین‌پس هندسی فقط عنصر چسبیده به بالا-چپ را از چراغ‌ها فاصله می‌دهد', async () => {
     const browser = await chromium.launch({ channel: 'chrome', headless: true })
     try {
-      const page = await browser.newPage({ viewport: { width: 858, height: 500 } })
+      const page = await browser.newPage({ viewport: { width: 985, height: 500 } })
       await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-platform="darwin"><head><style>' +
-        'body{margin:0;width:858px}header{box-sizing:border-box;width:100%;padding:10px 28px 0 20px;display:block}</style></head>' +
+        'body{margin:0;width:985px}header{box-sizing:border-box;width:100%;padding:10px 28px 0 20px;display:block}</style></head>' +
         '<body><header id="h" data-window-drag><span>سرصفحه</span></header></body></html>')
       await page.addStyleTag({ content: pluginCss() })
       const read = () => page.evaluate(() => getComputedStyle(document.getElementById('h')).paddingLeft)
-      assert.equal(await read(), '84px', 'در RTL و مک باید جای چراغ‌های ترافیکی در لبهٔ چپ خالی بماند')
+      await runTrafficPass(page)
+      assert.equal(await read(), '84px', 'سرصفحه چسبیده به چپ باید جای چراغ‌ها را خالی کند')
       await page.evaluate(() => document.documentElement.style.setProperty('--dsh-frame-leading-clearance', '160px'))
-      assert.equal(await read(), '160px', 'وقتی DSH خودش فضای بیشتری اعلام می‌کند همان برنده است')
-      await page.evaluate(() => document.documentElement.setAttribute('data-fullscreen', ''))
-      assert.equal(await read(), '160px', 'در تمام‌صفحه هم اگر var بزرگ‌تر باشد او برنده است')
-      await page.evaluate(() => document.documentElement.style.removeProperty('--dsh-frame-leading-clearance'))
-      assert.equal(await read(), '12px', 'در تمام‌صفحه بدون چراغ‌ها فقط ۱۲px لازم است')
+      await runTrafficPass(page)
+      assert.equal(await read(), '160px', 'اگر DSH جای بیشتری بخواهد همان برنده است')
+      await page.evaluate(() => { document.documentElement.style.removeProperty('--dsh-frame-leading-clearance'); document.documentElement.setAttribute('data-fullscreen', '') })
+      await runTrafficPass(page)
+      assert.equal(await read(), '12px', 'در تمام‌صفحه بدون چراغ‌ها فقط ۱۲px')
+      // عنصری که چسبیده به لبهٔ چپ نیست، هیچ padding اضافه‌ای نمی‌گیرد
+      await page.evaluate(() => { document.documentElement.removeAttribute('data-fullscreen'); document.getElementById('h').style.marginLeft = '340px'; document.getElementById('h').style.width = '600px' })
+      await runTrafficPass(page)
+      assert.equal(await read(), '20px', 'سرصفحهٔ وسطِ صفحه نباید فاصلهٔ الکی بگیرد')
     } finally {
       await browser.close()
     }
   })
 
-  test('کروم: پنل کناری چپ‌شده و titleRow هم از چراغ مک فاصله می‌گیرند و فضای راست اضافه ندارند', async () => {
+  test('کروم: وقتی پنل کناری چپ است فقط همان پنل فاصله می‌گیرد و عنوان padding راست اضافه ندارد', async () => {
     const browser = await chromium.launch({ channel: 'chrome', headless: true })
     try {
-      const page = await browser.newPage({ viewport: { width: 1325, height: 828 } })
+      const page = await browser.newPage({ viewport: { width: 1325, height: 500 } })
       await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-platform="darwin"><head><style>' +
-        'body{margin:0;width:1325px}header{box-sizing:border-box;width:100%;padding:10px 28px 0 20px;display:block}' +
-        '.x_titleRow{padding-inline-start:160px}#rb{padding-left:8px}</style></head><body>' +
+        'body{margin:0;width:1325px}header{position:absolute;left:340px;top:0;width:900px;box-sizing:border-box;padding:10px 28px 0 20px;display:block}' +
+        '.x_titleRow{padding-inline-start:160px}#col{position:absolute;left:0;top:0;width:340px}#rb{padding-left:8px}</style></head><body>' +
         '<header id="h" data-window-drag><div class="x_titleRow" id="tr">عنوان</div></header>' +
         '<div data-rightbar-col id="col"><div id="rb" data-window-drag>Timeline</div></div></body></html>')
       await page.addStyleTag({ content: pluginCss() })
@@ -268,16 +282,79 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
         titleRowRight: getComputedStyle(document.getElementById('tr')).paddingRight,
         rightbarLeft: getComputedStyle(document.getElementById('rb')).paddingLeft,
       }))
+      await runTrafficPass(page)
       let r = await read()
-      assert.equal(r.headerLeft, '84px', 'سرصفحه در RTL از چراغ‌ها فاصله می‌گیرد')
-      assert.equal(r.rightbarLeft, '84px', 'پنل کناری که به چپ آمده هم فاصله می‌گیرد')
+      assert.equal(r.rightbarLeft, '84px', 'پنل کناری که چسبیده به چپ است فاصله می‌گیرد')
+      assert.equal(r.headerLeft, '20px', 'سرصفحهٔ وسط صفحه فاصلهٔ اضافه نمی‌گیرد')
       assert.equal(r.titleRowRight, '0px', 'titleRow دیگر padding راست اضافه ندارد')
-      await page.evaluate(() => document.documentElement.setAttribute('data-fullscreen', ''))
+      // اگر پنل کناری برود و سرصفحه به لبهٔ چپ بچسبد، آن‌وقت باید فاصله بگیرد
+      await page.evaluate(() => { document.getElementById('col').style.display = 'none'; document.getElementById('h').style.left = '0px'; document.getElementById('h').style.width = '1325px' })
+      await runTrafficPass(page)
       r = await read()
-      assert.equal(r.headerLeft, '12px', 'در fullscreen چراغ‌ها نیستند و ۸۴px الکی نیست')
-      assert.equal(r.rightbarLeft, '12px', 'پنل کناری در fullscreen فقط ۱۲px')
+      assert.equal(r.headerLeft, '84px', 'حالا سرصفحه چسبیده به چپ فاصله می‌گیرد و پنل پنهان دیده نمی‌شود')
+      // در حالت sidebar جمع‌شده از DSH مقدار 160 می‌آید
+      await page.evaluate(() => { document.documentElement.style.setProperty('--dsh-frame-leading-clearance', '160px') })
+      await runTrafficPass(page)
+      r = await read()
+      assert.equal(r.headerLeft, '160px', 'clearance=160 در حالت جمع‌شده اعمال می‌شود')
     } finally {
       await browser.close()
     }
   })
+
+  test('کروم: جدول ۵ ستونی در عرض کم RTL همه ستون‌ها را نشان می‌دهد و دندانه‌ها آینه‌اند', async () => {
+    const browser = await chromium.launch({ channel: 'chrome', headless: true })
+    try {
+      const page = await browser.newPage({ viewport: { width: 900, height: 700 } })
+      const rows = [
+        ['۱', 'جهش بایننس، ۱۹:۰۷:۵۴ ← ۱۹:۰۲:۵۴', '← ۵,۵۴۹,۵۶,۳۶۵', '+۱.۵۷٪', '+۰.۰۸۷$ برای ده هزار واحد'],
+        ['۲', 'تریگر (بیدارکننده)', '۴ bps', '۰.۰۴٪', '—'],
+        ['۳', 'بیدارشدن / کوت / خطا / سالم', '۱۴ / ۹ / ۵', '—', '—'],
+        ['۴', 'کوت خام ← قیمت واقعی (یا اسلیپیج)', '← ۵,۶۰۳,۵۶,۱۱۴', '+۰.۱۵٪', '+۰.۰۸۴$ برای ده هزار واحد'],
+        ['۵', 'یک bps (یک صدم درصد)', '1 bps', '۰.۰۱٪', '—'],
+      ]
+      const table = '<div class="tableScroll _tableScroll_x"><table><thead><tr>' +
+        ['#', 'مورد', 'عدد', 'درصد', 'معادل دلاری'].map(h => `<th>${h}</th>`).join('') +
+        '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') +
+        '</tbody></table></div>'
+      await page.setContent('<!doctype html><html dir="rtl" data-dsh-rtl="on" data-dsh-rtl-plaintext="on"><head><style>' +
+        'body{margin:0;background:#222;color:#eee}#col{width:600px;padding:24px;box-sizing:border-box;margin-left:100px}' +
+        '.tableScroll{max-width:100%;overflow-x:auto}.tableScroll table{border-collapse:collapse;width:max-content;max-width:max-content}' +
+        '.tableScroll th,.tableScroll td{padding:10px 16px;min-width:100px;max-width:320px}' +
+        '.tableScroll th:first-child,.tableScroll td:first-child{padding-left:0}' +
+        '.tableScroll td:last-child{padding-right:0}</style></head><body>' +
+        '<div id="col" data-conversation-scroll><div class="markdown">' + table + '</div></div></body></html>')
+      await page.addStyleTag({ content: pluginCss() })
+      // همین قاعده‌ای که plus-pure بعد از CSS افزونه تزریق می‌کند
+      await page.addStyleTag({ content: '[data-conversation-scroll] table{display:block;max-width:100%;overflow-x:auto}' })
+      const r = await page.evaluate(() => {
+        const wrap = document.querySelector('.tableScroll').getBoundingClientRect()
+        const t = document.querySelector('.tableScroll table')
+        const tr = t.getBoundingClientRect()
+        const cells = [...t.querySelectorAll('tbody tr:first-child td')]
+        const first = getComputedStyle(cells[0]), last = getComputedStyle(cells[cells.length - 1])
+        const lastRect = cells[cells.length - 1].getBoundingClientRect()
+        return {
+          wrapLeft: Math.round(wrap.left), wrapRight: Math.round(wrap.right),
+          tableLeft: Math.round(tr.left), tableRight: Math.round(tr.right), tableWidth: Math.round(tr.width),
+          tableDisplay: getComputedStyle(t).display,
+          lastLeft: Math.round(lastRect.left), lastRight: Math.round(lastRect.right),
+          firstPadRight: first.paddingRight, firstPadLeft: first.paddingLeft,
+          lastPadLeft: last.paddingLeft, lastPadRight: last.paddingRight,
+          whiteSpace: getComputedStyle(cells[0]).whiteSpace,
+        }
+      })
+      assert.equal(r.tableDisplay, 'table', 'جدول display:table واقعی می‌ماند تا ستون‌ها درست بچینند')
+      assert.ok(r.tableWidth <= 552 && r.tableLeft >= r.wrapLeft && r.tableRight <= r.wrapRight,
+        'جدول باید داخل عرض ۵۵۲px جا شود: ' + JSON.stringify(r))
+      assert.ok(r.lastLeft >= r.wrapLeft, 'آخرین ستون (معادل دلاری) نباید از لبهٔ چپ بریده شود: ' + JSON.stringify(r))
+      assert.ok(r.lastRight <= r.wrapRight, 'آخرین ستون از لبهٔ راست بیرون نزند')
+      assert.equal(r.firstPadRight, '0px', 'اولین ستون (#) در RTL padding بیرونیِ راست ندارد')
+      assert.equal(r.lastPadLeft, '0px', 'آخرین ستون در RTL padding بیرونیِ چپ ندارد')
+      assert.equal(r.whiteSpace, 'normal', 'متن خانه‌ها می‌تواند بشکند تا ستون‌ها جا شوند')
+    } finally {
+      await browser.close()
+    }
+  })
+
 }

@@ -126,3 +126,6 @@ Settings ← **راست‌به‌چپ (RTL)** یک صفحهٔ کاملِ فار�
 
 - توابعِ خالص در `tik-pure.js` ⇒ با `node tools/sync-plus.mjs` داخلِ `client.js`.
 - آزمون‌ها: `test/tik-pure.test.mjs`، `test/tik-host.test.mjs`، `test/tik-tab.test.mjs`.
+
+| چراغ‌های مک با padding ثابت به همهٔ header/rightbar فضای الکی می‌ساختند (دسامبر ۲۰۲۶) | باید فقط عنصری که واقعاً در ربعِ بالا-چپ است جابه‌جا شود | `darwinTrafficPass` هندسی: rect.left/top + `clearance` روی `[data-window-drag]`ها؛ `--dsh-rtl-traffic-pad = needed - rect.left`؛ resize/clear؛ ابزار audit با شمارش position-area/anchor-name/@position-try و مقایسهٔ دقیق کلاس‌ها |
+| جدولِ مارک‌داونِ ۵ستونی در عرض کمِ RTL از لبهٔ چپ بریده می‌شد (دسامبر ۲۰۲۶) | DSH tableScroll را max-content و `td` را min-width:100px می‌گذارد؛ در RTL اسکرول از راست شروع می‌شود و ستون آخر سمت چپ بیرون می‌ماند؛ padding بیرونی اول/آخر هم LTR بود | در `[class*="_tableScroll"]` RTL: `display:table; width:100%; max-width:100%`، `td/th { min-width:64px; max-width:none; white-space:normal; overflow-wrap:anywhere; padding:10px 8px }`، padding بیرونی `first-child:right=0` و `last-child:left=0`، `overflow-x:auto`. آزمون کروم در عرض ۶۰۰px: ستون آخر کامل |

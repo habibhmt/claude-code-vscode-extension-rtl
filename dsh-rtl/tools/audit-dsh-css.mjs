@@ -50,7 +50,7 @@ export function readDshCss(installDir) {
     const fs=require('fs'), path=require('path');
     const install=${JSON.stringify(installDir)};
     const root=path.join(install,'..','..','@deepseek-ai');
-    const out={version:null, files:0, anchors:[], lefts:0, leftFiles:[], marginLeftAuto:0, marginLeftAutoFiles:[], darwin:0, darwinFiles:[], classes:[]};
+    const out={version:null, files:0, anchors:[], positionArea:0, anchorName:0, positionTry:0, lefts:0, leftFiles:[], marginLeftAuto:0, marginLeftAutoFiles:[], darwin:0, darwinFiles:[], classes:[]};
     try { out.version=JSON.parse(fs.readFileSync(path.join(install,'package.json'),'utf8')).version } catch(e){}
     const classes=new Set();
     const cssFiles=[];
@@ -80,6 +80,9 @@ export function readDshCss(installDir) {
       const lines=s.split('\\n');
       lines.forEach((ln,i)=>{
         if(/position-anchor\\s*:/.test(ln)) out.anchors.push({file:rel,line:i+1,text:ln.trim().slice(0,160)});
+        if(/position-area\\s*:/.test(ln)) out.positionArea++;
+        if(/anchor-name\\s*:/.test(ln)) out.anchorName++;
+        if(/@position-try\\b/.test(ln)) out.positionTry++;
         if(/text-align\\s*:\\s*left/.test(ln)) out.lefts++;
         if(/margin-left\\s*:\\s*auto/.test(ln)){out.marginLeftAuto++; if(out.marginLeftAutoFiles.length<12 && !out.marginLeftAutoFiles.includes(rel)) out.marginLeftAutoFiles.push(rel)}
         if(/data-platform[^\\n]{0,20}darwin/.test(ln)) out.darwin++;
@@ -124,12 +127,14 @@ export function audit() {
   const css = readDshCss(install)
   const classes = css.classes || []
   const ours = pluginSelectors()
-  const missing = ours.suffixes.filter((suf) => !classes.some((c) => c.includes(suf)))
+  // نام کلاس در CSS منبع بدون هش است (مثلاً .crumb)؛ مقایسهٔ دقیق، نه includes
+  const classSet = new Set(classes)
+  const missing = ours.suffixes.filter((suf) => !classSet.has(suf))
   const liveHashes = ours.hashes.filter((h) => classes.includes(h))
   const deadHashes = ours.hashes.filter((h) => !classes.includes(h))
   return {
     install, version: css.version, cssFiles: css.files,
-    anchors: css.anchors, lefts: css.lefts, leftFiles: css.leftFiles,
+    anchors: css.anchors, positionArea: css.positionArea || 0, anchorName: css.anchorName || 0, positionTry: css.positionTry || 0, lefts: css.lefts, leftFiles: css.leftFiles,
     marginLeftAuto: css.marginLeftAuto, marginLeftAutoFiles: css.marginLeftAutoFiles,
     darwin: css.darwin, darwinFiles: css.darwinFiles,
     checkedSuffixes: ours.suffixes.length, missingSuffixes: missing,
@@ -142,6 +147,7 @@ function printHuman(a) {
   console.log('position-anchor / anchor(): ' + a.anchors.length)
   for (const x of a.anchors.slice(0, 30)) console.log(`  ${x.file}:${x.line}  ${x.text}`)
   if (a.anchors.length > 30) console.log(`  … ${a.anchors.length - 30} موردِ دیگر`)
+  console.log(`position-area: ${a.positionArea} · anchor-name: ${a.anchorName} · @position-try: ${a.positionTry}`)
   console.log(`\ntext-align: left → ${a.lefts} بار در ${a.leftFiles.length} فایلِ نمونه:`)
   for (const f of a.leftFiles.slice(0, 12)) console.log('  ' + f)
   console.log(`\nmargin-left: auto → ${a.marginLeftAuto} بار (نمونه: ${a.marginLeftAutoFiles.slice(0, 6).join(', ')})`)

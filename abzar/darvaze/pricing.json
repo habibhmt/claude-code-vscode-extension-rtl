@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T17:42:13+00:00",
+  "generated": "2026-12-16T11:36:55+00:00",
   "sources": {
     "asari": "providers.toml:[asari.models]",
     "opencode-go": "native pi-ai catalog"

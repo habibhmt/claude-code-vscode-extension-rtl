@@ -1,11 +1,11 @@
 {
   "note": "ساختهٔ saz_model_caps_picker.py — دستی ویرایش نکن",
-  "gateway_rows": 418,
+  "gateway_rows": 422,
   "with_effort": 207,
   "sources": {
     "gateway": 29,
     "openrouter_catalog": 178,
-    "without_levels": 211,
+    "without_levels": 215,
     "thinking_off": 4
   },
   "rows": {
@@ -157,19 +157,6 @@
       ],
       "source": "openrouter_catalog"
     },
-    "asari/deepseek-v4.1-flash-1017": {
-      "supportsEffort": true,
-      "supportedEffortLevels": [
-        "low",
-        "high",
-        "max"
-      ],
-      "source": "gateway",
-      "supportsAdaptiveThinking": true,
-      "supportsThinkingOff": true,
-      "supportsAutoMode": true,
-      "supportsFastMode": false
-    },
     "asari/deepseek-v4.1-flash-1017-flex": {
       "supportsEffort": true,
       "supportedEffortLevels": [
@@ -283,6 +270,15 @@
       "supportsThinkingOff": true,
       "supportsAutoMode": true,
       "supportsFastMode": false
+    },
+    "deepseek-v4.1-flash-fast": {
+      "supportsEffort": true,
+      "supportedEffortLevels": [
+        "low",
+        "high",
+        "max"
+      ],
+      "source": "gateway"
     },
     "deepseek/deepseek-v4-flash": {
       "supportsEffort": true,
@@ -672,7 +668,7 @@
       ],
       "source": "openrouter_catalog"
     },
-    "meta/muse-ember-1.1:free": {
+    "meta/muse-ember-1.1": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",
@@ -849,7 +845,7 @@
       ],
       "source": "openrouter_catalog"
     },
-    "muse-ember-1.1-free": {
+    "muse-ember-1.1": {
       "supportsEffort": true,
       "supportedEffortLevels": [
         "low",

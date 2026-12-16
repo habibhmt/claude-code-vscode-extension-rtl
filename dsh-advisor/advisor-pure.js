@@ -157,17 +157,6 @@ export function tehranClock(timeMs) {
   }
 }
 
-/** تاریخِ تهران: «۱۱/۲۵». */
-export function tehranDate(timeMs) {
-  const t = typeof timeMs === 'number' && Number.isFinite(timeMs) ? timeMs : 0
-  try {
-    const text = new Intl.DateTimeFormat('en-GB', { timeZone: TEHRAN, month: '2-digit', day: '2-digit' }).format(new Date(t))
-    return text.replace(/\d/g, (d) => FA_DIGITS[Number(d)])
-  } catch {
-    return '--/--'
-  }
-}
-
 /**
  * خط‌های خامِ JSONL ⇒ ردیف‌ها. خطِ خراب هم یک ردیف است (نوعش «نامعلوم»)، تا چیزی از چشم نیفتد.
  * @param lines - خط‌های متنِ لاگ.
@@ -519,5 +508,3 @@ export function headline(...candidates) {
   return 'تغییری لازم نیست'
 }
 
-/** سه بخشِ خروجی، همان‌طور که خواسته شده. */
-export const SECTIONS = ['خرجِ بی‌مصرف', 'تنظیمِ بهتر', 'کمک‌های دیگر']

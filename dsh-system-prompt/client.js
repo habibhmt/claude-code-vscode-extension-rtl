@@ -73,8 +73,6 @@ window.__ModuleLoader__.load({
       panel: 'پرامپت سیستم',
     }
 
-    const DICTS = { en: EN, fa: FA }
-
     const CSS = `
 .sp-page{display:flex;flex-direction:column;width:100%;height:100%;min-height:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);direction:rtl;text-align:right}
 .sp-head{display:flex;align-items:flex-start;gap:12px;padding:20px 24px 14px;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}

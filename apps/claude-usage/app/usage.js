@@ -68,19 +68,6 @@ function shortFolder(cwd = '') {
   return base.replace(/^\./, '').split('-').slice(0, 2).join('-');
 }
 
-function readTail(file, bytes) {
-  const size = fs.statSync(file).size;
-  const start = Math.max(0, size - bytes);
-  const fd = fs.openSync(file, 'r');
-  try {
-    const buf = Buffer.alloc(size - start);
-    fs.readSync(fd, buf, 0, buf.length, start);
-    let s = buf.toString('utf8');
-    if (start > 0) s = s.slice(s.indexOf('\n') + 1);
-    return s;
-  } finally { fs.closeSync(fd); }
-}
-
 const cache = new Map(); // file -> { mtimeMs, data }
 
 // خواندنِ کلِ رونوشت به‌صورت غیرهم‌زمان و تکه‌تکه (۱MiB) تا UI Electron روی فایل‌های سنگین فریز نکند.

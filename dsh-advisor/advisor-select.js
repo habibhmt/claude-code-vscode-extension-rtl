@@ -19,11 +19,6 @@ export const FALLBACK_PROVIDER = 'DeepInfra'
 
 /** سه گزینهٔ تنظیم، با متنِ ساده برای کاربر. */
 export const SERVER_MODES = ['auto', 'no-cache', 'with-cache']
-export const SERVER_MODE_LABELS = {
-  auto: 'خودکار (اجرای دستی بی‌کش، پلی با کش)',
-  'no-cache': 'همیشه بی‌کش',
-  'with-cache': 'همیشه با کش',
-}
 
 /**
  * حالتِ کش برای این اجرا.

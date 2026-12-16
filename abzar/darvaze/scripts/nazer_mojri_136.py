@@ -288,28 +288,6 @@ def gozaresh_bi_panjere(khat, akharin=60):
                             fa(khat[akh]['ts'][11:16]) if akh >= 0 else '—')}]
     return []
 
-def kharabi_panel():
-    """هر گزارشِ خرابیِ تازه‌تر از آخرین ساختِ پنل = یک بار SIGKILL/کرش."""
-    poshe = os.path.join(HOME, 'Library/Logs/DiagnosticReports')
-    if not os.path.isdir(poshe):
-        return []
-    binar = os.path.join(HOME, 'Applications/ChromePanel.app/Contents/MacOS/ChromePanel')
-    sakht = os.path.getmtime(binar) if os.path.isfile(binar) else 0
-    taze = []
-    for f in os.listdir(poshe):
-        if not (f.startswith('ChromePanel-') and f.endswith('.ips')):
-            continue
-        m = os.path.getmtime(os.path.join(poshe, f))
-        if m > sakht:
-            taze.append((m, f))
-    if not taze:
-        return []
-    taze.sort()
-    return [{'noe': 'خرابیِ پنل بعد از ساخت',
-             'ts': datetime.fromtimestamp(taze[-1][0]).strftime('%H:%M'),
-             'nagh': '%s گزارشِ خرابی تازه‌تر از باینری — آخرین: %s'
-                     % (fa(len(taze)), taze[-1][1][:40])}]
-
 def tamiz_nashode(had=30):
     """فایل‌های تغییرکردهٔ کامیت‌نشده در پروژه."""
     try:

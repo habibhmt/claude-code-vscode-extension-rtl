@@ -219,20 +219,6 @@ def tool_aliases(name):
         "mcp__claude_yeki__"+n, "mcp__dsh_yeki__"+n, "mcp__claude_yeki__claude_"+n, "mcp__dsh_yeki__dsh_"+n)))
 
 
-def expanded_alias_changes(changes, effective):
-    out = {(t["kind"], t["name"]): t for t in changes}
-    for t in changes:
-        if t["kind"] != "mcp" or not imported_name(t["name"]):
-            continue
-        for n in tool_aliases(t["name"]):
-            if n in effective["mcp"]:
-                out[("mcp", n)] = {"kind": "mcp", "name": n, "on": t["on"]}
-            for k in ("abzar",):
-                if n in effective[k]:
-                    out[(k, n)] = {"kind": k, "name": n, "on": t["on"]}
-    return list(out.values())
-
-
 def imported_name(n):
     return bool(re.match(r"^(?:claude_|dsh_|mcp__(?:claude_yeki|dsh_yeki)__)", n))
 

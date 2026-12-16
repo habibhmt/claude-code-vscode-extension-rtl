@@ -33,7 +33,6 @@ LEVELS = ['low', 'medium', 'high', 'xhigh', 'max']
 THINKING_OFF = 'none'
 # این شش فیلد فقط از کاتالوگِ قدیمی و فقط برای ردیف‌های OpenCode می‌آید
 # (پرچم‌های رفتار، نه سطح). سطح‌ها هرگز از آن‌جا خوانده نمی‌شوند.
-OLD_FIELDS = ('supportsAdaptiveThinking', 'supportsModeFlags')
 
 
 def slim(value):

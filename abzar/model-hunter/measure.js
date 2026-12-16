@@ -119,14 +119,6 @@ function* recentLogFiles({ root = SESSIONS_ROOT, days = 7, now = Date.now() } = 
     }
   }
 }
-export function recentLogs(options) {
-  const out = {}
-  for (const {file,session} of recentLogFiles(options)) {
-    const rows = requestsOfLog(readLogFile(file))
-    if (rows.length) out[session] = rows
-  }
-  return out
-}
 export async function recentLogsAsync(options) {
   const out = {}
   for (const {file,session} of recentLogFiles(options)) {

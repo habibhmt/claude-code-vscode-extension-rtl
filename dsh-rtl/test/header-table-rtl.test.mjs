@@ -344,6 +344,10 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
           firstPadRight: first.paddingRight, firstPadLeft: first.paddingLeft,
           lastPadLeft: last.paddingLeft, lastPadRight: last.paddingRight,
           whiteSpace: getComputedStyle(cells[0]).whiteSpace,
+          firstVert: getComputedStyle(cells[0]).borderLeftWidth,
+          lastVert: getComputedStyle(cells[cells.length - 1]).borderLeftWidth,
+          firstOuterRight: getComputedStyle(cells[0]).borderRightWidth,
+          lastOuterLeft: getComputedStyle(cells[cells.length - 1]).borderLeftWidth,
         }
       })
       assert.equal(r.tableDisplay, 'table', 'جدول display:table واقعی می‌ماند تا ستون‌ها درست بچینند')
@@ -354,6 +358,10 @@ if (!existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))
       assert.equal(r.firstPadRight, '0px', 'اولین ستون (#) در RTL padding بیرونیِ راست ندارد')
       assert.equal(r.lastPadLeft, '0px', 'آخرین ستون در RTL padding بیرونیِ چپ ندارد')
       assert.equal(r.whiteSpace, 'normal', 'متن خانه‌ها می‌تواند بشکند تا ستون‌ها جا شوند')
+      assert.notEqual(r.firstVert, '0px', 'بین ستون‌های جدول خط عمودی رسم می‌شود')
+      assert.notEqual(r.lastVert, '0px', 'ستون آخر هم لبهٔ عمودیِ چپ را دارد')
+      assert.notEqual(r.firstOuterRight, '0px', 'سمتِ راستِ ستون اول (لبهٔ اول جدول در RTL) خط عمودی دارد')
+      assert.notEqual(r.lastOuterLeft, '0px', 'سمتِ چپِ ستون آخر (لبهٔ آخر جدول در RTL) خط عمودی دارد')
     } finally {
       await browser.close()
     }

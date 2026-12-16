@@ -1596,6 +1596,21 @@ html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td:
   padding-left: 0 !important;
   padding-right: 8px !important;
 }
+/* خط عمودی بینِ ستون‌ها: DSH فقط خطِ افقیِ ردیف‌ها را دارد و مرزِ ستون‌ها
+ * با فاصله معلوم می‌شود؛ در گزارش‌های چندستونیِ فارسی (مثلِ جدولِ همین
+ * چت) چشم نمی‌فهمد کدام خانه به کدام ستون است. border-inline-end در RTL
+ * یعنی لبهٔ چپِ خانه = بینِ همین ستون و ستونِ بعدی؛ ستونِ آخر هم لبهٔ بیرونیِ چپ را می‌گیرد. */
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] th,
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td {
+  border-inline-end: 0.5px solid var(--dsw-alias-border-l2, rgba(140, 140, 140, 0.35)) !important;
+}
+/* خطوطِ عمودیِ اول و آخرِ جدول هم باشند: در RTL لبهٔ راستِ ستونِ اول
+ * (border-inline-start) و لبهٔ چپِ ستونِ آخر (border-inline-end). با
+ * border-collapse خطوطِ داخلی بین دو خانه ادغام می‌شوند و ضخیم‌تر نمی‌شوند. */
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] th,
+html[data-dsh-rtl="on"][data-dsh-rtl-plaintext="on"] [class*="_tableScroll"] td {
+  border-inline-start: 0.5px solid var(--dsw-alias-border-l2, rgba(140, 140, 140, 0.35)) !important;
+}
 html[data-dsh-rtl-plaintext="on"] ul,
 html[data-dsh-rtl-plaintext="on"] ol { padding-inline-start: 1.5em; }
 
